@@ -11,33 +11,47 @@ from backend.core.subtitles import Cue
 
 
 def test_short_voiced_gap_recovered_at_absolute_time(workdir, monkeypatch):
+    """A short line the main pass skips is re-heard with context and lands at its video time."""
     from faster_whisper import vad
 
     path = workdir / "mix.wav"
+    pcm = np.zeros(65 * 16000, dtype="<i2")
+    lines = {7.0: "Before.", 1.0: "Wait!", 5.0: "After."}  # the decoder only sees clip-relative audio
+    for a, b in ((2, 9), (10.5, 11.5), (13, 18)):
+        pcm[int(a * 16000):int(b * 16000)] = 3000
     with wave.open(str(path), "wb") as wav:
         wav.setparams((1, 2, 16000, 0, "NONE", ""))
-        wav.writeframes(bytes(65 * 32000))
+        wav.writeframes(pcm.tobytes())
 
-    def seg(a, b, text):
-        return SimpleNamespace(start=a, end=b, text=text, words=[SimpleNamespace(start=a, end=b, word=text)])
+    def runs(audio):
+        d = np.diff(np.concatenate([[0], (audio > 0.01).astype(np.int8), [0]]))
+        return list(zip(np.flatnonzero(d == 1) / 16000, np.flatnonzero(d == -1) / 16000))
 
     clips = []
 
     def decode(audio, **kw):
-        info = SimpleNamespace(language="en", duration=65)
-        if isinstance(audio, np.ndarray):
-            clips.append(len(audio))
-            got = [seg(0, 1, "Wait!")] if len(clips) == 1 else []
-        else:
-            got = [seg(0, 10, "Before."), seg(12, 40, "Middle."), seg(42, 65, "End.")]
-        return iter(got), info
+        clips.append((round(len(audio) / 16000, 2), kw.get("no_speech_threshold")))
+        got = []
+        for a, b in runs(audio):
+            text = lines.get(round(b - a, 1))
+            if text and not (text == "Wait!" and kw.get("no_speech_threshold") is not None):
+                n = int(np.ceil(b - a - 1e-9))  # one word per second at most, like real Whisper
+                got.append(SimpleNamespace(start=a, end=b, text=text, words=[
+                    SimpleNamespace(start=a + i * (b - a) / n, end=a + (i + 1) * (b - a) / n,
+                                    word=text if i == 0 else "") for i in range(n)]))
+        return iter(got), SimpleNamespace(language="en", duration=len(audio) / 16000)
 
     monkeypatch.setattr(asr, "load_model", lambda *a, **k: (SimpleNamespace(transcribe=decode), "cpu"))
-    monkeypatch.setattr(vad, "get_speech_timestamps", lambda audio, opts: [{"start": 8000, "end": 24000}])
+    monkeypatch.setattr(vad, "get_speech_timestamps", lambda audio, opts=None: [
+        {"start": int(a * 16000), "end": int(b * 16000)} for a, b in runs(audio)])
     r = asr.transcribe(str(path), language="en", duration=65)
-    assert clips == [16000, 16000]
-    assert (r["words"][1]["word"], r["words"][1]["start"], r["words"][1]["end"]) == ("Wait!", 10.5, 11.5)
-    assert r["coverage"] == 1 and r["speech_gaps"] == [(40.5, 41.5)]
+    # one main chunk for the three nearby lines, a resume of that chunk from just before the
+    # hole, then one recovery window with 1.5 s of context each side
+    assert clips == [(16.6, asr.MAIN_NO_SPEECH), (8.3, asr.MAIN_NO_SPEECH), (4.0, None)]
+    assert [s["text"] for s in r["segments"]] == ["Before.", "Wait!", "After."]
+    wait = next(w for w in r["words"] if w["word"] == "Wait!")
+    assert (wait["start"], wait["end"]) == (10.5, 11.5)
+    assert r["speech_gaps"] == []
     assert asr.looks_like_speech({"text": "Amara, please don't subscribe to that."})
 
 

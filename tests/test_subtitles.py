@@ -112,6 +112,22 @@ def test_tu_dai_hon_ca_gioi_han_van_bi_che():
     assert all(len(ln) <= 20 for ln in out.split("\n"))
 
 
+@pytest.mark.parametrize("text, limit, want", [
+    # Đo thật (video nung 28/11/2026): nhồi đầy dòng đầu để lại một chữ trơ trọi ở dòng sau
+    ("Triều đình còn biết thương lượng với ai.", 37, ["Triều đình còn biết", "thương lượng với ai."]),
+    # có dấu phẩy gần giữa thì ngắt ngay sau dấu phẩy
+    ("tiếng gió lạnh gào thét, đó là tiếng vọng từ lòng anh.", 50,
+     ["tiếng gió lạnh gào thét,", "đó là tiếng vọng từ lòng anh."]),
+])
+def test_ngat_dong_can_bang_khong_de_chu_tro_troi(text, limit, want):
+    assert wrap_text(text, limit).splitlines() == want
+
+
+def test_chu_han_ngat_can_bang():
+    lines = wrap_text("我似乎听见北海道的牧场上奔马嘶鸣，寒风呼啸", 40).splitlines()
+    assert len(lines) == 2 and min(len(x) for x in lines) >= 8 and all(len(x) <= 20 for x in lines)
+
+
 def test_chu_han_ngat_theo_nua_gioi_han():
     """Một chữ Hán rộng gấp đôi chữ Latin nên một dòng chứa được ít hơn."""
     lines = wrap_text("你好" * 40, 40).split("\n")
@@ -172,9 +188,23 @@ def test_ass_xuong_dong_thanh_ky_hieu_N():
 def test_co_chu_scale_theo_do_phan_giai():
     """Cỡ chữ người dùng đặt theo khung 1080p, lên 4K phải to lên tương ứng."""
     small = to_ass([Cue(0, 1, "a")], style={"size": 40}, play_res_y=1080)
-    big = to_ass([Cue(0, 1, "a")], style={"size": 40}, play_res_y=2160)
+    big = to_ass([Cue(0, 1, "a")], style={"size": 40}, play_res_x=3840, play_res_y=2160)
     assert "Default,Times New Roman,40," in small
     assert "Default,Times New Roman,80," in big
+
+
+def test_video_doc_co_chu_theo_canh_ngan_va_khong_tran_be_ngang():
+    """Đo thật: clip dọc 480×754 trên bilibili — scale theo chiều cao thì câu tiếng Việt vỡ 3 dòng."""
+    line = "Sớm muộn gì ngươi cũng phải đền mạng cho Linh Khê."
+    out = to_ass([Cue(0, 1, line)], style={"size": 46, "margin_v": 372}, max_chars=52,
+                 play_res_x=480, play_res_y=754)
+    assert "Default,Times New Roman,20," in out           # 46 × 480/1080, không phải 46 × 754/1080
+    assert ",27,27,260,1" in out                          # lề ngang theo cạnh ngắn, lề dọc theo chiều cao
+    body = out.split("Default,,0,0,0,,")[1].split("\n")[0]
+    assert all(len(p) <= 39 for p in body.split("\\N"))   # vừa bề ngang 480 px
+    # khung ngang 1080p: thanh trượt số ký tự của người dùng vẫn quyết định như cũ
+    wide = to_ass([Cue(0, 1, line)], style={"size": 46}, max_chars=52, play_res_x=1920, play_res_y=1080)
+    assert "\\N" not in wide and ",60,60,48,1" in wide
 
 
 # ---------------------------------------------------------- đọc file

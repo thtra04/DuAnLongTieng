@@ -131,3 +131,16 @@ def test_cors_bat_khi_dat_bien_moi_truong():
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=180)
     assert out.returncode == 0, out.stderr[-400:]
     assert out.stdout.strip() == "True"
+
+
+def test_endpoint_ai_mac_dinh_la_xpiki_di_cung_model_cua_no():
+    """Chọn "OpenAI API" là ra sẵn endpoint xpiki và model gpt-6.2-sol (model đầu danh sách)."""
+    from backend.config import AI_MODELS
+
+    html = (FRONTEND_DIR / "index.html").read_text(encoding="utf-8")
+    field = re.search(r'<input[^>]*id="aiBaseUrl"[^>]*>', html).group(0)
+    assert 'value="https://api.xpiki.com/v1"' in field
+    assert AI_MODELS["openai"][0]["id"] == "gpt-6.2-sol"
+    # mặc định cũ (9Router ở máy) đã lưu tự động trong trình duyệt thì chuyển sang mặc định mới
+    prefs = (FRONTEND_DIR / "js" / "prefs.js").read_text(encoding="utf-8")
+    assert "http://localhost:20128/v1" in prefs and "oldDefault" in prefs

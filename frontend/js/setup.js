@@ -127,6 +127,7 @@ async function startAnalyze() {
     device: $('#device').value,
     vad: $('#vad').checked,
     auto_fix: $('#autoFix').checked,
+    use_burned_subs: $('#useBurnedSubs').checked,
     prompt: $('#prompt').value.trim(),
     max_chars: +$('#maxChars').value,
     gender_split: $('#genderOn').checked,

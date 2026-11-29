@@ -130,9 +130,33 @@ def khuc(hz: float, seconds: float = 1.5):
     return (0.0, giong(hz, seconds, sr=dubbing.REF_SR))
 
 
+# Engine đời 3.2 đọc thấp hơn mẫu nên lấy mẫu ở nửa trên tầm giọng; đời 3.6 trở đi đọc đúng
+# cao độ của mẫu nên lấy quanh tầm giọng. Test ghim rõ từng mức, không phụ thuộc bản đang cài.
+NUA_TREN = (dubbing.REF_PITCH_FLOOR, dubbing.REF_PITCH_CEIL)
+
+
+def test_engine_doc_dung_cao_do_mau_thi_lay_cau_quanh_tam_giong():
+    """Đo trên VieNeu 3.6.4: mẫu 281 Hz đọc ra 281 Hz — lấy nửa trên làm vai nữ cao hơn gốc ~3 nửa cung."""
+    pieces = [khuc(hz) for hz in (150.0, 170.0, 200.0, 220.0, 240.0)]
+    kept = dubbing._upper_pitch(pieces, dubbing.REF_PITCH_AROUND)
+    got = sorted(round(dubbing._median_f0(dubbing._to_pitch_sr(d, dubbing.REF_SR), dubbing.PITCH_SR)) for _s, d in kept)
+    assert got == pytest.approx([200, 220], abs=2), "câu trầm hẳn và câu cao hẳn so với tầm giọng 200 Hz đều bị loại"
+
+
+def test_muc_lay_mau_theo_doi_engine(monkeypatch):
+    import importlib.metadata as md
+
+    monkeypatch.setattr(md, "version", lambda name: "3.2.3")
+    assert dubbing._ref_pitch_window() == NUA_TREN
+    monkeypatch.setattr(md, "version", lambda name: "3.6.4")
+    assert dubbing._ref_pitch_window() == dubbing.REF_PITCH_AROUND
+    monkeypatch.setattr(md, "version", lambda name: (_ for _ in ()).throw(md.PackageNotFoundError(name)))
+    assert dubbing._ref_pitch_window() == NUA_TREN
+
+
 def test_mau_ghep_chi_lay_cau_tu_tam_giong_tro_len():
     pieces = [khuc(hz) for hz in (150.0, 170.0, 200.0, 220.0, 240.0)]
-    kept = dubbing._upper_pitch(pieces)
+    kept = dubbing._upper_pitch(pieces, NUA_TREN)
     got = sorted(round(dubbing._median_f0(dubbing._to_pitch_sr(d, dubbing.REF_SR), dubbing.PITCH_SR)) for _s, d in kept)
     assert got == pytest.approx([200, 220, 240], abs=2), "hai câu trầm hơn tầm giọng (200 Hz) phải bị loại"
 
@@ -154,7 +178,7 @@ def test_cac_cau_cung_cao_do_thi_giu_het():
 def test_loc_xong_khong_du_giay_thi_tra_lai_nguyen_danh_sach():
     # nửa trên chỉ còn 2 khúc × 1 giây < REF_MIN_TOTAL
     pieces = [khuc(150.0, 3.0), khuc(160.0, 3.0), khuc(200.0, 1.0), khuc(230.0, 1.0)]
-    assert dubbing._upper_pitch(pieces) == pieces
+    assert dubbing._upper_pitch(pieces, NUA_TREN) == pieces
 
 
 def test_it_khuc_hoac_khong_do_duoc_cao_do_thi_giu_nguyen():

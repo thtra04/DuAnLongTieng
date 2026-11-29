@@ -255,3 +255,111 @@ def test_nhan_giong_de_doc():
 def test_ten_toan_dau_cham_hoac_khoang_trang_thi_dung_ten_du_phong():
     for goc in ("...", "   ", " . ", ".."):
         assert safe_stem(goc) == "video", f"{goc!r} không được thành tên file"
+
+
+# ------------------------------- tự nghe + tự đọc phụ đề trong hình
+
+
+def test_tu_nghe_doc_phu_de_trong_hinh_truoc_tach_giong_va_dich():
+    k = keys({"source_type": "file", "sub_mode": "auto", "gender_split": True, "translate": True,
+              "use_burned_subs": True})
+    assert k.index("asr") < k.index("hardsub") < k.index("gender") < k.index("translate")
+    bat = analyze_steps({"source_type": "file", "sub_mode": "auto", "use_burned_subs": True})
+    assert [s.label for s in bat if s.key == "hardsub"] == ["Dò & đọc phụ đề có sẵn trong hình"]
+    # Mặc định TẮT: mục tiêu là tool tự nghe cho chuẩn, không dựa vào phụ đề có sẵn trong video
+    mac_dinh = analyze_steps({"source_type": "file", "sub_mode": "auto"})
+    assert [s.label for s in mac_dinh if s.key == "hardsub"] == ["Dò phụ đề có sẵn trong hình"]
+
+
+class JobBuoc(JobGia):
+    def start_step(self, *a):
+        pass
+
+    def finish_step(self, *a):
+        pass
+
+    def set_step_progress(self, *a):
+        pass
+
+    def check_cancel(self):
+        pass
+
+
+def _doc_gia(monkeypatch, cues=None, language="zh", hong=None):
+    from backend.core import subocr
+
+    def read(video, info, band=None, **kw):
+        if hong:
+            raise hong
+        return {"cues": cues if cues is not None else [Cue(1.7, 3.5, "就要为临惜偿命了")], "language": language}
+
+    monkeypatch.setattr(subocr, "available", lambda: (True, ""))
+    monkeypatch.setattr(subocr, "read_subtitles", read)
+
+
+def test_phu_de_cung_tieng_thi_dung_chu_tren_hinh(monkeypatch):
+    _doc_gia(monkeypatch)
+    job = JobBuoc()
+    out = pipeline._use_burned_subs(job, "v.mp4", {}, [Cue(1.7, 3.5, "早上就要为灵溪偿命")], {"found": True}, "zh")
+    assert [c.text for c in out] == ["就要为临惜偿命了"] and "Dùng chữ trên hình" in job
+
+
+@pytest.mark.parametrize("kw, ly_do", [
+    ({"language": "zh"}, "Tiếng Nhật"),                       # anime tiếng Nhật kèm phụ đề Trung
+    ({"cues": []}, "không đọc ra câu nào"),
+    ({"hong": RuntimeError("không tải được mô hình")}, "không tải được mô hình"),
+])
+def test_khong_dung_duoc_chu_tren_hinh_thi_giu_chu_nghe(monkeypatch, kw, ly_do):
+    _doc_gia(monkeypatch, **kw)
+    job = JobBuoc()
+    heard = [Cue(1.7, 3.5, "雨が降ったら")]
+    assert pipeline._use_burned_subs(job, "v.mp4", {}, heard, {"found": True}, "ja") == heard
+    assert ly_do in job and "giữ chữ nghe được" in job
+
+
+def test_phu_de_song_ngu_dung_dong_cung_tieng_voi_loi_noi(monkeypatch):
+    bi = Cue(1.0, 3.0, "我要奶油菠菜配水波蛋 I'll have the creamed spinach")
+    bi.lines = ["我要奶油菠菜配水波蛋", "I'll have the creamed spinach"]
+    _doc_gia(monkeypatch, cues=[bi], language="zh")
+    job = JobBuoc()
+    out = pipeline._use_burned_subs(job, "v.mp4", {}, [Cue(1.0, 3.0, "I'll have the cream spinach")],
+                                    {"found": True}, "en")
+    assert [c.text for c in out] == ["I'll have the creamed spinach"]
+
+
+# ------------- dịch lỗi không được làm mất phụ đề đã nghe (đo thật 28/11/2026: endpoint riêng
+# thiếu khoá -> job hỏng sau 6 phút tải + nghe, chỉ còn nút "Huỷ")
+
+
+def test_dich_loi_van_giu_phu_de_goc_de_dich_lai(monkeypatch, workdir):
+    import json
+
+    from backend.core import jobs, media, translate
+
+    monkeypatch.setattr(jobs, "JOB_DIR", workdir)
+    video = workdir / "v.mp4"
+    video.write_bytes(b"x")
+    monkeypatch.setattr(media, "probe", lambda p: {"width": 640, "height": 360, "duration": 6.0, "has_audio": True})
+    monkeypatch.setattr(media, "has_libass", lambda: True)
+    monkeypatch.setattr(pipeline, "_run_hardsub", lambda *a, **k: {})
+
+    def hong(cues, **kw):
+        cues[0].text2 = "nửa chừng"  # dịch được một dòng rồi hỏng
+        raise translate.TranslateError("Endpoint riêng (api.vi-du.com) cần nhập API key ở bước 2")
+
+    monkeypatch.setattr(translate, "translate_cues", hong)
+    monkeypatch.setattr(translate, "make_tightener", lambda *a, **k: pytest.fail("chưa dịch thì không rút gọn"))
+    cfg = {"source_type": "file", "video_path": str(video), "sub_mode": "srt", "translate": True,
+           "target_lang": "vi", "engine": "openai", "api_key": "", "budget_loop": True,
+           "subtitle_text": "1\n00:00:01,000 --> 00:00:02,500\n你好\n\n2\n00:00:03,000 --> 00:00:04,500\n再见\n"}
+    job = jobs.Job("dich-loi", "analyze", steps=analyze_steps(cfg))
+    pipeline.run_analyze(job, cfg)
+
+    status = {s.key: s.status for s in job.steps}
+    assert status["translate"] == "error" and status["budget"] == "skipped" and status["write"] == "done"
+    assert "api.vi-du.com" in job.result["translate_error"]
+    assert [c["text"] for c in job.result["cues"]] == ["你好", "再见"]
+    assert all(not c["text2"] for c in job.result["cues"])  # không để nửa dịch nửa chưa
+    state = json.loads((workdir / "dich-loi" / "state.json").read_text(encoding="utf-8"))
+    assert state["target_lang"] == "" and len(state["cues"]) == 2  # "Dịch lại" ở bước 4 dùng được
+    assert any("Dịch lại" in m for m in job.logs)

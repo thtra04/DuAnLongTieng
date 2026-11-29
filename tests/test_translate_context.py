@@ -62,7 +62,7 @@ def test_google_nhan_cau_da_cai_thuat_ngu(monkeypatch):
 # ------------------------------------------------------------- ngữ cảnh AI
 
 
-def _fake_ai(monkeypatch, briefs=None):
+def _fake_ai(monkeypatch, briefs=None, review=None):
     """Thay lớp gọi API: ghi lại system + payload, dịch = thêm tiền tố [vi]."""
     seen = {"payloads": [], "systems": [], "brief_calls": 0}
 
@@ -86,7 +86,12 @@ def _fake_ai(monkeypatch, briefs=None):
     client = type("C", (), {"chat": type("Ch", (), {"completions": _Completions()})})
     monkeypatch.setattr(translate, "_openai_client", lambda *a, **k: client)
 
+    seen["reviews"] = []
+
     def chat(engine, system, user, api_key, model, base_url, on_log=None):
+        if "biên tập viên phụ đề" in system:  # lượt biên tập lại toàn bài
+            seen["reviews"].append(user)
+            return review(user) if review else "KHÔNG ĐỔI"
         seen["brief_calls"] += 1
         return briefs or ""
 
@@ -243,3 +248,131 @@ def test_dung_corpus_tu_bo_nho_va_du_an_ai_loai_tap_kiem_thu(workdir):
     assert [(r["src"], r["tgt"], r["origin"]) for r in corpus] == [("你好。", "Chào chàng.", "user")], \
         "bản người dùng sửa thắng bản AI; Google và câu thuộc tập kiểm thử không được vào"
     assert stats["holdout"] == 1 and stats["duplicate"] == 1
+
+
+def test_ten_nhat_giu_cach_doc_nhat_khong_han_viet():
+    """Đo thật (phim Nhật 逃げ恥): 平匡 / みくり bị dịch "Bình Chính", "Mỹ Lật"."""
+    from backend.core import translate
+
+    rule = translate._names_rule("ja", "vi")
+    assert "Hepburn" in rule and "Hán-Việt" in rule
+    assert "Hán-Việt" in translate._names_rule("zh", "vi") and "Hepburn" not in translate._names_rule("zh", "vi")
+
+
+# ------------------------------------- dịch theo mạch cả video (28/11/2026). Đo thật (《血凝》): ép
+# từng mảnh câu thành một dòng dịch ra "Hôm nay, chúng tôi xin giới thiệu / phim truyền hình /
+# Huyết Ngưng, / của nhân vật Tính Tử." — đúng chữ mà cứng.
+
+
+def cs(start, end, text, seg=None, speaker=""):
+    return Cue(start=start, end=end, text=text, speaker=speaker, segment=seg)
+
+
+def test_nhan_ra_cau_noi_bi_chia_nhieu_dong():
+    cues = [cs(0, 1.5, "今天我们要给大家带来的是", 3), cs(1.6, 2.4, "电视剧", 3), cs(2.5, 3.6, "《血凝》当中", 3),
+            cs(3.7, 5.0, "幸子的一个独白", 3, speaker="S2"),        # tách giọng gán nhầm người: vẫn cùng câu
+            cs(5.8, 6.4, "光夫", 4), cs(7.1, 7.5, "你知道", 5),          # chữ Hán khác đoạn, lặng > 0,5 s: khác câu
+            cs(9.0, 9.8, "We were going to"), cs(9.9, 10.0, "the market."),  # chữ Latin chưa hết câu
+            cs(10.1, 11.0, "Fine."), cs(11.1, 12.0, "Really?")]          # đã có dấu kết câu
+    assert translate.sentence_groups(cues) == [[0, 1, 2, 3], [6, 7]]
+    other = [cs(0, 1, "We were going to", speaker="A"), cs(1.1, 2, "the market.", speaker="B")]
+    assert translate.sentence_groups(other) == [], "khác người nói thì không gộp"
+    # Whisper tách mỗi mảnh câu Trung thành một đoạn riêng nhưng nói liền: vẫn là một câu
+    liền = [cs(2.0, 4.0, "今天我们要给大家带来的是", 1), cs(4.1, 5.3, "电视剧", 2), cs(5.3, 7.7, "《血凝》当中", 3)]
+    assert translate.sentence_groups(liền) == [[0, 1, 2]]
+
+
+def test_moi_lo_kem_toan_bo_kich_ban_goc_va_khong_lot_vao_ban_dich(monkeypatch):
+    seen = _fake_ai(monkeypatch)
+    cues = [c(i * 3, i * 3 + 2, f"Sentence number {i}.") for i in range(90)]
+    translate.translate_cues(cues, "en", "vi", engine="openai", api_key="k", use_memory=False)
+    batches = [p for p in seen["payloads"] if "[CẦN DỊCH]" in p]
+    assert len(batches) == 3
+    assert all("[TOÀN BỘ KỊCH BẢN" in p and "#1 Sentence number 0." in p and "#90 Sentence number 89." in p
+               for p in batches), "lô nào cũng thấy cả video"
+    assert "[CÂU KẾ TIẾP]" not in batches[0]
+    assert all(x.text2 == f"[vi] {x.text}" for x in cues), "kịch bản kèm theo không được lẫn vào bản dịch"
+
+
+def test_kich_ban_dai_kem_doan_dai_quanh_lo(monkeypatch):
+    seen = _fake_ai(monkeypatch)
+    monkeypatch.setattr(translate, "WHOLE_SCRIPT_CHARS", 500)
+    cues = [c(i * 3, i * 3 + 2, f"Sentence number {i}.") for i in range(200)]
+    translate.translate_cues(cues, "en", "vi", engine="openai", api_key="k", use_memory=False)
+    third = [p for p in seen["payloads"] if "[CẦN DỊCH]" in p][2]          # lô câu 81–120
+    assert "[MẠCH TRUYỆN" in third and "#21 " in third and "#180 " in third and "#181 " not in third
+    assert "#20 " not in third
+
+
+def test_khong_cat_lo_giua_mot_cau_va_bao_cau_nhieu_dong(monkeypatch):
+    seen = _fake_ai(monkeypatch)
+    cues = [c(i * 3, i * 3 + 2, f"Line {i}.") for i in range(38)]
+    cues += [c(114 + i * 1.2, 115 + i * 1.2, w) for i, w in enumerate(["and then we", "went to the", "old market", "by the river."])]
+    cues += [c(130 + i * 3, 131 + i * 3, f"Tail {i}.") for i in range(10)]
+    translate.translate_cues(cues, "en", "vi", engine="openai", api_key="k", use_memory=False)
+    batches = [p for p in seen["payloads"] if "[CẦN DỊCH]" in p]
+    assert "39|and then we" not in batches[0] and "38|Line 37." in batches[0], "lô 1 dừng trước câu"
+    assert "39|and then we" in batches[1] and "42|by the river." in batches[1]
+    assert "[CÂU NHIỀU DÒNG] 39–42" in batches[1]
+    assert "dịch CẢ CÂU" in seen["systems"][0]
+
+
+def test_bien_tap_lai_toan_bai_chi_nhan_dong_sua_hop_le(monkeypatch):
+    def review(user):
+        return "\n".join([
+            "2|Bản sửa cho tự nhiên",                     # hợp lệ
+            "3|" + "quá dài " * 30,                        # dài quá -> bỏ
+            "5|[vi] Line 3.",                              # lấy nguyên ý dòng bên cạnh -> bỏ
+            "99|ngoài phạm vi",                            # số dòng lạ -> bỏ
+            "7|Line 6. ⇒ Sửa có chép cả lời gốc",           # chép cả gốc -> lấy phần sau ⇒
+        ])
+
+    seen = _fake_ai(monkeypatch, review=review)
+    cues = [c(i * 3, i * 3 + 2, f"Line {i}.") for i in range(8)]
+    logs: list[str] = []
+    translate.translate_cues(cues, "en", "vi", engine="openai", api_key="k", use_memory=False, on_log=logs.append)
+    assert len(seen["reviews"]) == 1 and "1|Line 0. ⇒ [vi] Line 0." in seen["reviews"][0]
+    assert [x.text2 for x in cues[1:7]] == ["Bản sửa cho tự nhiên", "[vi] Line 2.", "[vi] Line 3.",
+                                            "[vi] Line 4.", "[vi] Line 5.", "Sửa có chép cả lời gốc"]
+    assert any("Biên tập lại toàn bài" in ln and "sửa 2/8" in ln for ln in logs)
+
+
+def test_cau_nhieu_dong_bien_tap_nhan_hoac_bo_ca_cau(monkeypatch):
+    words = ["and then we", "went to the", "old market", "by the river."]
+
+    def review(user):  # đảo ý trong câu: tổng độ dài hợp lý -> nhận cả câu
+        return "1|rồi bọn mình\n2|ra khu chợ cũ\n3|bên bờ\n4|con sông."
+
+    _fake_ai(monkeypatch, review=review)
+    cues = [c(i * 1.2, i * 1.2 + 1, w) for i, w in enumerate(words)] + [c(10 + i * 3, 11 + i * 3, f"Tail {i}.") for i in range(4)]
+    translate.translate_cues(cues, "en", "vi", engine="openai", api_key="k", use_memory=False)
+    assert [x.text2 for x in cues[:4]] == ["rồi bọn mình", "ra khu chợ cũ", "bên bờ", "con sông."]
+
+    def review_bad(user):  # một dòng phình to làm cả câu quá dài -> bỏ CẢ câu, không để nửa sửa nửa không
+        return "1|rồi bọn mình\n2|" + "rất " * 40
+
+    translate.clear_cache()
+    _fake_ai(monkeypatch, review=review_bad)
+    cues = [c(i * 1.2, i * 1.2 + 1, w) for i, w in enumerate(words)] + [c(10 + i * 3, 11 + i * 3, f"Tail {i}.") for i in range(4)]
+    translate.translate_cues(cues, "en", "vi", engine="openai", api_key="k", use_memory=False)
+    assert [x.text2 for x in cues[:4]] == [f"[vi] {w}" for w in words]
+
+
+def test_bien_tap_loi_thi_giu_ban_nhap(monkeypatch):
+    def review(user):
+        raise translate.TranslateError("endpoint sập")
+
+    _fake_ai(monkeypatch, review=review)
+    cues = [c(i * 3, i * 3 + 2, f"Line {i}.") for i in range(8)]
+    logs: list[str] = []
+    translate.translate_cues(cues, "en", "vi", engine="openai", api_key="k", use_memory=False, on_log=logs.append)
+    assert all(x.text2 == f"[vi] {x.text}" for x in cues)
+    assert any("giữ bản dịch nháp" in ln for ln in logs)
+
+
+def test_tat_doc_luot_thi_khong_bien_tap_khong_kem_kich_ban(monkeypatch):
+    seen = _fake_ai(monkeypatch)
+    cues = [c(i * 3, i * 3 + 2, f"Line {i}.") for i in range(50)]
+    translate.translate_cues(cues, "en", "vi", engine="openai", api_key="k", auto_context=False, use_memory=False)
+    assert seen["reviews"] == [] and not any("TOÀN BỘ KỊCH BẢN" in p for p in seen["payloads"])
+    assert "dịch CẢ CÂU" not in seen["systems"][0]

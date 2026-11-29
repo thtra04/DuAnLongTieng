@@ -143,29 +143,67 @@ def _wrap_cjk(text: str, max_chars: int, max_lines: int) -> str:
     return "\n".join(lines)
 
 
-def wrap_text(text: str, max_chars: int = 42, max_lines: int = 2) -> str:
-    text = " ".join(text.split())
-
-    if is_cjk(text):
-        # một dòng chữ Hán rộng gấp đôi chữ Latin nên chứa được ít ký tự hơn
-        limit = max(8, max_chars // 2)
-        return text if len(text) <= limit else _wrap_cjk(text, limit, max_lines)
-
-    if len(text) <= max_chars:
-        return text
-
-    words = text.split(" ")
+def _greedy(words: list[str], width: int) -> list[str]:
     lines: list[str] = []
     cur = ""
     for w in words:
         cand = f"{cur} {w}".strip()
-        if len(cand) <= max_chars or not cur:
+        if len(cand) <= width or not cur:
             cur = cand
         else:
             lines.append(cur)
             cur = w
     if cur:
         lines.append(cur)
+    return lines
+
+
+def wrap_text(text: str, max_chars: int = 42, max_lines: int = 2) -> str:
+    """Ngắt dòng CÂN BẰNG: giữ đúng số dòng mà cách nhồi-đầy cần và không dòng nào quá
+    `max_chars`, nhưng các dòng dài gần bằng nhau.
+
+    Đo thật (video nung 28/11/2026): nhồi đầy dòng đầu để lại một chữ trơ trọi ở dòng sau —
+    "Triều đình còn biết thương lượng với / ai.", "…tiếng vọng từ lòng / anh." — dòng thứ hai
+    còn lòi ra ngoài dải che phụ đề cũ.
+    """
+    text = " ".join(text.split())
+
+    if is_cjk(text):
+        # một dòng chữ Hán rộng gấp đôi chữ Latin nên chứa được ít ký tự hơn
+        limit = max(8, max_chars // 2)
+        if len(text) <= limit:
+            return text
+        greedy = _wrap_cjk(text, limit, max_lines)
+        n = greedy.count("\n") + 1
+        even = _wrap_cjk(text, min(limit, max(8, -(-len(text) // n) + 1)), max_lines)  # +1: chỗ cho dấu câu
+        return even if even.count("\n") + 1 <= n else greedy
+
+    if len(text) <= max_chars:
+        return text
+
+    words = text.split(" ")
+    lines = _greedy(words, max_chars)
+    if len(lines) == 2:
+        # hai dòng: chọn chỗ ngắt cho dòng dài nhất ngắn nhất; ngắt ngay sau dấu câu thì được
+        # nhường một phần tư ("…gào thét, / đó là…" hơn "…gào thét, đó / là…")
+        half = len(text) / 2
+        best = None
+        for k in range(1, len(words)):
+            a, b = " ".join(words[:k]), " ".join(words[k:])
+            if len(a) > max_chars or len(b) > max_chars:
+                continue
+            score = max(len(a), len(b)) - (0.25 * half if a[-1] in ",.;:!?…" else 0)
+            if best is None or score < best[0]:
+                best = (score, [a, b])
+        if best:
+            lines = best[1]
+    elif 2 < len(lines) and max(len(w) for w in words) <= max_chars:
+        # bề ngang nhỏ nhất mà vẫn cần đúng ngần ấy dòng -> các dòng đều nhau
+        for width in range(max(max(len(w) for w in words), -(-len(text) // len(lines))), max_chars + 1):
+            even = _greedy(words, width)
+            if len(even) <= len(lines):
+                lines = even
+                break
 
     # Cố ý KHÔNG dồn lại thành đúng `max_lines` dòng.
     #
@@ -290,12 +328,23 @@ def to_ass(
     border_style = 3 if st.get("box") else 1
     back_alpha = 0x40 if st.get("box") else 0x80
 
-    # Cỡ chữ do người dùng đặt theo khung 1080p, scale sang độ phân giải thật
-    scale = play_res_y / float(st.get("play_res_y", 1080) or 1080)
+    # Cỡ chữ do người dùng đặt theo khung 1080p, scale sang độ phân giải thật. "1080" là
+    # cạnh NGẮN của khung: video dọc (480×754, 1080×1920 — rất nhiều trên bilibili) mà scale
+    # theo chiều cao thì chữ to gần gấp đôi bề ngang cho phép, câu tiếng Việt vỡ 3 dòng tràn
+    # khỏi hình (đo thật trên clip luyện thoại dọc). Vị trí dọc (margin_v) thì vẫn là phần
+    # của CHIỀU CAO khung — giao diện tính nó theo 1080 đơn vị chiều cao.
+    ref = float(st.get("play_res_y", 1080) or 1080)
+    v_scale = play_res_y / ref
+    scale = min(play_res_x, play_res_y) / ref
     size = max(8, int(round(float(st.get("size", 46)) * scale)))
-    margin_v = max(0, int(round(float(st.get("margin_v", 48)) * scale)))
+    margin_v = max(0, int(round(float(st.get("margin_v", 48)) * v_scale)))
+    margin_lr = max(8, int(round(60 * scale)))
     outline = round(float(st.get("outline", 2.5)) * scale, 1)
     shadow = round(float(st.get("shadow", 0.6)) * scale, 1)
+    # Số ký tự một dòng không vượt bề ngang thật (chữ Latin đậm ~0,55 cỡ chữ; chữ Hán ~1 cỡ
+    # chữ — wrap_text đã tự chia đôi cho chữ Hán). Khung ngang 1080p chứa ~70 ký tự nên
+    # thanh trượt của người dùng (mặc định 52) vẫn quyết định; khung dọc 480 px chỉ ~40.
+    max_chars = max(12, min(max_chars, int((play_res_x - 2 * margin_lr) / (0.55 * size))))
 
     header = f"""[Script Info]
 ScriptType: v4.00+
@@ -307,7 +356,7 @@ PlayResY: {play_res_y}
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,{st['font']},{size},{_ass_color(st['primary'])},{_ass_color(st['primary'])},{_ass_color(st['outline_color'])},{_ass_color(st['back_color'], back_alpha)},{-1 if st.get('bold') else 0},{-1 if st.get('italic') else 0},0,0,100,100,0,0,{border_style},{outline},{shadow},{align},60,60,{margin_v},1
+Style: Default,{st['font']},{size},{_ass_color(st['primary'])},{_ass_color(st['primary'])},{_ass_color(st['outline_color'])},{_ass_color(st['back_color'], back_alpha)},{-1 if st.get('bold') else 0},{-1 if st.get('italic') else 0},0,0,100,100,0,0,{border_style},{outline},{shadow},{align},{margin_lr},{margin_lr},{margin_v},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text

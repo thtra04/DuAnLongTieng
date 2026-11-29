@@ -61,6 +61,9 @@ async function fetchVoices() {
     S.voicesLoaded = true;
     const savedVoice = S.analyzed?.dub_review?.playback?.voice;
     if (savedVoice && [...sel.options].some(o => o.value === savedVoice)) sel.value = savedVoice;
+    // Mặc định: nhân bản giọng gốc cho cả giọng chung (dòng chưa gán vai, video chưa tách vai) —
+    // cùng lựa chọn mặc định với bảng vai. Máy không nhân bản được thì giữ giọng có sẵn đầu tiên.
+    else if (cloneOk) sel.value = clone;
     renderSpeakerVoices();
     toast(`Đã nạp ${r.voices.length} giọng đọc.`, 'ok', 2600);
     if (!cloneOk && r.clone_reason) {
@@ -101,6 +104,7 @@ function applyCharacters(list) {
   S.speakerVoices = {};
   S.speakerAges = {};      // {nhãn: 'C' | 'A' | 'E'} — trẻ em đoán từ cao độ, còn lại người dùng chọn
   S.speakerGenders = {};   // {nhãn: 'M' | 'F'} — máy chủ đoán từ cao độ giọng, sửa được ở bảng vai
+  S.speakerHints = {};     // {nhãn: id giọng có sẵn gần màu giọng của vai nhất} — máy chủ gợi ý
   (list || []).forEach(c => {
     if (c.name) S.speakerNames[c.label] = c.name;
     if (c.voice) S.speakerVoices[c.label] = c.voice;
@@ -114,6 +118,7 @@ function useDetectedProfiles(speakers) {
     if (s.gender && !S.speakerGenders[s.id]) S.speakerGenders[s.id] = s.gender;
     if (s.age && !S.speakerAges[s.id]) S.speakerAges[s.id] = s.age;
     if (s.name && !S.speakerNames[s.id]) S.speakerNames[s.id] = s.name;
+    if (s.voice) (S.speakerHints = S.speakerHints || {})[s.id] = s.voice;
   }
 }
 
@@ -261,7 +266,7 @@ function renderSpeakerVoices() {
   speakers.forEach((s, i) => {
     if (S.speakerVoices[s.id] || !voices.length) return;
     if (S.cloneOk) { S.speakerVoices[s.id] = cloneId; return; }
-    const pick = closestVoice(voices, S.speakerGenders[s.id] || '', taken)
+    const pick = closestVoice(voices, S.speakerGenders[s.id] || '', taken, S.speakerAges[s.id], s.id)
       || voices[i % voices.length];
     S.speakerVoices[s.id] = pick.id;
     taken.add(pick.id);
@@ -313,7 +318,7 @@ function renderSpeakerVoices() {
     // thuộc giới tính); đang dùng giọng có sẵn thì đổi sang giọng có sẵn đúng giới mới
     if (S.speakerVoices[id] !== cloneId) {
       const taken = new Set(Object.entries(S.speakerVoices).filter(([k]) => k !== id).map(([, v]) => v));
-      const pick = closestVoice(voices, g, taken);
+      const pick = closestVoice(voices, g, taken, S.speakerAges[id]);
       if (pick) S.speakerVoices[id] = pick.id;
     }
     renderSpeakerVoices();
@@ -323,8 +328,17 @@ function renderSpeakerVoices() {
     const id = btn.dataset.spk;
     const next = { A: 'E', E: 'C', C: 'A' }[S.speakerAges[id]] || 'A';
     S.speakerAges[id] = next;
+    // Giọng có sẵn thì đổi sang giọng đúng nhóm tuổi mới (trẻ em / cao tuổi); giọng nhân bản
+    // lấy từ chính vai đó nên đã đúng tuổi, giữ nguyên.
+    const patch = { age: next };
+    if (S.speakerVoices[id] !== cloneId) {
+      const taken = new Set(Object.entries(S.speakerVoices).filter(([k]) => k !== id).map(([, v]) => v));
+      const pick = closestVoice(voices, S.speakerGenders[id] || '', taken, next);
+      if (pick) { S.speakerVoices[id] = pick.id; patch.voice = pick.id; patch.style = $('#dubStyle').value; }
+    }
     renderSpeakerVoices();
-    saveCharacter(id, { age: next });
+    saveCharacter(id, patch);
+    readingSettingsChanged();
   }));
   $$('.spkname', list).forEach(inp => inp.addEventListener('input', () => {
     S.speakerNames = S.speakerNames || {};
@@ -354,11 +368,17 @@ function speakersFromCues() {
   return Object.values(table).sort((a, b) => b.seconds - a.seconds);
 }
 
-/** Giọng có sẵn cùng giới tính, ưu tiên giọng chưa vai nào dùng. */
-function closestVoice(voices, gender, taken) {
-  const same = gender ? voices.filter(v => v.gender === gender) : [];
+/** Giọng có sẵn cùng giới tính và nhóm tuổi, ưu tiên giọng máy chủ gợi ý (gần màu giọng của
+    vai nhất) rồi tới giọng chưa vai nào dùng. Vai người lớn không bao giờ lấy giọng trẻ em / cao tuổi. */
+function closestVoice(voices, gender, taken, age, speaker) {
+  age = age || 'A';
+  const adult = gender ? voices.filter(v => (v.age || 'A') === 'A' && v.gender === gender) : [];
+  const aged = age === 'A' ? [] : voices.filter(v => v.age === age && (!v.gender || v.gender === gender));
+  const same = aged.length ? aged : adult;
   if (!same.length) return null;
-  return same.find(v => !taken.has(v.id)) || same[0];
+  const hint = speaker && (S.speakerHints || {})[speaker];
+  const hinted = hint && same.find(v => v.id === hint && !taken.has(v.id));
+  return hinted || same.find(v => !taken.has(v.id)) || same[0];
 }
 
 /** Mọi nhãn vai đã biết (kể cả vai tạm thời không còn dòng nào), để đổi vai cho một dòng. */

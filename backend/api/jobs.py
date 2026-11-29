@@ -72,6 +72,11 @@ async def analyze(payload: dict, user=Depends(auth.member)) -> dict:
         ok, why = translate.engine_available(cfg.get("engine", "google"))
         if not ok:
             raise HTTPException(400, why)
+        # Báo thiếu khoá NGAY, đừng để tải video và nghe xong mới hỏng ở bước dịch.
+        problem = translate.key_problem(cfg.get("engine", "google"), cfg.get("api_key") or "",
+                                        cfg.get("ai_base_url") or "")
+        if problem:
+            raise HTTPException(400, problem)
 
     if cfg.get("diarize"):
         for key in ("num_speakers", "max_speakers"):
@@ -275,6 +280,10 @@ async def retranslate(job_id: str, payload: dict, user=Depends(auth.member)) -> 
     ok, why = translate.engine_available(cfg.get("engine", "google"))
     if not ok:
         raise HTTPException(400, why)
+    problem = translate.key_problem(cfg.get("engine", "google"), cfg.get("api_key") or "",
+                                    cfg.get("ai_base_url") or "")
+    if problem:
+        raise HTTPException(400, problem)
     if "cues" in cfg:
         cfg["cues"] = edited_cues(cfg["cues"])
     lines = cfg.get("cues", state.get("cues") or [])

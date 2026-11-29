@@ -73,10 +73,22 @@ def test_danh_gia_tung_nhom():
     assert items[1]["over"] < 0
 
 
-def test_khoang_lang_phia_sau_duoc_tinh_vao_ngan_sach():
-    """Câu dài nhưng sau nó im lặng 4 s thì vẫn vừa — TTS được lấn vào khoảng lặng đó."""
+def test_khoang_lang_phia_sau_khong_con_duoc_lan_het():
+    """Diễn viên nói 1 s rồi im 4 s: câu đọc 2 s KHÔNG còn được coi là vừa.
+
+    Bản cũ cho lấn hết khoảng lặng nên tiếng lồng dứt sau diễn viên cả giây — đúng cái
+    người dùng nghe ra là "lồng tiếng chậm hơn bản gốc".
+    """
     cues = [c(0, 1, "x", "một hai ba bốn năm sáu bảy tám"), c(5, 6, "y", "ngắn")]
-    assert assess(cues, MoHinhGia())[0]["over"] < 0
+    item = assess(cues, MoHinhGia())[0]
+    assert item["over"] > 0
+    assert item["budget"] == pytest.approx((1 + 0.12 + 0.35) * 1.2, abs=1e-3)
+
+
+def test_ngan_sach_khong_vuot_moc_cau_ke():
+    """Câu kế sát nút thì ngân sách dừng ở mốc đó, không cộng thêm phần trễ cho phép."""
+    cues = [c(0, 1, "x.", "một hai"), c(1.05, 2, "y.", "ba")]
+    assert budget.budget_seconds(cues, [0]) == pytest.approx(1.03 * 1.2, abs=1e-6)
 
 
 def test_bo_qua_cue_chua_co_ban_dich():

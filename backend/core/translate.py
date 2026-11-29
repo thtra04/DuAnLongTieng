@@ -11,6 +11,7 @@ import threading
 import time
 from difflib import SequenceMatcher
 from typing import Callable
+from urllib.parse import urlsplit
 
 from . import hanviet, workspaces, zh_terms
 from .languages import BY_CODE, google_code, name_en, nllb_code
@@ -329,6 +330,35 @@ def split_proportional(text: str, weights: list[float]) -> list[str]:
 # ---------------------------------------------------------------- điều phối
 
 
+# Chỉ chữ kana thật: bỏ "・" (U+30FB) và "ー" (U+30FC) — tiếng Trung cũng dùng ("哈利・波特").
+_KANA = re.compile(r"[ぁ-ゖァ-ヺㇰ-ㇿ]")
+_HANGUL = re.compile(r"[가-힯ᄀ-ᇿ]")
+_HAN = re.compile(r"[㐀-鿿]")
+_LATIN = re.compile(r"[A-Za-z]")
+_CJK_SOURCES = ("zh", "ja", "ko", "yue")
+_CJK_TEXT = re.compile(r"[぀-ヿ㐀-鿿가-힯]")
+
+
+def line_source(text: str, source: str | None) -> str | None:
+    """Ngôn ngữ nguồn nên dùng cho riêng dòng này (None = để Google tự nhận).
+
+    Chỉ đổi khi chữ viết nói chắc là thứ tiếng khác: có kana -> tiếng Nhật, có Hangul ->
+    tiếng Hàn, toàn chữ Latin trong phim Trung/Nhật/Hàn hoặc có chữ Hán trong phim tiếng
+    Latin -> tự nhận. Dòng chữ Hán lẫn vài chữ Latin ("我用iPhone") vẫn giữ nguồn chính.
+    """
+    if not source:
+        return source
+    base = source.split("-")[0].lower()
+    if _KANA.search(text):
+        return source if base == "ja" else "ja"
+    if _HANGUL.search(text):
+        return source if base == "ko" else "ko"
+    han = bool(_HAN.search(text))
+    if base in _CJK_SOURCES:
+        return None if not han and len(_LATIN.findall(text)) >= 3 else source
+    return None if han else source
+
+
 def translate_cues(
     cues: list[Cue],
     source: str | None,
@@ -372,6 +402,8 @@ def translate_cues(
 
     is_ai = engine in ("claude", "openai")
     speakers = _speaker_labels(lines, cast) if is_ai else None
+    # câu nói bị chia nhiều dòng: AI dịch cả câu rồi chia lại theo trật tự tiếng đích
+    sent_groups = sentence_groups(lines) if is_ai and auto_context else []
     examples: list[tuple[str, str]] = []
     remembered: dict[int, str] = {}
     if use_memory:
@@ -388,10 +420,13 @@ def translate_cues(
         glossary = "\n".join(filter(None, [glossary, "\n".join(hints[:160])]))
     out = None
     cache_key = None
+    other_lang: set[int] = set()
     if is_ai:
         cache_model = model or ("claude-opus-5" if engine == "claude" else "gpt-4o-mini")
         extra = {"ctx": 3, "speakers": speakers, "cast": _cast_note(cast, speakers),
                  "brief": bool(auto_context), "examples": examples}
+        if auto_context:  # dịch theo mạch cả video + biên tập lại: khác bản cũ, không dùng lẫn cache
+            extra.update(story=2, groups=sent_groups)
         cache_key = _cache_key(
             texts, source, target, engine, cache_model,
             context_note, translation_mode, glossary, base_url,
@@ -433,11 +468,66 @@ def translate_cues(
             on_log(f"Đối chiếu tên và âm Hán Việt: {len(texts)-len(pending)} dòng khớp trọn mục từ hoặc lời giới thiệu.")
         if not pending and on_progress:
             on_progress(1.0)
+        # Dòng khác thứ tiếng với nguồn chính (câu Nhật trong phim "tiếng Trung", câu Anh chèn
+        # trong recap Trung…): ép dịch theo nguồn chính thì Google trả y nguyên hoặc ra rác —
+        # đo thật trên clip anime bilibili: "雨が降ったら…" -> "Mưa đang rơi và mưa đang rơi".
+        def extra_pass(idx: list[int], src_i: str | None) -> dict[int, str]:
+            """Dịch lại riêng vài dòng. Hỏng (mạng, bị chặn…) thì giữ bản của lượt chính —
+            lượt chính đã xong, không được để một lượt phụ làm hỏng cả bài."""
+            prep = [lex.prepare(sent[i]) if lex else (sent[i], {}) for i in idx]
+            try:
+                got = (_translate_nllb([p for p, _ in prep], src_i, target, None, on_log) if engine == "nllb"
+                       else _translate_deep([p for p, _ in prep], src_i, target, engine, None, on_log))
+            except Exception as exc:  # noqa: BLE001
+                if on_log:
+                    on_log(f"Dịch riêng {len(idx)} dòng lỗi ({str(exc)[:80]}) — giữ bản dịch của lượt chính.")
+                return {}
+            if len(got) != len(idx):
+                return {}
+            res = {}
+            for i, (_, slots), raw in zip(idx, prep, got):
+                val = zh_terms.restore(raw or "", slots)
+                if (val or "").strip():  # trả rỗng / mất tên thì không đè bản đang có
+                    res[i] = val
+            return res
+
+        groups: dict[str | None, list[int]] = {}
+        for i, t in enumerate(texts):
+            src_i = line_source(t, source)
+            if src_i == source or (engine == "nllb" and src_i not in BY_CODE):
+                continue
+            if src_i is None and engine != "google":  # chỉ Google tự nhận được thứ tiếng
+                continue
+            groups.setdefault(src_i, []).append(i)
+        for src_i, idx in groups.items():
+            for i, tr in extra_pass(idx, src_i).items():
+                out[i] = tr
+                other_lang.add(i)
+        if groups and on_log:
+            said = ", ".join(f"{len(idx)} dòng {BY_CODE[s]['vi'] if s in BY_CODE else 'tiếng khác'}"
+                             for s, idx in groups.items())
+            on_log(f"Có dòng khác thứ tiếng với nguồn chính ({said}) — dịch riêng theo đúng thứ tiếng của dòng.")
+        # Lưới cuối: engine trả y nguyên một dòng còn chữ Hán/kana/Hangul là chắc chắn chưa dịch
+        # (đo thật: "请" trong clip anime đặt nguồn tiếng Nhật -> Google trả "请"). Thử lại để
+        # Google tự nhận thứ tiếng của riêng dòng đó.
+        stuck = [i for i, t in enumerate(texts)
+                 if source and (out[i] or "").strip() == t.strip() and _CJK_TEXT.search(t)
+                 and (target or "").split("-")[0].lower() not in _CJK_SOURCES]
+        if stuck and engine == "google":
+            fixed = 0
+            for i, tr in extra_pass(stuck, None).items():
+                if tr.strip() != texts[i].strip():
+                    out[i] = tr
+                    other_lang.add(i)
+                    fixed += 1
+            if fixed and on_log:
+                on_log(f"{fixed} dòng engine trả y nguyên chữ gốc — đã dịch lại để Google tự nhận thứ tiếng.")
     elif is_ai and out is None:
         out = _translate_ai(
             engine, texts, source, target, api_key, model, base_url, context_note,
             translation_mode, glossary, on_progress, on_log,
             speakers=speakers, cast=cast, auto_context=auto_context, examples=examples,
+            groups=sent_groups,
         )
     elif not is_ai:
         raise TranslateError(f"Engine không hỗ trợ: {engine}")
@@ -452,6 +542,8 @@ def translate_cues(
         known = {z: t.vi for z, t in lex.terms.items()}
         fixed = []
         for i, (src, tr) in enumerate(zip(texts, out)):
+            if i in other_lang:  # câu tiếng Nhật/Anh… không phải phiên âm tiếng Trung
+                continue
             new, changes = hanviet.fix_pinyin(src, tr or "", known)
             if changes:
                 out[i] = new
@@ -1026,17 +1118,37 @@ def ai_timeout() -> float:
         return 120.0
 
 
+def key_problem(engine: str, api_key: str = "", base_url: str = "") -> str:
+    """Engine AI này có khoá dùng được không. Trả lý do nếu không, "" nếu được.
+
+    API gọi hàm này TRƯỚC khi tạo job. Đo thật: thiếu khoá cho endpoint riêng thì
+    trước đây phải tải video 6 phút và nghe xong mới báo lỗi ở bước dịch.
+    Khoá đặt sẵn trên máy chủ (biến môi trường) chỉ được gửi tới endpoint của
+    máy chủ, không gửi sang endpoint người dùng tự gõ.
+    """
+    if engine == "claude":
+        if not (api_key or os.environ.get("ANTHROPIC_API_KEY")):
+            return "Chưa có API key: nhập ở bước 2 hoặc đặt biến môi trường ANTHROPIC_API_KEY."
+    elif engine == "openai":
+        if not (api_key or os.environ.get("OPENAI_API_KEY")):
+            return "Chưa có API key: nhập ở bước 2 hoặc đặt biến môi trường OPENAI_API_KEY."
+        url = (base_url or "").strip().rstrip("/")
+        host_endpoint = (os.environ.get("OPENAI_BASE_URL") or "https://api.openai.com/v1").strip().rstrip("/")
+        if url and not api_key and url != host_endpoint:
+            host = urlsplit(url).netloc or url
+            return (f"Endpoint riêng ({host}) cần nhập API key ở bước 2: khoá đặt sẵn trên máy chủ chỉ "
+                    "được gửi tới endpoint của máy chủ (OPENAI_BASE_URL), không gửi sang endpoint khác.")
+    return ""
+
+
 def _openai_client(api_key: str, base_url: str = "", timeout: float | None = None, retries: int = 1):
     from openai import OpenAI
 
-    key = api_key or os.environ.get("OPENAI_API_KEY", "")
-    if not key:
-        raise TranslateError("Chưa có API key: nhập ở bước 2 hoặc đặt biến môi trường OPENAI_API_KEY.")
-    args: dict = {"api_key": key}
+    problem = key_problem("openai", api_key, base_url)
+    if problem:
+        raise TranslateError(problem)
+    args: dict = {"api_key": api_key or os.environ["OPENAI_API_KEY"]}
     if base_url.strip():
-        host_endpoint = os.environ.get("OPENAI_BASE_URL") or "https://api.openai.com/v1"
-        if not api_key and base_url.strip().rstrip("/") != host_endpoint.rstrip("/"):
-            raise TranslateError("Endpoint riêng cần API key riêng; không gửi khóa của studio sang endpoint khác.")
         args["base_url"] = base_url.strip().rstrip("/")
     # max_retries: SDK tự thử lại khi lỗi mạng / 429 / 5xx; phần còn lại do _with_retry lo
     return OpenAI(timeout=timeout or ai_timeout(), max_retries=retries, **args)
@@ -1045,9 +1157,10 @@ def _openai_client(api_key: str, base_url: str = "", timeout: float | None = Non
 def _anthropic_client(api_key: str, timeout: float | None = None, retries: int = 1):
     import anthropic
 
-    key = api_key or os.environ.get("ANTHROPIC_API_KEY", "")
-    if not key:
-        raise TranslateError("Chưa có API key: nhập ở bước 2 hoặc đặt biến môi trường ANTHROPIC_API_KEY.")
+    problem = key_problem("claude", api_key)
+    if problem:
+        raise TranslateError(problem)
+    key = api_key or os.environ["ANTHROPIC_API_KEY"]
     return anthropic.Anthropic(api_key=key, timeout=timeout or ai_timeout(), max_retries=retries)
 
 
@@ -1086,7 +1199,27 @@ def _with_retry(call, label: str, on_log=None, attempts: int = 2) -> str:
                 on_log(f"  Lượt {attempt + 1}/{attempts} lỗi sau {time.monotonic() - t0:.0f}s: {_short_error(exc)}")
             if attempt < attempts - 1:
                 time.sleep(2 * (attempt + 1))
-    raise TranslateError(f"Lỗi gọi {label}: {_short_error(last)}")
+    raise TranslateError(f"Lỗi gọi {label}: {_short_error(last)}") from last
+
+
+# Lô AI nhỏ nhất khi phải chia đôi vì endpoint đổ lỗi với lô lớn.
+AI_MIN_BATCH = 5
+
+
+def _split_helps(exc: BaseException) -> bool:
+    """Lỗi kiểu "lô quá lớn / máy chủ quá tải" (5xx, hết giờ, rớt kết nối) — chia nhỏ lô có thể qua.
+
+    Đo thật (endpoint kiểu OpenAI, 28/11/2026): lô 40 câu 4/4 lần lỗi 502 sau ~44 s rồi
+    hỏng cả bước dịch; ngay sau đó lô 10 câu qua hết (6–11 s/lô). 15 phút sau lô 40 câu lại
+    qua trong 14 s — tức là sự cố tạm thời phía nhà cung cấp, nhưng chia nhỏ giúp dịch
+    tiếp được thay vì hỏng. Key sai, model không tồn tại, bị từ chối thì chia cũng vô ích.
+    """
+    cause = exc.__cause__ or exc
+    status = getattr(cause, "status_code", None)
+    if isinstance(status, int):
+        return status >= 500
+    low = f"{type(cause).__name__} {cause}".lower()
+    return any(k in low for k in ("timeout", "timed out", "connection"))
 
 
 def _call_logged(call, label: str, model: str, index: int, total: int, lines: int, on_log=None) -> str:
@@ -1245,7 +1378,41 @@ Chất lượng dịch:
   Không chuyển ý sang mốc khác. Không ép số từ theo nguyên ngữ, đặc biệt với tiếng viết liền.
 - Với chế độ tối ưu lồng tiếng, chọn cách nói gọn khi tương đương về nghĩa; nếu không thì giữ đủ ý.
 - Giữ nguyên thương hiệu, số liệu, đơn vị. {names}
-- Một tên riêng, một thuật ngữ, một cặp xưng hô đã dùng ở phần trước thì dùng lại y như vậy.{pronouns}{note}{cast}{brief}{glossary}{examples}"""
+- Một tên riêng, một thuật ngữ, một cặp xưng hô đã dùng ở phần trước thì dùng lại y như vậy.{pronouns}{story}{note}{cast}{brief}{glossary}{examples}"""
+
+# Dịch theo mạch cả video (bật cùng "Tự đọc lướt kịch bản"). Đo thật (độc thoại 《血凝》):
+# ép mỗi mảnh câu tiếng Trung thành đúng một dòng dịch ra "Hôm nay, chúng tôi xin giới thiệu /
+# phim truyền hình / Huyết Ngưng, / của nhân vật Tính Tử." — đúng chữ mà cứng, sai trật tự Việt.
+_STORY_RULE = """
+- Phần [TOÀN BỘ KỊCH BẢN] / [MẠCH TRUYỆN] là lời gốc của cả video (hoặc đoạn dài quanh lô này):
+  đọc để hiểu logic câu chuyện — chuyện gì đang xảy ra, ai nói với ai, câu này đáp lại hay dẫn tới
+  câu nào — rồi dịch cho khớp mạch đó. Không dịch, không xuất lại phần này.
+- Phần [CÂU NHIỀU DÒNG] liệt kê những dòng liền nhau là MỘT câu nói bị chia nhỏ theo nhịp nói.
+  Với các dòng đó: hiểu và dịch CẢ CÂU cho tự nhiên, rồi chia bản dịch lại cho từng dòng theo trật
+  tự câu {tgt} — được đảo ý giữa các dòng của cùng câu đó; dòng đầu mở câu, dòng cuối kết câu,
+  mỗi dòng dài tương ứng phần gốc của nó, không dòng nào để trống. Ngoài một câu như vậy thì giữ ý đúng dòng.
+- Không đổi kiểu câu (khẳng định / hỏi / cảm thán) và không thêm ý không có trong lời gốc.
+- Dòng mở đầu một câu mới viết hoa chữ cái đầu; dòng nối tiếp câu của dòng trước thì viết thường."""
+
+_REVIEW_PROMPT = """Bạn là biên tập viên phụ đề {tgt}. Bạn nhận bản dịch nháp của một video, mỗi dòng dạng
+`n|lời gốc ⇒ bản dịch nháp` (theo đúng thứ tự thời gian).
+
+Đọc HẾT một lượt để nắm logic cả video — chuyện gì xảy ra, ai nói với ai, quan hệ và giọng điệu —
+rồi sửa những dòng dịch chưa ổn:
+- sai nghĩa so với lời gốc, hoặc trái với mạch truyện của cả video;
+- xưng hô, tên riêng, thuật ngữ không thống nhất giữa các đoạn;
+- câu cứng, dịch từng chữ, trật tự không tự nhiên với người xem {tgt}; câu bị chia nhiều dòng
+  thì đọc liền các dòng phải thành một câu trôi chảy.
+
+Quy tắc trả lời:
+- CHỈ trả những dòng cần sửa, mỗi dòng `n|bản dịch mới` (không chép lời gốc, không chép dấu ⇒).
+  Dòng đã ổn thì bỏ qua. Không cần sửa gì thì trả đúng một dòng: KHÔNG ĐỔI
+- Giữ độ dài tương đương bản nháp: phụ đề phải đọc kịp.
+- Mỗi dòng giữ ý của chính nó; chỉ được đảo ý giữa các dòng thuộc cùng một câu trong [CÂU NHIỀU DÒNG].
+- Không đổi kiểu câu (khẳng định / hỏi / cảm thán), không thêm ý không có trong lời gốc.
+- Dòng mở đầu một câu mới viết hoa chữ cái đầu; dòng nối tiếp câu của dòng trước thì viết thường.
+- Tên riêng giữ đúng cách viết trong ghi chú đọc lướt (nếu có); không tự đổi tên đã thống nhất.
+- Không thêm giải thích, không lời dẫn. {names}{pronouns}{note}{brief}{glossary}"""
 
 _PRONOUN_RULE = """
 - Xưng hô tiếng Việt: chọn theo giới, tuổi, vai vế và quan hệ giữa người nói với người nghe
@@ -1254,12 +1421,13 @@ _PRONOUN_RULE = """
   Mỗi cặp nhân vật giữ MỘT cặp xưng hô suốt phim, chỉ đổi khi quan hệ đổi."""
 
 _BRIEF_PROMPT = """Bạn đọc lướt kịch bản phụ đề ({src}) của một video để chuẩn bị cho người dịch sang {tgt}.
-Viết một bản ghi chú NGẮN (tối đa 220 từ, viết bằng tiếng Việt), gồm đúng các mục:
+Viết một bản ghi chú NGẮN (tối đa 300 từ, viết bằng tiếng Việt), gồm đúng các mục:
 1. Thể loại, bối cảnh, giọng văn nên dùng (1–2 câu).
-2. Tóm tắt nội dung (2–3 câu).
+2. Mạch nội dung theo thứ tự (3–5 câu): chuyện gì xảy ra, ai muốn gì, chuyện nào dẫn tới chuyện nào.
 3. Nhân vật: tên (kèm cách viết ở ngôn ngữ đích), giới, vai vế, quan hệ với nhau.
 4. Xưng hô đề nghị cho từng cặp nhân vật chính (ai gọi ai là gì, tự xưng là gì).
-5. Tên riêng, địa danh, thuật ngữ lặp lại: `nguyên văn = cách dịch`.
+5. Giọng điệu từng nhân vật / người dẫn (trang trọng, suồng sã, mỉa mai, kể chuyện…).
+6. Tên riêng, địa danh, thuật ngữ lặp lại: `nguyên văn = cách dịch`.
 Chỉ ghi điều suy ra được từ kịch bản; không chắc thì bỏ qua, không bịa. Không lời dẫn."""
 
 # Số câu đã dịch / sắp tới đưa kèm mỗi lô để model nắm mạch hội thoại
@@ -1268,12 +1436,27 @@ CONTEXT_AFTER = 4
 # Kịch bản ngắn hơn ngần này câu thì một lô đã thấy trọn, khỏi đọc lướt trước
 BRIEF_MIN_LINES = 12
 BRIEF_MAX_CHARS = 9000
+# Dịch theo mạch cả video (chỉ khi bật "Tự đọc lướt kịch bản"):
+WHOLE_SCRIPT_CHARS = 9000   # kịch bản gốc ngắn hơn ngần này: mỗi lô kèm TOÀN BỘ kịch bản
+STORY_WINDOW = 60           # dài hơn: kèm ngần này câu gốc trước và sau lô
+STORY_DONE = 15             # số câu đã dịch ngay trước lô đưa kèm (thay cho 8) để giữ giọng, xưng hô
+REVIEW_MIN_LINES = 6        # ít dòng hơn thì khỏi lượt biên tập
+REVIEW_MAX_LINES = 150      # mỗi lượt biên tập đọc tối đa ngần này dòng
+SENTENCE_MAX_CUES = 6       # một "câu nhiều dòng" tối đa ngần này dòng / ký tự / khoảng lặng
+SENTENCE_MAX_CHARS = 240
+SENTENCE_MAX_GAP = 1.0
+SENTENCE_CJK_GAP = 0.5      # chữ viết liền khác đoạn Whisper: nói liền (lặng ≤ ngần này) mới coi là cùng câu
 
 
 def _names_rule(source: str | None, target: str) -> str:
     src = (source or "").lower()
     if (target or "").lower().startswith("vi") and src.startswith(("zh", "yue")):
         return "Tên người, địa danh tiếng Trung chuyển sang âm Hán-Việt (không để pinyin)."
+    if src.startswith("ja"):
+        # Đo thật (phim Nhật 逃げ恥): AI đọc 平匡 / みくり thành "Bình Chính", "Mỹ Lật"; phụ đề
+        # Việt cho phim Nhật giữ tên theo cách đọc Nhật.
+        return ("Tên người, địa danh tiếng Nhật viết theo cách đọc tiếng Nhật bằng chữ Latin "
+                "(Hepburn, vd. 平匡 → Hiramasa, みくり → Mikuri, 東京 → Tokyo); KHÔNG chuyển sang âm Hán-Việt.")
     return "Giữ nguyên tên riêng theo cách viết quen thuộc ở ngôn ngữ đích."
 
 
@@ -1397,11 +1580,64 @@ def _story_brief(engine, texts, source, target, api_key, model, base_url, on_log
     # Một dòng "OK" hay câu từ chối không phải ghi chú
     if len(brief) < 40:
         return ""
-    return brief[:2400]
+    return brief[:3200]
 
 
-def _batch_payload(texts, results, batch, speakers) -> str:
-    """Nội dung gửi cho một lô: vài câu đã dịch ngay trước, các câu cần dịch, vài câu kế tiếp."""
+def sentence_groups(cues: list[Cue]) -> list[list[int]]:
+    """Các nhóm ≥ 2 dòng liền nhau là MỘT câu nói bị chia nhỏ theo nhịp nói — để AI dịch cả câu
+    rồi chia lại theo trật tự tiếng đích thay vì dịch rời từng mảnh.
+
+    - Cùng một đoạn Whisper mà dòng trước chưa hết câu: cùng câu, kể cả khi bước tách giọng
+      gán hai người khác nhau (đo thật 《血凝》: "…暗自品 / 味着苦涩的甜蜜。" bị gán S2 rồi S1).
+    - Chữ viết liền (Hán/Nhật/Thái…) không có dấu câu: khác đoạn Whisper thì không đoán là cùng câu.
+    - Chữ có dấu câu: dòng trước chưa có dấu kết câu, cùng người nói, lặng không quá 1 s.
+    """
+    groups: list[list[int]] = []
+    cur: list[int] = []
+    chars = 0
+    for i, cue in enumerate(cues):
+        if cur:
+            prev = cues[cur[-1]]
+            pt = prev.text.strip()
+            a, b = _cue_seg(prev), _cue_seg(cue)
+            if _ends_sentence(pt) or cue.start - prev.end > SENTENCE_MAX_GAP:
+                same = False
+            elif a is not None and a == b:
+                same = True
+            elif _CJK.search(pt) or _NO_STOP.search(pt):
+                # Whisper hay tách mỗi mảnh câu tiếng Trung thành một đoạn riêng (đo thật 《血凝》:
+                # "今天我们要给大家带来的是 / 电视剧 / 《血凝》当中" ba đoạn) — nói liền thì vẫn là một câu
+                same = cue.speaker == prev.speaker and cue.start - prev.end <= SENTENCE_CJK_GAP
+            else:
+                same = cue.speaker == prev.speaker
+            if not same or len(cur) >= SENTENCE_MAX_CUES or chars + len(cue.text.strip()) > SENTENCE_MAX_CHARS:
+                if len(cur) > 1:
+                    groups.append(cur)
+                cur, chars = [], 0
+        cur.append(i)
+        chars += len(cue.text.strip())
+    if len(cur) > 1:
+        groups.append(cur)
+    return groups
+
+
+def _fit_groups(batch: list[int], groups: list[list[int]]) -> list[int]:
+    """Không cắt lô giữa một câu nhiều dòng: lùi điểm cắt về đầu câu, hoặc nới tới hết câu."""
+    last = batch[-1]
+    for g in groups:
+        if g[0] <= last < g[-1]:
+            if g[0] > batch[0]:
+                return [i for i in batch if i < g[0]]
+            return list(range(batch[0], g[-1] + 1))
+    return batch
+
+
+def _batch_payload(texts, results, batch, speakers, story=None, groups=None) -> str:
+    """Nội dung gửi cho một lô: vài câu đã dịch ngay trước, các câu cần dịch, vài câu kế tiếp.
+
+    `story=(lo, hi)`: kèm lời gốc các câu lo..hi-1 (cả kịch bản, hoặc một đoạn dài quanh lô) để
+    model hiểu mạch cả video; `groups`: các câu nhiều dòng (chỉ số) để model dịch cả câu.
+    """
     first, last = batch[0], batch[-1]
 
     def said(i: int) -> str:
@@ -1412,18 +1648,97 @@ def _batch_payload(texts, results, batch, speakers) -> str:
         return f"({who}) {text}" if who else text
 
     parts = []
-    before = [i for i in range(max(0, first - CONTEXT_BEFORE), first) if texts[i].strip() and results[i]]
+    if story is not None:
+        lo, hi = story
+        head = ("[TOÀN BỘ KỊCH BẢN — lời gốc cả video, chỉ để hiểu mạch, không dịch]"
+                if lo == 0 and hi >= len(texts) else
+                "[MẠCH TRUYỆN — lời gốc quanh đoạn này, chỉ để hiểu mạch, không dịch]")
+        # "#n" chứ không "n|" để model có chép lại thì cũng không bị đọc nhầm thành bản dịch
+        parts.append(head + "\n" + "\n".join(f"#{i + 1} {said(i)}" for i in range(lo, hi) if texts[i].strip()))
+    keep = STORY_DONE if story is not None else CONTEXT_BEFORE
+    before = [i for i in range(max(0, first - keep), first) if texts[i].strip() and results[i]]
     if before:
         parts.append("[ĐÃ DỊCH TRƯỚC ĐÓ]\n" + "\n".join(
             f"- {said(i)} → {results[i].replace('|', '/')}" for i in before))
     body = "\n".join(f"{i + 1}|{said(i)}" for i in batch)
-    after = [i for i in range(last + 1, min(len(texts), last + 1 + CONTEXT_AFTER)) if texts[i].strip()]
-    if not before and not after:
+    inside = [g for g in (groups or []) if g[0] >= first and g[-1] <= last]
+    after = ([] if story is not None else
+             [i for i in range(last + 1, min(len(texts), last + 1 + CONTEXT_AFTER)) if texts[i].strip()])
+    if not parts and not after and not inside:
         return body
     parts.append("[CẦN DỊCH]\n" + body)
+    if inside:
+        parts.append("[CÂU NHIỀU DÒNG] " + " · ".join(f"{g[0] + 1}–{g[-1] + 1}" for g in inside))
     if after:
         parts.append("[CÂU KẾ TIẾP]\n" + "\n".join(f"- {said(i)}" for i in after))
     return "\n\n".join(parts)
+
+
+def _review_pass(engine, texts, results, speakers, groups, system, api_key, model, base_url,
+                 on_log=None) -> tuple[list[str], int]:
+    """Lượt biên tập: model đọc cả bản dịch nháp kèm lời gốc, sửa dòng cứng / sai mạch / lệch xưng hô.
+
+    Chỉ nhận dòng sửa hợp lệ: có số dòng đúng, không rỗng, không dài quá (phụ đề phải đọc kịp),
+    không lấy nguyên ý dòng bên cạnh. Câu nhiều dòng nhận hoặc bỏ cả câu, để không dòng nào thừa /
+    thiếu ý. Lỗi gì thì giữ bản nháp — lượt này chỉ được làm tốt hơn, không được làm hỏng.
+    """
+    out = list(results)
+    group_of = {i: tuple(g) for g in groups for i in g}
+    changed = 0
+    samples: list[tuple[str, str]] = []
+    n = len(texts)
+    for start in range(0, n, REVIEW_MAX_LINES):
+        idx = [i for i in range(start, min(n, start + REVIEW_MAX_LINES)) if texts[i].strip() and out[i]]
+        if not idx:
+            continue
+        rows = []
+        for i in idx:
+            who = (speakers[i] if speakers else "") or ""
+            src = texts[i].replace("|", "/")
+            rows.append(f"{i + 1}|{f'({who}) ' if who else ''}{src} ⇒ {out[i].replace('|', '/')}")
+        inside = [g for g in groups if g[0] >= idx[0] and g[-1] <= idx[-1]]
+        payload = "\n".join(rows)
+        if inside:
+            payload += "\n\n[CÂU NHIỀU DÒNG] " + " · ".join(f"{g[0] + 1}–{g[-1] + 1}" for g in inside)
+        try:
+            raw = _chat(engine, system, payload, api_key, model, base_url, on_log) or ""
+        except Exception as exc:  # noqa: BLE001
+            if on_log:
+                on_log(f"  Biên tập lại lỗi ({_short_error(exc)}) — giữ bản dịch nháp.")
+            continue
+        proposed: dict[int, str] = {}
+        allowed = set(idx)
+        for line in raw.splitlines():
+            m = re.match(r"^\s*(\d+)\s*[|｜]\s?(.*)$", line.strip())
+            if not m:
+                continue
+            i = int(m.group(1)) - 1
+            new = m.group(2).split("⇒")[-1].strip()
+            if speakers:
+                new = _strip_speaker_tag(new, speakers[i] if 0 <= i < n else "")
+            if i in allowed and new and new != out[i]:
+                proposed[i] = new
+        for key in {group_of.get(i, (i,)) for i in proposed}:
+            old_len = sum(len(out[i]) for i in key)
+            new = {i: proposed.get(i, out[i]) for i in key}
+            new_len = sum(len(v) for v in new.values())
+            if new_len > max(old_len * 1.4, old_len + 15):
+                continue  # dài quá: phụ đề không đọc kịp
+            if len(key) == 1:
+                i = key[0]
+                if any(0 <= j < n and new[i] == out[j] for j in (i - 1, i + 1)):
+                    continue  # lấy nguyên ý dòng bên cạnh -> lệch mốc
+            for i, v in new.items():
+                if v != out[i]:
+                    if len(samples) < 3:
+                        samples.append((out[i], v))
+                    out[i] = v
+                    changed += 1
+    if on_log:
+        total = sum(1 for t in texts if t.strip())
+        on_log(f"Biên tập lại toàn bài theo mạch cả video: sửa {changed}/{total} dòng."
+               + "".join(f"\n    “{a}” → “{b}”" for a, b in samples))
+    return out, changed
 
 
 def _strip_speaker_tag(text: str, who: str) -> str:
@@ -1511,27 +1826,42 @@ def _warn_long_translations(
 
 
 def _translate_ai(engine, texts, source, target, api_key, model, base_url, note, mode, glossary,
-                  on_progress=None, on_log=None, speakers=None, cast=None, auto_context=True, examples=None):
-    """Dịch bằng Claude hoặc endpoint kiểu OpenAI, theo lô, mỗi lô mang theo ngữ cảnh quanh nó."""
+                  on_progress=None, on_log=None, speakers=None, cast=None, auto_context=True, examples=None,
+                  groups=None):
+    """Dịch bằng Claude hoặc endpoint kiểu OpenAI, theo lô, mỗi lô mang theo ngữ cảnh quanh nó.
+
+    `auto_context` (mặc định bật ở giao diện): đọc lướt cả kịch bản trước; mỗi lô kèm toàn bộ
+    kịch bản gốc (hoặc ±`STORY_WINDOW` câu với video dài); câu nhiều dòng (`groups`) được dịch cả
+    câu rồi chia lại; dịch xong có một lượt biên tập đọc lại cả bài theo mạch video.
+    """
     label = "Claude" if engine == "claude" else "OpenAI"
     model = model or ("claude-opus-5" if engine == "claude" else "gpt-4o-mini")
     if on_log:
         on_log(f"Dịch bằng {label} ({model})")
 
+    groups = list(groups or []) if auto_context else []
     brief = _story_brief(engine, texts, source, target, api_key, model, base_url, on_log) if auto_context else ""
     is_vi = (target or "").lower().startswith("vi")
+    note_txt = f"\n- Bối cảnh video (người dùng ghi): {note.strip()}" if note.strip() else ""
+    brief_txt = (f"\n- Ghi chú đọc lướt kịch bản (tự động; bối cảnh người dùng ghi thì ưu tiên hơn):\n{brief}"
+                 if brief else "")
+    gloss_txt = f"\n- Bộ thuật ngữ bắt buộc áp dụng nhất quán:\n{glossary.strip()}" if glossary.strip() else ""
     system = _SYS_PROMPT.format(
         src=name_en(source), tgt=name_en(target),
         mode=_mode_label(mode),
         names=_names_rule(source, target),
         pronouns=_PRONOUN_RULE if is_vi else "",
-        note=f"\n- Bối cảnh video (người dùng ghi): {note.strip()}" if note.strip() else "",
+        story=_STORY_RULE.format(tgt=name_en(target)) if auto_context else "",
+        note=note_txt,
         cast=_cast_note(cast, speakers),
-        brief=f"\n- Ghi chú đọc lướt kịch bản (tự động; bối cảnh người dùng ghi thì ưu tiên hơn):\n{brief}" if brief else "",
-        glossary=f"\n- Bộ thuật ngữ bắt buộc áp dụng nhất quán:\n{glossary.strip()}" if glossary.strip() else "",
+        brief=brief_txt,
+        glossary=gloss_txt,
         examples=("\n- Những câu người dùng đã duyệt ở dự án trước — theo đúng cách dịch và xưng hô này:\n"
                   + "\n".join(f"  {a} → {b}" for a, b in examples)) if examples else "",
     )
+    whole = len("\n".join(texts)) <= WHOLE_SCRIPT_CHARS
+    review = auto_context and sum(1 for t in texts if t.strip()) >= REVIEW_MIN_LINES
+    share = 0.85 if review else 1.0  # phần tiến độ cho lượt dịch; phần còn lại cho lượt biên tập
 
     if engine == "claude":
         client = _anthropic_client(api_key)
@@ -1557,10 +1887,29 @@ def _translate_ai(engine, texts, source, target, api_key, model, base_url, note,
             return resp.choices[0].message.content or ""
 
     results = [""] * len(texts)
-    batches = list(_ai_batches(texts))
-    for bi, batch in enumerate(batches):
-        payload = _batch_payload(texts, results, batch, speakers)
-        raw = _call_logged(lambda payload=payload: ask(payload), label, model, bi, len(batches), len(batch), on_log)
+    # Lô lấy dần từ chỗ đang dịch tới; endpoint đổ lỗi 5xx / hết giờ với lô lớn thì chia đôi
+    # và các lô SAU cũng dùng cỡ nhỏ đó (đỡ mất thêm 2 lượt chờ ~45 s cho mỗi lô lớn).
+    pos, limit, done_batches = 0, 40, 0
+    while pos < len(texts):
+        batch = _fit_groups([pos + i for i in next(_ai_batches(texts[pos:], max_lines=limit))], groups)
+        total = done_batches + sum(1 for _ in _ai_batches(texts[pos:], max_lines=limit))
+        story = None
+        if auto_context and not (batch[0] == 0 and batch[-1] == len(texts) - 1):  # một lô đã thấy trọn
+            story = ((0, len(texts)) if whole else
+                     (max(0, batch[0] - STORY_WINDOW), min(len(texts), batch[-1] + 1 + STORY_WINDOW)))
+        payload = _batch_payload(texts, results, batch, speakers, story=story, groups=groups)
+        try:
+            raw = _call_logged(lambda payload=payload: ask(payload), label, model, done_batches, total,
+                               len(batch), on_log)
+        except TranslateError as exc:
+            if len(batch) < 2 * AI_MIN_BATCH or not _split_helps(exc):
+                raise
+            limit = len(batch) // 2
+            if on_log:
+                on_log(f"  Endpoint lỗi với lô {len(batch)} câu — chia nhỏ còn {limit} câu mỗi lô rồi dịch tiếp.")
+            continue
+        done_batches += 1
+        pos = batch[-1] + 1
         parsed = _parse_numbered(raw, batch[0], len(batch))
         missing = [i for i, p in zip(batch, parsed) if not p and texts[i].strip()]
         if missing:
@@ -1577,8 +1926,15 @@ def _translate_ai(engine, texts, source, target, api_key, model, base_url, note,
         for i, val in zip(batch, parsed):
             results[i] = _strip_speaker_tag(val, speakers[i]) if speakers else val
         if on_progress:
-            on_progress((bi + 1) / len(batches))
+            on_progress(share * pos / len(texts))
 
+    if review:
+        rsys = _REVIEW_PROMPT.format(
+            tgt=name_en(target), names=_names_rule(source, target),
+            pronouns=_PRONOUN_RULE if is_vi else "", note=note_txt, brief=brief_txt, glossary=gloss_txt)
+        results, _ = _review_pass(engine, texts, results, speakers, groups, rsys, api_key, model, base_url, on_log)
+        if on_progress:
+            on_progress(1.0)
     return results
 
 

@@ -30,7 +30,13 @@ function pollJob() {
         renderTargetBar();
       }
       loadProjects();  // dự án mới -> hiện luôn trong dashboard ở bước 1
-      toast(`Xong! ${S.cues.length} dòng phụ đề.`, 'ok', 4000);
+      if (j.result.translate_error) {
+        // nghe xong nhưng dịch hỏng: phụ đề gốc vẫn giữ, chỉ cần sửa cấu hình rồi dịch lại
+        toast(`Đã nghe xong ${S.cues.length} dòng nhưng dịch lỗi: ${j.result.translate_error} `
+          + '— sửa cấu hình dịch rồi bấm “Dịch lại”, không cần tải và nghe lại.', 'warn', 15000);
+      } else {
+        toast(`Xong! ${S.cues.length} dòng phụ đề.`, 'ok', 4000);
+      }
       clearJobRecovery();
     } else if (j.status === 'error' || j.status === 'cancelled') {
       clearInterval(S.poll);

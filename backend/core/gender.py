@@ -209,15 +209,23 @@ def voice_gender(label: str) -> str:
     return ""
 
 
-def pick_voice(voices: list[dict], gender: str, taken: set[str] | None = None) -> str:
-    """Id giọng dựng sẵn hợp giới tính, ưu tiên giọng chưa ai dùng. `""` nếu không có.
+def pick_voice(voices: list[dict], gender: str, taken: set[str] | None = None, age: str = "A") -> str:
+    """Id giọng dựng sẵn hợp giới tính (và nhóm tuổi), ưu tiên giọng chưa ai dùng. `""` nếu không có.
+
+    `age` "C" / "E" thì lấy giọng trẻ em / cao tuổi nếu danh sách có (xem `casting`); giọng
+    người lớn không bao giờ rơi vào giọng theo tuổi. Muốn gần màu giọng gốc: `casting.pick_voice`.
 
     Không chọn theo cao độ: đã thử lấy giọng có cao độ gần giọng gốc nhất, đo bằng
     véc-tơ đặc trưng giọng (pyannote WeSpeaker) trên clip mẫu thì độ giống giọng gốc
     còn THẤP hơn (0,26/0,34 so với 0,41/0,37). Muốn giống giọng gốc thì nhân bản.
     """
-    same = [v for v in voices if (v.get("gender") or voice_gender(v.get("label", ""))) == gender]
-    if not gender or not same:
+    age = age or "A"
+    adult = [v for v in voices if (v.get("age") or "A") == "A"]
+    same = [v for v in adult if (v.get("gender") or voice_gender(v.get("label", ""))) == gender]
+    if age != "A":
+        aged = [v for v in voices if v.get("age") == age and v.get("gender") in ("", gender)]
+        same = aged or same
+    if not same or (not gender and age == "A"):
         return ""
     taken = taken or set()
     for v in same:

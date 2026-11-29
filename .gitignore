@@ -14,3 +14,6 @@ htmlcov/
 # Ban dung exe (installer/windows/build_exe.ps1)
 installer/windows/dist/
 /VSubStudio.exe
+
+# Bộ nhớ đệm pytest
+.pytest_cache/

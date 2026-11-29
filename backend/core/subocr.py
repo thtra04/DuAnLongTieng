@@ -53,6 +53,8 @@ JOIN_GAP = 0.45             # hai lần đọc giống nhau cách nhau ít hơn 
 BAND_ROW_HIT = 0.008        # hàng có >= 0,8 % điểm là nét chữ (chữ Latin mảnh thưa nét hơn chữ Hán)
 BAND_FRAMES = 72            # số khung rải đều để tìm dải
 BAND_MIN_SHARE = 0.10       # dải phải có chữ ở >= 10 % số khung…
+BAND_SHARE_REL = 0.35       # hàng nối vào dải có chữ ở >= ngần này lần số khung của hàng đỉnh
+                            # (dòng thứ hai của câu dài xuất hiện ít hơn dòng đầu nên không đòi ngang bằng)
 BAND_MIN_CHANGE = 0.55      # …và trong các cặp khung liền nhau cùng có chữ, >= 55 % cặp đổi chữ
 
 
@@ -252,8 +254,12 @@ def band_from_frames(frames: list[np.ndarray]) -> dict:
     if best < BAND_MIN_CHANGE * 0.6:
         return {"found": False, "score": round(best, 3), "frames": len(frames),
                 "reason": "Không thấy phụ đề nung sẵn trong hình."}
-    on = score >= best * 0.4
     peak = int(score.argmax())
+    # Hàng nối vào dải phải có chữ ở đủ nhiều khung so với hàng đỉnh. Cảnh phim sáng có viền
+    # (lan can, cửa sổ) chỉ "giống chữ" ở vài khung rải rác nên lần nào có cũng "đổi" — điểm
+    # vẫn cao. Đo thật (clip dọc bilibili): phụ đề thật có chữ ở 62–67 % khung, cảnh phim phía
+    # trên 9–20 % mà điểm tới 0,74 -> dải lan từ 35–39 % ra 25–44 %, bước đọc chữ mất nửa số câu.
+    on = (score >= best * 0.4) & (share >= BAND_SHARE_REL * share[peak])
     y0 = y1 = peak
     slack = max(2, int(0.02 * h))
     while y0 > 0 and (on[y0 - 1] or on[max(0, y0 - 1 - slack):y0 - 1].any()):
@@ -394,9 +400,22 @@ def _is_han(ch: str) -> bool:
     return "一" <= ch <= "鿿" or "㐀" <= ch <= "䶿"
 
 
+_OPENERS, _CLOSERS = "《「『（(【〈“‘", "》」』）)】〉”’"
+
+
 def tidy(text: str) -> str:
-    text = unicodedata.normalize("NFC", text).strip()
-    return " ".join(text.split())
+    """Chuẩn hoá chữ đọc được; bỏ vệt rác mô hình hay đọc ra ở mép dòng.
+
+    Đo thật (clip bilibili): "—若处处以真面目示人", "已经很便宜了《" — gạch đầu dòng là mép khung
+    phụ đề, ngoặc lẻ không có cặp là vệt sáng cạnh chữ.
+    """
+    text = " ".join(unicodedata.normalize("NFC", text).split())
+    text = text.lstrip("—–-_~·|丨 ")
+    while text and text[-1] in _OPENERS:            # ngoặc mở ở cuối dòng thì chắc chắn lẻ
+        text = text[:-1].rstrip()
+    while text and text[0] in _CLOSERS and text[0] not in "”’":
+        text = text[1:].lstrip()
+    return text
 
 
 def script_lang(texts: list[str]) -> str | None:
@@ -406,6 +425,20 @@ def script_lang(texts: list[str]) -> str | None:
     if han + latin == 0:
         return None
     return "zh" if han * 4 >= latin else "en"     # một chữ Hán ≈ một từ, một từ Latin ≈ 4–5 chữ cái
+
+
+def only_language(cues: list[Cue], lang: str | None) -> list[Cue]:
+    """Giữ những dòng chữ đúng thứ tiếng `lang` ('zh' / 'en') trong từng câu đọc được.
+
+    Phụ đề song ngữ (中英双字) đọc ra cả hai dòng; muốn dùng thay chữ nghe được thì chỉ lấy dòng
+    cùng thứ tiếng với lời nói (phim "Carol" lời Anh: dòng Anh; phim Trung: dòng Trung).
+    """
+    out = []
+    for c in cues:
+        mine = [t for t in (getattr(c, "lines", None) or [c.text]) if script_lang([t]) == lang]
+        if mine:
+            out.append(Cue(c.start, c.end, " ".join(mine)))
+    return out
 
 
 def to_cues(runs: list[dict], reader: Reader, duration: float = 0.0) -> tuple[list[Cue], dict]:
@@ -423,7 +456,8 @@ def to_cues(runs: list[dict], reader: Reader, duration: float = 0.0) -> tuple[li
             continue
         text = " ".join(t for t, _ in parts)        # phụ đề hai dòng: nối bằng dấu cách
         conf = float(np.mean([c for _, c in parts]))
-        items.append({"start": r["start"], "end": r["end"], "text": text, "conf": conf})
+        items.append({"start": r["start"], "end": r["end"], "text": text, "conf": conf,
+                      "lines": [t for t, _ in parts]})
     stats = {"runs": len(runs), "read": len(items)}
 
     # một câu bị cắt vụn vì nền động / hiệu ứng chữ: nối các lần đọc giống nhau liền kề
@@ -432,7 +466,7 @@ def to_cues(runs: list[dict], reader: Reader, duration: float = 0.0) -> tuple[li
         last = merged[-1] if merged else None
         if last and it["start"] - last["end"] <= JOIN_GAP and _similar(last["text"], it["text"]):
             if it["conf"] * (it["end"] - it["start"]) > last["conf"] * (last["end"] - last["start"]):
-                last["text"], last["conf"] = it["text"], it["conf"]
+                last["text"], last["conf"], last["lines"] = it["text"], it["conf"], it["lines"]
             last["end"] = it["end"]
         else:
             merged.append(dict(it))
@@ -442,11 +476,84 @@ def to_cues(runs: list[dict], reader: Reader, duration: float = 0.0) -> tuple[li
             continue
         end = min(m["end"], duration) if duration else m["end"]
         if end > m["start"]:
-            cues.append(Cue(round(m["start"], 3), round(end, 3), m["text"]))
+            cue = Cue(round(m["start"], 3), round(end, 3), m["text"])
+            cue.lines = m["lines"]  # từng dòng đọc được (phụ đề song ngữ: một dòng mỗi thứ tiếng)
+            cues.append(cue)
     for a, b in zip(cues, cues[1:]):
         a.end = min(a.end, b.start)
     stats.update(cues=len(cues))
     return cues, stats
+
+
+MERGE_MIN_SHARE = 0.3   # phụ đề trên hình phải phủ ít nhất ngần này lời nói mới dùng thay chữ nghe
+MERGE_KEEP_HEARD = 0.5  # câu nghe được còn > ngần này thời lượng không có chữ trên hình thì giữ lại…
+MERGE_NEAR = 0.8        # …trừ khi nó nằm cách một dòng trên hình không quá ngần này giây
+MERGE_SAME_TEXT = 0.4   # …và có từng ấy phần chữ giống dòng đó (cùng một câu, mốc giờ lệch nhau)
+
+
+def _tokens(text: str) -> list[str]:
+    """Chữ Hán / kana so từng chữ; chữ Latin so từng từ."""
+    if any(_is_han(ch) or "぀" <= ch <= "ヿ" for ch in text):
+        return [ch for ch in text if unicodedata.category(ch)[0] in "LN"]
+    return [w for w in "".join(ch.lower() if ch.isalnum() else " " for ch in text).split()]
+
+
+def _same_line(heard: str, seen: str) -> bool:
+    a, b = _tokens(heard), _tokens(seen)
+    if not a:
+        return True  # câu nghe toàn dấu câu / tiếng kêu: có chữ trên hình gần đó là đủ
+    pool = list(b)
+    hit = 0
+    for t in a:
+        if t in pool:
+            pool.remove(t)
+            hit += 1
+    return hit / len(a) >= MERGE_SAME_TEXT
+
+
+def _union(cues: list[Cue]) -> list[tuple[float, float]]:
+    out: list[list[float]] = []
+    for c in sorted(cues, key=lambda c: c.start):
+        if c.end <= c.start:
+            continue
+        if out and c.start <= out[-1][1]:
+            out[-1][1] = max(out[-1][1], c.end)
+        else:
+            out.append([c.start, c.end])
+    return [(a, b) for a, b in out]
+
+
+def _overlap(a: float, b: float, spans: list[tuple[float, float]]) -> float:
+    return sum(max(0.0, min(b, y) - max(a, x)) for x, y in spans if x < b and y > a)
+
+
+def merge_with_speech(heard: list[Cue], seen: list[Cue]) -> tuple[list[Cue], dict]:
+    """Ghép câu đọc trên hình (`seen`) với câu nghe được (`heard`) — cùng thứ tiếng.
+
+    Chữ trên hình thắng ở mọi chỗ nó có mặt; câu nghe được chỉ giữ ở chỗ không có phụ đề trên
+    hình (lời dẫn không phụ đề, câu OCR bỏ sót). Phụ đề quá thưa so với lời nói (chỉ là tiêu đề,
+    chữ chạy quảng cáo…) thì không dùng.
+    """
+    shown = _union(seen)
+    talk = _union(heard)
+    total = sum(b - a for a, b in talk)
+    share = sum(_overlap(a, b, shown) for a, b in talk) / total if total > 0 else (1.0 if seen else 0.0)
+    if not seen or share < MERGE_MIN_SHARE:
+        return heard, {"used": False, "share": share, "seen": 0, "heard": len(heard)}
+    def represented(c: Cue) -> bool:
+        if _overlap(c.start, c.end, shown) >= (1 - MERGE_KEEP_HEARD) * (c.end - c.start):
+            return True
+        # Phụ đề trên hình và lời nói hay lệch giờ nhau (đo thật: "看不出来吗" hiện 4,1–4,9 s,
+        # nghe được 4,5–6,1 s — chỉ trùng 25 %): gần nhau và cùng chữ thì vẫn là một câu.
+        near = [s for s in seen if s.start - MERGE_NEAR < c.end and c.start < s.end + MERGE_NEAR]
+        return any(_same_line(c.text, s.text) for s in near)
+
+    kept = [c for c in heard if c.end > c.start and not represented(c)]
+    out = sorted([*seen, *kept], key=lambda c: c.start)
+    for a, b in zip(out, out[1:]):  # không để hai dòng chồng giờ nhau
+        if b.start < a.end:
+            a.end = max(a.start + 0.05, b.start)
+    return out, {"used": True, "share": share, "seen": len(seen), "heard": len(kept)}
 
 
 def read_subtitles(video: str | Path, info: dict | None = None, band: dict | None = None,

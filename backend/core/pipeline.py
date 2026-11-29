@@ -11,7 +11,8 @@ from tempfile import TemporaryDirectory
 
 from . import (align, asr, budget, diarize, dubbing, gender, hardsub, media, metrics, separate, subocr, subtitles,
                translate, voiceprint)
-from .jobs import Job, Step
+from .jobs import Job, JobCancelled, Step
+from .languages import name_vi
 from .subtitles import Cue
 from ..config import JOB_DIR
 from ..store import characters, projects
@@ -68,12 +69,15 @@ def analyze_steps(cfg: dict) -> list[Step]:
         if mode == "text":
             steps.append(Step("align", "Canh văn bản của bạn theo lời nói", weight=0.8))
 
+    if mode == "auto" and cfg.get("use_burned_subs", False):
+        # có phụ đề in sẵn cùng thứ tiếng thì đọc luôn chữ đó (xem pipeline._use_burned_subs)
+        steps.append(Step("hardsub", "Dò & đọc phụ đề có sẵn trong hình", weight=1.5))
+    elif mode != "hardsub":     # chế độ đọc chữ trên hình đã tìm dải phụ đề ở bước "ocr"
+        steps.append(Step("hardsub", "Dò phụ đề có sẵn trong hình", weight=0.4))
     if cfg.get("diarize"):
         steps.append(Step("diarize", "Nhận diện người nói", weight=4.0))
     if cfg.get("gender_split"):
         steps.append(Step("gender", "Tách giọng nam / nữ", weight=0.4))
-    if mode != "hardsub":       # chế độ đọc chữ trên hình đã tìm dải phụ đề ở bước "ocr"
-        steps.append(Step("hardsub", "Dò phụ đề có sẵn trong hình", weight=0.4))
     if cfg.get("translate"):
         steps.append(Step("translate", "Dịch phụ đề", weight=3.0))
         if cfg.get("budget_loop"):
@@ -274,9 +278,12 @@ def run_analyze(job: Job, cfg: dict) -> None:
         )
         detected_lang = result.get("language") or detected_lang
         cov = result.get("coverage", 0.0)
+        # "phủ" chỉ đo câu cuối chạy tới đâu; lời mất giữa phim thì xem tỉ lệ ra chữ trên phần có tiếng
+        heard = (f" · ra chữ {result['speech_coverage'] * 100:.0f}% phần có tiếng"
+                 if result.get("speech_seconds") else "")
         job.finish_step(
             "asr",
-            f"Ngôn ngữ: {detected_lang or '?'} · phủ {cov * 100:.0f}% · {result['device'].upper()}",
+            f"Ngôn ngữ: {detected_lang or '?'} · phủ {cov * 100:.0f}%{heard} · {result['device'].upper()}",
         )
         job.log(f"Nhận dạng xong. Ngôn ngữ phát hiện: {detected_lang}")
         asr_result = result
@@ -303,9 +310,26 @@ def run_analyze(job: Job, cfg: dict) -> None:
                     c.end = min(c.end, duration)
             job.log(f"Tạo {len(cues)} dòng phụ đề từ lời thoại.")
 
+    if not cues and mode != "auto":
+        raise RuntimeError("Không tạo được dòng phụ đề nào.")
+    job.check_cancel()
+
+    # 3.2. Phụ đề nung sẵn trong hình: dò dải (bước 4 đề nghị che đi trước khi nung chữ mới).
+    # Chế độ tự nghe: có phụ đề cùng thứ tiếng với lời nói thì tự đọc chữ đó và dùng thay chữ
+    # nghe được — chạy TRƯỚC tách giọng và dịch để hai bước đó làm trên chữ cuối cùng.
+    if mode == "hardsub":
+        # Dải đọc chữ chỉ là dòng chính; vùng che thì lấy bộ dò theo câu — che cả dòng song ngữ
+        # đi kèm và câu dài, không thì lộ nguyên một dòng / hai mép chữ cũ khi nung phụ đề mới.
+        try:
+            fuller = hardsub.detect(video_path, cues, info) if cues else {}
+        except Exception:  # noqa: BLE001 — vẫn còn dải đọc chữ
+            fuller = {}
+        hard = fuller if fuller.get("found") else ocr_band
+    else:
+        hard = _run_hardsub(job, video_path, cues, info)
+    if mode == "auto" and hard.get("found") and cfg.get("use_burned_subs", False):
+        cues = _use_burned_subs(job, video_path, info, cues, hard, detected_lang)
     if not cues:
-        if mode != "auto":
-            raise RuntimeError("Không tạo được dòng phụ đề nào.")
         job.log("Chưa nhận ra lời nào. Có thể nghe và thêm câu theo phút ở bước 4.")
     job.check_cancel()
 
@@ -322,39 +346,52 @@ def run_analyze(job: Job, cfg: dict) -> None:
             speaker.update(counts.get(speaker["id"], {}))
     job.check_cancel()
 
-    # 3.7. Phụ đề nung sẵn trong hình -> bước 4 đề nghị che đi trước khi nung chữ mới
-    hard = ocr_band if mode == "hardsub" else _run_hardsub(job, video_path, cues, info)
-    job.check_cancel()
-
     # 4. Dịch
     target = cfg.get("target_lang") or ""
+    translate_error = ""
     if cfg.get("translate") and target:
         job.start_step("translate", f"{len(cues)} dòng")
-        translate.translate_cues(
-            cues,
-            source=detected_lang,
-            target=target,
-            engine=cfg.get("engine", "google"),
-            api_key=cfg.get("api_key", ""),
-            model=cfg.get("ai_model", ""),
-            base_url=cfg.get("ai_base_url", ""),
-            context_note=cfg.get("context_note", ""),
-            translation_mode=cfg.get("translation_mode", "natural"),
-            glossary=cfg.get("glossary", ""),
-            on_progress=_progress_cb(job, "translate"),
-            on_log=job.log,
-            # Bảng vai (giới, tuổi) từ bước tách giọng -> engine AI chọn xưng hô theo người nói
-            cast=speakers,
-            auto_context=bool(cfg.get("auto_context", True)),
-            use_memory=bool(cfg.get("use_memory", True)),
-        )
-        job.finish_step("translate")
-        job.log("Dịch xong.")
+        try:
+            translate.translate_cues(
+                cues,
+                source=detected_lang,
+                target=target,
+                engine=cfg.get("engine", "google"),
+                api_key=cfg.get("api_key", ""),
+                model=cfg.get("ai_model", ""),
+                base_url=cfg.get("ai_base_url", ""),
+                context_note=cfg.get("context_note", ""),
+                translation_mode=cfg.get("translation_mode", "natural"),
+                glossary=cfg.get("glossary", ""),
+                on_progress=_progress_cb(job, "translate"),
+                on_log=job.log,
+                # Bảng vai (giới, tuổi) từ bước tách giọng -> engine AI chọn xưng hô theo người nói
+                cast=speakers,
+                auto_context=bool(cfg.get("auto_context", True)),
+                use_memory=bool(cfg.get("use_memory", True)),
+            )
+        except JobCancelled:
+            raise
+        except Exception as exc:  # noqa: BLE001
+            # Đo thật: endpoint sai khoá làm hỏng cả job sau 6 phút tải + nghe, mất hết
+            # phụ đề đã nghe. Giữ phụ đề gốc để người dùng sửa cấu hình rồi "Dịch lại".
+            translate_error = str(exc).strip() or type(exc).__name__
+            for cue in cues:
+                cue.text2 = ""  # không để nửa dịch nửa chưa
+            job.fail_step("translate", translate_error[:160])
+            job.log(f"Dịch lỗi: {translate_error}")
+            job.log(f"Đã giữ {len(cues)} dòng phụ đề gốc. Sửa cấu hình dịch rồi bấm “Dịch lại” ở bước 4 "
+                    "— không cần tải và nghe lại video.")
+        else:
+            job.finish_step("translate")
+            job.log("Dịch xong.")
 
     # 4.5. Vòng lặp ngân sách thời gian (HP-5): câu nào dự đoán đọc không kịp
     # khung thì dịch lại ngắn hơn TRƯỚC, thay vì để atempo nén âm thanh SAU.
     budget_stats: dict = {}
-    if cfg.get("translate") and target and cfg.get("budget_loop"):
+    if translate_error and cfg.get("budget_loop"):
+        job.skip_step("budget", "bỏ qua vì chưa dịch được")
+    elif cfg.get("translate") and target and cfg.get("budget_loop"):
         job.start_step("budget")
         tightener = translate.make_tightener(
             cfg.get("engine", "google"),
@@ -387,7 +424,7 @@ def run_analyze(job: Job, cfg: dict) -> None:
         "video_name": video_path.name,
         "info": info,
         "source_lang": detected_lang,
-        "target_lang": target if cfg.get("translate") else "",
+        "target_lang": target if cfg.get("translate") and not translate_error else "",
         "cues": [c.to_dict() for c in cues],
         "speakers": speakers,
         "speech_gaps": asr_result.get("speech_gaps", []),
@@ -420,6 +457,7 @@ def run_analyze(job: Job, cfg: dict) -> None:
         "gaps": [g for g in asr_result.get("gaps", []) if g[1] - g[0] >= 15][:8],
         "hardsub": hard,
         "asr_notes": asr_result.get("notes", []),
+        "translate_error": translate_error,
     }
 
 
@@ -509,6 +547,53 @@ def _run_hardsub(job: Job, video_path: Path, cues, info: dict) -> dict:
         detail = "không có"
     job.finish_step("hardsub", detail)
     return found
+
+
+def _use_burned_subs(job: Job, video_path: Path, info: dict, cues, band: dict, lang: str | None):
+    """Video có phụ đề nung sẵn cùng thứ tiếng với lời nói: đọc chữ trên hình và dùng thay chữ
+    nghe được; chỗ không có phụ đề trên hình thì giữ câu nghe được.
+
+    Chữ người làm phim gõ đúng tên riêng và chữ đồng âm mà máy nghe hay nhầm — đo thật trên clip
+    bilibili 《楚乔传》: nghe ra 灵溪 / 死剑 / 鸿山月石, trên hình là 临惜 / 死间 / 红山院. Không đọc
+    được, khác thứ tiếng (anime tiếng Nhật kèm phụ đề Trung) hay phụ đề quá thưa thì giữ nguyên.
+    """
+    ok, why = subocr.available()
+    if not ok:
+        job.log(f"Video có phụ đề trong hình nhưng chưa đọc được ({why}) — giữ chữ nghe được.")
+        return cues
+    job.start_step("hardsub", "Đang đọc chữ trên hình…")
+    try:
+        read = subocr.read_subtitles(
+            video_path, info, band={**band, "found": True},
+            on_progress=lambda p: job.set_step_progress("hardsub", p), on_log=job.log, cancel=job.check_cancel,
+        )
+    except JobCancelled:
+        raise
+    except Exception as exc:  # noqa: BLE001 — thiếu mạng để tải mô hình, video hỏng… vẫn còn chữ nghe được
+        job.log(f"Không đọc được chữ trên hình ({str(exc)[:120]}) — giữ chữ nghe được.")
+        job.finish_step("hardsub", "có phụ đề, giữ chữ nghe được")
+        return cues
+    heard_lang = (lang or "").split("-")[0].lower()
+    if heard_lang == "yue":
+        heard_lang = "zh"
+    # Phụ đề song ngữ đọc ra cả hai dòng: chỉ lấy dòng cùng thứ tiếng với lời nói.
+    seen = subocr.only_language(read["cues"], heard_lang)
+    if not seen:
+        why = ("không đọc ra câu nào" if not read["cues"] else
+               f"là {name_vi(read['language'] or '?')} còn lời nói là {name_vi(heard_lang or '?')}")
+        job.log(f"Phụ đề trong hình {why} — giữ chữ nghe được. Muốn dịch từ chữ trên hình thì chọn "
+                "“Đọc phụ đề có sẵn trong hình” ở bước 1.")
+        job.finish_step("hardsub", "có phụ đề, giữ chữ nghe được")
+        return cues
+    merged, stats = subocr.merge_with_speech(cues, seen)
+    if not stats["used"]:
+        job.log(f"Phụ đề trong hình chỉ phủ {stats['share']:.0%} lời nói — giữ chữ nghe được.")
+        job.finish_step("hardsub", "có phụ đề, giữ chữ nghe được")
+        return cues
+    job.log(f"Dùng chữ trên hình cho {stats['seen']} dòng (đúng tên riêng, chữ đồng âm hơn chữ nghe được); "
+            f"giữ {stats['heard']} câu nghe được ở chỗ không có phụ đề trên hình.")
+    job.finish_step("hardsub", f"đọc chữ trên hình: {stats['seen']} dòng")
+    return merged
 
 
 def _run_gender(job: Job, cfg: dict, video_path: Path, workdir: Path, cues, speakers: list[dict],
@@ -699,6 +784,25 @@ def run_render(job: Job, state: dict, cfg: dict) -> None:
                 f"Che phụ đề gốc ({'làm mờ' if mask['mode'] == 'blur' else 'hộp tối'}) ở "
                 f"{mask['y0']:.0%}–{mask['y1']:.0%} chiều cao khung."
             )
+            # Tự tối ưu: chỉ làm mờ đúng khung chữ của từng câu chữ cũ, đúng lúc câu đó hiện —
+            # đoạn nhạc, cảnh không thoại giữ hình gốc; câu ngắn thì ô che nhỏ.
+            job.set_step_progress("burn", 0.0, "Đang tìm từng câu chữ cũ trên hình…")
+            plan = hardsub.mask_plan(video_path, mask, state["info"], cues)
+            if plan is None:
+                job.log("  Không quét được chữ cũ — che cả dải suốt video.")
+            else:
+                st = plan["stats"]
+                if plan.get("boxes"):
+                    mask["boxes"] = plan["boxes"]
+                    job.log(f"  Che theo từng câu chữ cũ: {st['events']} câu, {st['boxes']} cỡ ô, có che "
+                            f"{_hms(st['covered'])} / {_hms(duration)}; vùng mờ còn {st['area_ratio']:.0%} so với "
+                            "che cả dải suốt video.")
+                else:
+                    mask["spans"] = plan["spans"]
+                    job.log(f"  Chữ cũ quét được chỉ khớp {st['text_cover']:.0%} thời gian thoại — không đủ tin để "
+                            f"che theo từng câu; che cả dải lúc có chữ cũ hoặc phụ đề mới "
+                            f"({_hms(st['covered'])} / {_hms(duration)}).")
+            job.set_step_progress("burn", 0.0, "Đang encode…")
         media.burn_subtitles(
             video_path, ass_path, workdir / out_name,
             on_progress=lambda p: job.set_step_progress("burn", p),
@@ -708,7 +812,8 @@ def run_render(job: Job, state: dict, cfg: dict) -> None:
         )
         p = workdir / out_name
         files.append({"name": out_name, "size": p.stat().st_size, "kind": "mp4"})
-        job.finish_step("burn")
+        # không để chữ "Đang encode…" nằm lại trên bước đã xong
+        job.finish_step("burn", f"{out_name} · {p.stat().st_size / 1e6:.1f} MB")
         job.check_cancel()
 
     if outputs.get("soft"):
@@ -834,9 +939,14 @@ def _run_dub(job, cues, state, cfg, workdir, stem, files, duration) -> None:
                     if not u.get("take") and u["speaker"] in failed and u["speaker"] in heard:
                         raise dubbing.DubError(f"Dòng #{u['cues'][0] + 1}: không lấy được mẫu giọng {u['speaker']}. "
                                                "Chọn lại giọng cho vai này để không trộn hai giọng khác nhau.")
+                # Giọng thay thế phải đúng giới tính / nhóm tuổi của chính vai đó — lấy giọng
+                # chung cho mọi vai thì vai nữ hỏng mẫu sẽ đọc bằng giọng nam.
                 fallback = _fallback_voice(voice)
                 for sid in failed:
-                    voice_map[sid] = fallback
+                    voice_map.pop(sid, None)
+                _pick_missing_voices(failed, voice_map, cfg)
+                for sid in failed:
+                    voice_map.setdefault(sid, fallback)
                 job.log(
                     f"⚠ {len(failed)} nhân vật ({', '.join(failed)}) không cắt được mẫu "
                     "giọng sạch — dùng giọng dựng sẵn thay thế."
@@ -844,10 +954,17 @@ def _run_dub(job, cues, state, cfg, workdir, stem, files, duration) -> None:
 
         # Không có nhãn nhân vật nào (chưa bật nhận diện) -> nhân bản một giọng chung
         if common_clone:
-            ref_map[""] = str(dubbing.extract_reference(ref_source, originals, workdir / "voice_ref.wav"))
-            job.log("Đã cắt mẫu giọng gốc để nhân bản.")
+            try:
+                ref_map[""] = str(dubbing.extract_reference(ref_source, originals, workdir / "voice_ref.wav"))
+                job.log("Đã cắt mẫu giọng gốc để nhân bản.")
+            except dubbing.DubError as exc:
+                # Như với từng vai: không cắt được mẫu chung thì đọc bằng giọng dựng sẵn chứ không bỏ
+                # cả bản lồng tiếng — trừ khi đã có dòng nghe thử bằng giọng nhân bản (không trộn hai giọng).
+                if any(u.get("take") and not u["speaker"] for u in reviewed or []):
+                    raise
+                job.log(f"⚠ Không cắt được mẫu giọng chung ({exc}) — các dòng chưa gán vai đọc bằng giọng dựng sẵn.")
 
-        job.finish_step("ref", f"{len(ref_map)} mẫu" if ref_map else "1 mẫu")
+        job.finish_step("ref", f"{len(ref_map)} mẫu" if ref_map else "không cắt được mẫu, dùng giọng dựng sẵn")
         job.check_cancel()
     elif voice == dubbing.CLONE_VOICE or dubbing.CLONE_VOICE in voice_map.values():
         job.skip_step("ref", "Không cần cắt thêm mẫu giọng")
@@ -1071,7 +1188,7 @@ def _pick_missing_voices(missing, voice_map, cfg) -> None:
     taken = set(voice_map.values())
     for sid in missing:
         ch = known.get(sid) or {}
-        vid = gender.pick_voice(voices, ch.get("gender", ""), taken)
+        vid = gender.pick_voice(voices, ch.get("gender", ""), taken, ch.get("age", "") or "A")
         if vid:
             voice_map[sid] = vid
             taken.add(vid)

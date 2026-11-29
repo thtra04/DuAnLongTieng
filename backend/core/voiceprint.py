@@ -24,6 +24,7 @@ from typing import Callable
 
 import numpy as np
 
+from . import casting
 from . import gender as G
 from .diarize import speakers_of
 from .subtitles import Cue
@@ -79,21 +80,82 @@ def age_of(gender_code: str, f0: float) -> str:
 # ----------------------------------------------------------------- véc-tơ giọng
 
 
-def available() -> tuple[bool, str]:
+# Bộ mã hoá người nói ONNX đi kèm VieNeu-TTS (192 chiều, chạy bằng onnxruntime). Máy đã lồng
+# tiếng được thì có sẵn nó, nên tách được nhiều người cùng giới mà KHÔNG cần pyannote / torch.
+ONNX_REPO = "pnnbao-ump/VieNeu-TTS-v3-Turbo"
+ONNX_FILE = "speaker_encoder.onnx"
+
+
+def _has_pyannote() -> bool:
     try:
         import torch  # noqa: F401
         from pyannote.audio import Inference, Model  # noqa: F401
-    except Exception as exc:
-        return False, f"Chưa cài pyannote/torch ({exc.__class__.__name__}). Cài extra `diarize`."
-    return True, ""
+    except Exception:
+        return False
+    return True
+
+
+def available() -> tuple[bool, str]:
+    if _has_pyannote():
+        return True, ""
+    from . import dubbing
+
+    if dubbing.available()[0] and dubbing._clone_without_torch() and _onnx_cached():
+        return True, ""
+    return False, ("Chưa có mô hình véc-tơ giọng: cài extra `tts` (VieNeu-TTS) rồi lồng tiếng một lần để tải "
+                   "model, hoặc cài extra `diarize` (pyannote).")
+
+
+def _onnx_cached() -> bool:
+    """Bộ mã hoá ONNX đã nằm trong cache chưa. Bước phân tích không tự tải model về: nó chỉ
+    dùng thứ lần lồng tiếng trước đã tải, chưa có thì quay về chia vai theo cao độ."""
+    from . import dubbing
+
+    if getattr(dubbing._engine, "engine", None) is not None:
+        return True
+    try:
+        from huggingface_hub import try_to_load_from_cache  # type: ignore
+
+        return isinstance(try_to_load_from_cache(ONNX_REPO, ONNX_FILE), str)
+    except Exception:
+        return False
+
+
+def _onnx_embedder():
+    """Hàm véc-tơ hoá bằng bộ mã hoá của VieNeu-TTS; dùng chung phiên ONNX nếu engine đã nạp."""
+    from . import dubbing
+
+    encoder = None
+    core = getattr(dubbing._engine, "engine", None)
+    if core is not None and hasattr(core, "_ensure_speaker_encoder"):
+        try:
+            encoder = core._ensure_speaker_encoder()
+        except Exception:
+            encoder = None
+    if encoder is None:
+        from vieneu._v3_turbo_engine.speaker import OnnxSpeakerEncoder  # type: ignore
+
+        dubbing._fix_symlinked_onnx()
+        encoder = OnnxSpeakerEncoder.from_pretrained(ONNX_REPO, filename=ONNX_FILE)
+    return lambda x: np.asarray(encoder.embed(np.ascontiguousarray(x, dtype=np.float32), SR)).reshape(-1)
 
 
 def _load():
+    """Hàm nhận mảng mono 16 kHz, trả véc-tơ giọng (chưa chuẩn hoá)."""
     global _model
     if _model is None:
-        from pyannote.audio import Inference, Model
+        if _has_pyannote():
+            try:
+                import torch
+                from pyannote.audio import Inference, Model
 
-        _model = Inference(Model.from_pretrained(MODEL_ID), window="whole")
+                inference = Inference(Model.from_pretrained(MODEL_ID), window="whole")
+                _model = lambda x: np.asarray(inference(  # noqa: E731
+                    {"waveform": torch.from_numpy(np.ascontiguousarray(x))[None], "sample_rate": SR})).reshape(-1)
+            except Exception:
+                _model = None  # model pyannote chưa tải được (mạng, cache) -> dùng bộ ONNX
+        if _model is None:
+            _model = _onnx_embedder()
     return _model
 
 
@@ -114,22 +176,18 @@ def _read(wav_path: str | Path, cue: Cue) -> np.ndarray:
 
 def embed_array(samples, sr: int):
     """Véc-tơ giọng đã chuẩn hoá của một mảng âm thanh mono; `None` nếu quá ngắn."""
-    import torch
-
     x = np.asarray(samples, dtype=np.float32).reshape(-1)
     if x.size < sr * MIN_EMBED_S:
         return None
     if sr != SR:
         idx = np.linspace(0, x.size - 1, int(x.size * SR / sr))
         x = np.interp(idx, np.arange(x.size), x).astype(np.float32)
-    v = np.asarray(_load()({"waveform": torch.from_numpy(np.ascontiguousarray(x))[None], "sample_rate": SR})).reshape(-1)
+    v = _load()(x)
     return v / (np.linalg.norm(v) + 1e-9)
 
 
 def embed_cues(wav_path, cues: list[Cue], on_progress: Callable[[float], None] | None = None):
     """Véc-tơ giọng đã chuẩn hoá của từng cue; `None` cho cue quá ngắn (dưới `MIN_ASSIGN_S`)."""
-    import torch
-
     model = _load()
     out: list[np.ndarray | None] = []
     for i, cue in enumerate(cues):
@@ -141,7 +199,7 @@ def embed_cues(wav_path, cues: list[Cue], on_progress: Callable[[float], None] |
             if x.size < SR * MIN_ASSIGN_S or not np.any(np.abs(x) > 0.005):
                 out.append(None)
             else:
-                v = np.asarray(model({"waveform": torch.from_numpy(x)[None], "sample_rate": SR})).reshape(-1)
+                v = model(x)
                 norm = np.linalg.norm(v)
                 out.append(v / norm if np.isfinite(norm) and norm > 0 else None)
         if on_progress:
@@ -415,6 +473,66 @@ def _keep_cast(cues: list[Cue], previous: list[str], embeds: list | None, reserv
             cue.speaker = old
 
 
+# Vai bị đoán là trẻ em (trung vị cao độ vượt ngưỡng) nhưng đáy giọng thấp hơn ngưỡng quá ngần
+# này phần thì là người lớn đang nói phấn khích, không phải trẻ em
+CHILD_LOW_SHARE = 0.9
+
+
+def _weighted_quantile(pairs: list[tuple[float, float]], q: float) -> float:
+    """Phân vị `q` của các giá trị có trọng số: `[(giá trị, trọng số)]`."""
+    if not pairs:
+        return 0.0
+    pairs = sorted(pairs)
+    total = sum(max(w, 1e-9) for _, w in pairs)
+    run = 0.0
+    for value, w in pairs:
+        run += max(w, 1e-9)
+        if run >= q * total:
+            return float(value)
+    return float(pairs[-1][0])
+
+
+def voice_evidence(cues: list[Cue], embeds: list | None, pitches: list[dict]) -> dict[str, dict]:
+    """`{nhãn: {"centre": véc-tơ giọng chung | None, "f0_low": đáy giọng Hz}}` của từng vai."""
+    out: dict[str, dict] = {}
+    for sid in sorted({c.speaker for c in cues if c.speaker}):
+        idx = [i for i, c in enumerate(cues) if c.speaker == sid]
+        centre = None
+        have = [i for i in idx if embeds is not None and embeds[i] is not None]
+        if have:
+            weights = [max(0.05, cues[i].end - cues[i].start) for i in have]
+            centre = np.average(np.stack([embeds[i] for i in have]), axis=0, weights=weights)
+        f0 = [(pitches[i]["f0"], float(pitches[i]["voiced"])) for i in idx if pitches[i]["f0"] > 0]
+        out[sid] = {"centre": centre, "f0_low": _weighted_quantile(f0, 0.25)}
+    return out
+
+
+def cast(speakers: list[dict], evidence: dict[str, dict]) -> None:
+    """Chốt giới tính, nhóm tuổi và giọng gợi ý (`voice`) cho từng vai. Sửa `speakers` tại chỗ.
+
+    Giới tính: màu giọng so với nhóm giọng nam / nữ dựng sẵn, cộng với đáy giọng — chỉ khi
+    véc-tơ giọng cùng không gian với giọng dựng sẵn (bộ mã hoá ONNX của VieNeu-TTS); không
+    thì giữ kết luận theo cao độ. Giọng gợi ý: giọng dựng sẵn đúng giới, đúng tuổi, gần màu
+    giọng của vai nhất, mỗi vai một giọng.
+    """
+    taken: set[str] = set()
+    for s in speakers:
+        ev = evidence.get(s["id"]) or {}
+        centre, low = ev.get("centre"), float(ev.get("f0_low") or 0.0)
+        margin = casting.gender_margin(centre) if centre is not None else None
+        if margin is not None:
+            s["gender"] = casting.decide_gender(margin, low, s.get("gender", ""), G.SPLIT_HZ)
+        age = age_of(s.get("gender", ""), s.get("f0", 0.0))
+        if age == CHILD and 0 < low < CHILD_HZ[s["gender"]] * CHILD_LOW_SHARE:
+            age = ADULT
+        s["age"] = age
+        if margin is not None:
+            hint = casting.pick_voice(centre, s["gender"], age or ADULT, taken)
+            if hint:
+                s["voice"] = hint
+                taken.add(hint)
+
+
 def identify(wav: Path, cues: list[Cue], *, use_embeddings: bool = True, on_log=None,
              on_progress=None, reserved_ids=()) -> tuple[list[dict], str]:
     """Identify voices without changing dialogue, timings, or any project on disk."""
@@ -451,8 +569,9 @@ def identify(wav: Path, cues: list[Cue], *, use_embeddings: bool = True, on_log=
     counts: dict[str, int] = {}
     for s in speakers:
         s.update(info[s["id"]])
+    cast(speakers, voice_evidence(cues, embeds, pitches))
+    for s in speakers:
         g = s["gender"]
-        s["age"] = age_of(g, s["f0"])
         counts[g] = counts.get(g, 0) + 1
         name = G.NAMES.get(g, "")
         s["name"] = f"{name} {counts[g]}" if name and method == "voiceprint" else name

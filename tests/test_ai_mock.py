@@ -49,6 +49,11 @@ class _FakeOpenAI(BaseHTTPRequestHandler):
             time.sleep(4)
 
         user = next(m["content"] for m in body["messages"] if m["role"] == "user")
+        lines = sum(1 for ln in user.splitlines() if "|" in ln)
+        _FakeOpenAI.calls[-1]["lines"] = lines
+        # Giống api.xpiki.com đo thật 28/11/2026: lô lớn bị cổng trả 502 sau ~44 s, lô nhỏ qua.
+        if model == "small-batches-only" and lines > 10:
+            return self._send(502, {"error": {"message": "Upstream provider returned an error."}})
         out = []
         for line in user.splitlines():
             if "|" not in line:
@@ -109,6 +114,30 @@ def test_dich_qua_endpoint_tuy_chinh_voi_model_tuy_y(fake_openai):
     assert last["model"] == "qwen3.8-flash", "tên model gõ tay phải đi nguyên vẹn tới endpoint"
     assert last["path"] == "/v1/chat/completions", "dấu / cuối base_url không được thành //"
     assert any("xong sau" in ln for ln in logs), "log phải ghi thời gian từng lô để biết đang chờ API"
+
+
+def test_lo_lon_bi_502_thi_chia_nho_va_dich_du(fake_openai, monkeypatch):
+    monkeypatch.setattr(translate.time, "sleep", lambda s: None)  # bỏ chờ giữa 2 lượt thử
+    cues = [c(i, i + 0.5, f"第{i}句。") for i in range(43)]
+    logs: list[str] = []
+    start = len(_FakeOpenAI.calls)
+    translate.translate_cues(cues, source="zh", target="vi", engine="openai", api_key=GOOD_KEY,
+                             model="small-batches-only", base_url=fake_openai, on_log=logs.append,
+                             auto_context=False, use_memory=False)
+    assert all(x.text2 == f"[vi] 第{i}句。" for i, x in enumerate(cues))
+    sizes = [k.get("lines") for k in _FakeOpenAI.calls[start:]]
+    # 40 lỗi (2 lượt × SDK tự thử 1 lần) -> 20 lỗi -> 10 qua; các lô sau giữ cỡ 10, không thử lại lô lớn
+    assert sizes == [40] * 4 + [20] * 4 + [10, 10, 10, 10, 3]
+    assert sum("chia nhỏ" in ln for ln in logs) == 2
+
+
+def test_key_sai_khong_chia_lo(fake_openai):
+    cues = [c(i, i + 0.5, f"第{i}句。") for i in range(30)]
+    start = len(_FakeOpenAI.calls)
+    with pytest.raises(translate.TranslateError):
+        translate.translate_cues(cues, "zh", "vi", engine="openai", api_key="wrong", model="m",
+                                 base_url=fake_openai, auto_context=False, use_memory=False)
+    assert len(_FakeOpenAI.calls) - start <= 2, "key sai thì chia lô cũng vô ích"
 
 
 def test_key_sai_bao_401_de_hieu(fake_openai):

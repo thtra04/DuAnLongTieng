@@ -296,3 +296,35 @@ def test_trying_another_take_does_not_replace_the_approved_one(scene, studio_cli
     (folder / ".auditions").rename(folder / "offline-auditions")
     denied = studio_client.post(render, json=cfg)
     assert denied.status_code == 409 and "#1" in denied.text
+
+
+def test_common_clone_without_a_usable_sample_falls_back_to_a_preset_voice(scene, studio_client, monkeypatch):
+    """Cloning is the default voice; a film with no clean sample must still get dubbed, not abort."""
+    folder, data = scene
+    state = json.loads((folder / "state.json").read_text(encoding="utf-8"))
+    for row in state["cues"]:
+        row["speaker"] = ""
+    (folder / "state.json").write_text(json.dumps(state), encoding="utf-8")
+    data["cues"] = state["cues"]
+    used = []
+    voice(monkeypatch, lambda text, kw: used.append(dict(kw)) or tone())
+    monkeypatch.setattr(dubbing, "clone_available", lambda: (True, ""))
+
+    def no_sample(*args, **kw):
+        raise dubbing.DubError("gần như không có tiếng nói")
+
+    monkeypatch.setattr(dubbing, "extract_reference", no_sample)
+    draft = studio_client.post("/api/tts/script", json=data).json()
+    ok = studio_client.post("/api/projects/scene/dub-review", json={**data, "review": draft})
+    assert ok.is_success, ok.text
+    monkeypatch.setattr(job_api, "run_in_thread", lambda job, target: target(job))
+    monkeypatch.setattr(dubbing, "mux_dub", lambda video, wav, dst, **kw: dst.touch())
+    cfg = {"outputs": {"dub": True}, "learn": False,
+           "dub": {"voice": dubbing.CLONE_VOICE, "approved_script": ok.json()["token"],
+                   "original_mode": "mute", "auto_level": False}}
+    rendered = studio_client.post("/api/jobs/scene/render", json=cfg)
+    assert rendered.is_success, rendered.text
+    job = jobs.get_job(rendered.json()["job_id"])
+    assert job.result["dub_stats"]["count"] == 2
+    assert [k.get("voice") for k in used] == ["A", "A"] and not any("ref_audio" in k for k in used)
+    assert any("Không cắt được mẫu giọng chung" in line for line in job.logs)

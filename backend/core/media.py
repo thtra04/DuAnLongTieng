@@ -407,6 +407,11 @@ def list_parts(url: str, limit: int = 500) -> dict:
         with yt_dlp.YoutubeDL(opts) as ydl:
             info = ydl.extract_info(url, download=False)
     except yt_dlp.utils.YoutubeDLError as exc:
+        if _bili_blocked(url, exc):
+            try:
+                return _bili_list_parts(url, limit)
+            except Exception:  # noqa: BLE001 — API cũng hỏng thì báo lỗi gốc, dễ hiểu hơn
+                pass
         raise MediaError(_ytdlp_message(exc)) from exc
 
     if not info:
@@ -450,6 +455,156 @@ def list_parts(url: str, limit: int = 500) -> dict:
         "duration": 0.0,
         "parts": parts,
     }
+
+
+# ------------------------------------------------------- bilibili khi yt-dlp bị chặn
+#
+# bilibili chặn theo IP: trang video và API /x/web-interface/view trả HTTP 412 cho mọi
+# client không phải trình duyệt (yt-dlp, curl, cả khi giả vân tay Chrome) — đo thật
+# 27/11/2026 trên máy chạy VPN. Nhưng /x/player/pagelist và /x/player/playurl vẫn trả 200
+# khi không đăng nhập (video tới 480p H.264, tiếng 192 kbps) — đủ để làm phụ đề, lồng tiếng.
+
+_BILI_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                  "(KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+    "Referer": "https://www.bilibili.com/",
+}
+
+
+def _bili_blocked(url: str, exc: BaseException) -> bool:
+    msg = str(exc)
+    return bool(_BVID_RE.search(url)) and ("412" in msg or "Precondition Failed" in msg)
+
+
+def _bili_api(path: str) -> dict | list:
+    import urllib.request
+
+    req = urllib.request.Request("https://api.bilibili.com" + path, headers=_BILI_HEADERS)
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        data = json.loads(resp.read().decode("utf-8", "replace"))
+    if data.get("code") != 0:
+        raise MediaError(f"bilibili từ chối: {data.get('message') or data.get('code')}")
+    return data.get("data") or {}
+
+
+def _bili_pages(url: str) -> tuple[str, list[dict]]:
+    bvid = _BVID_RE.search(url).group(1)
+    return bvid, [p for p in (_bili_api(f"/x/player/pagelist?bvid={bvid}") or []) if p.get("cid")]
+
+
+def _bili_list_parts(url: str, limit: int) -> dict:
+    bvid, pages = _bili_pages(url)
+    if not pages:
+        raise MediaError("bilibili không trả danh sách phần.")
+    m = re.search(r"[?&]p=(\d+)", url)
+    picked = next((p for p in pages if m and int(p.get("page") or 0) == int(m.group(1))), None)
+    if len(pages) == 1 or picked:  # link trỏ đúng một phần (?p=N): như yt-dlp, không hỏi chọn phần
+        page = picked or pages[0]
+        return {"multi": False, "title": (page.get("part") or bvid).strip(), "count": 1,
+                "truncated": False, "duration": float(page.get("duration") or 0.0), "parts": []}
+    parts = [{"index": int(p.get("page") or i), "title": (p.get("part") or "").strip(),
+              "duration": float(p.get("duration") or 0.0)} for i, p in enumerate(pages[:limit], 1)]
+    return {"multi": True, "title": bvid, "count": len(pages), "truncated": len(pages) > len(parts),
+            "duration": 0.0, "parts": parts}
+
+
+def _bili_download(url: str, outdir: Path, part: int | None, on_progress, on_log) -> Path:
+    """Tải thẳng luồng DASH qua API phát của bilibili, ghép hình + tiếng bằng ffmpeg."""
+    bvid, pages = _bili_pages(url)
+    m = re.search(r"[?&]p=(\d+)", url)
+    want = part or (int(m.group(1)) if m else 1)
+    page = next((p for p in pages if int(p.get("page") or 0) == want), None)
+    if page is None:
+        raise MediaError(f"Không tải được phần {want} — video này không có phần đó.")
+    data = _bili_api(f"/x/player/playurl?bvid={bvid}&cid={page['cid']}&fnval=16&fourk=1&qn=80")
+    dash = data.get("dash") or {}
+    streams: list[tuple[str, dict]] = []
+
+    def short_side(v: dict) -> int:  # video dọc 1080×1920: cạnh ngắn mới là "1080p"
+        return min(x for x in (v.get("width") or 0, v.get("height") or 0) if x) if (v.get("width") or v.get("height")) else 0
+
+    all_videos = dash.get("video") or []
+    videos = [v for v in all_videos if short_side(v) <= 1080] or all_videos
+    if videos:  # H.264 trước như đường chính (giải mã nhanh, stream AV1 từng hỏng trên CDN)
+        streams.append(("video", max(videos, key=lambda v: (short_side(v),
+                                                            str(v.get("codecs", "")).startswith("avc1"),
+                                                            v.get("bandwidth") or 0))))
+    if dash.get("audio"):
+        streams.append(("audio", max(dash["audio"], key=lambda a: a.get("bandwidth") or 0)))
+    if streams and not videos:
+        raise MediaError("bilibili chỉ đưa luồng tiếng cho video này, không có hình.")
+    if not streams:  # video cũ: một hay nhiều đoạn FLV/MP4 liền hình + tiếng — tải đủ rồi nối
+        for k, d in enumerate(data.get("durl") or []):
+            streams.append((f"seg{k}", {"baseUrl": d.get("url"), "backupUrl": d.get("backup_url") or []}))
+    if not streams:
+        raise MediaError("bilibili không đưa link phát cho video này (có thể cần đăng nhập "
+                         "hoặc video bị giới hạn vùng).")
+
+    prefix = f"p{part}." if part else ""
+    final = outdir / f"{prefix}{bvid}.mp4"
+    plans: list[tuple[list[str], Path, int]] = []
+    for kind, s in streams:
+        urls = [u for u in [s.get("baseUrl") or s.get("base_url"), *(s.get("backupUrl") or s.get("backup_url") or [])] if u]
+        size = 0
+        for u in urls:
+            try:
+                size = _content_length(u, _BILI_HEADERS)
+                urls = [u] + [x for x in urls if x != u]
+                break
+            except Exception:  # noqa: BLE001 — thử link dự phòng
+                continue
+        if not size:
+            raise MediaError(f"Không hỏi được cỡ luồng {kind} của video bilibili.")
+        plans.append((urls, outdir / f"{prefix}{bvid}.{kind}.part", size))
+
+    total = sum(p[2] for p in plans) or 1
+    done = 0
+
+    def bump(n: int) -> None:
+        nonlocal done
+        done += n
+        if on_progress:
+            on_progress(min(0.99, done / total))
+
+    for urls, tmp, size in plans:
+        if on_log:
+            on_log(f"  Tải {tmp.name} ({size / 1e6:.0f} MB)…")
+        last: Exception | None = None
+        for u in urls:
+            try:
+                _fetch_ranges(u, _BILI_HEADERS, tmp, size, bump)
+                break
+            except MediaError as exc:
+                last = exc
+                tmp.unlink(missing_ok=True)
+        else:
+            raise MediaError(f"Không tải được video bilibili: {last}")
+
+    if streams[0][0].startswith("seg"):
+        # Nối các đoạn theo thứ tự (và đổi vỏ FLV -> MP4) — không đổi tên .flv thành .mp4.
+        listing = outdir / f"{prefix}{bvid}.concat.txt"
+        listing.write_text("".join("file '" + tmp.resolve().as_posix().replace("'", "'\\''") + "'\n"
+                                   for _u, tmp, _s in plans), encoding="utf-8")
+        run([ffmpeg_exe(), "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(listing),
+             "-c", "copy", "-movflags", "+faststart", str(final)])
+        listing.unlink(missing_ok=True)
+    elif len(plans) == 1:
+        os.replace(plans[0][1], final)
+    else:
+        cmd = [ffmpeg_exe(), "-y", "-loglevel", "error"]
+        for _u, tmp, _s in plans:
+            cmd += ["-i", str(tmp)]
+        cmd += ["-c", "copy", "-movflags", "+faststart", str(final)]
+        run(cmd)
+    for _u, tmp, _s in plans:
+        tmp.unlink(missing_ok=True)
+    if on_progress:
+        on_progress(1.0)
+    if on_log:
+        height = next((s.get("height") for k, s in streams if k == "video"), None)
+        on_log(f"Đã tải: {final.name}" + (f" ({height}p — chưa đăng nhập bilibili chỉ cho tới 480p)"
+                                           if height and height <= 480 else ""))
+    return final
 
 
 def _fill_bilibili_parts(url: str, parts: list[dict]) -> None:
@@ -745,6 +900,15 @@ def download_url(
         try:
             info = ydl.extract_info(url, download=True)
         except yt_dlp.utils.YoutubeDLError as exc:
+            if _bili_blocked(url, exc):
+                if on_log:
+                    on_log("bilibili chặn yt-dlp (HTTP 412 — hay gặp khi dùng VPN hoặc mạng bị bilibili "
+                           "đánh dấu). Tải thẳng qua API phát của bilibili…")
+                try:
+                    return _bili_download(url, outdir, part, on_progress, on_log)
+                except Exception as alt:  # noqa: BLE001
+                    raise MediaError(f"bilibili chặn tải (HTTP 412) và đường dự phòng cũng hỏng: {alt}. "
+                                     "Thử tắt VPN, đổi mạng, hoặc tải video về máy rồi chọn “Tải file lên”.") from exc
             if not _looks_truncated(exc):
                 raise MediaError(_ytdlp_message(exc)) from exc
             # CDN (đo thật: Akamai của bilibili) đóng kết nối sau vài trăm byte

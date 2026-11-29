@@ -330,8 +330,8 @@
           </label>
         </div>
         <label class="field hide" id="baseUrlField">
-          <span>API endpoint <span class="muted">(9Router / OpenAI-compatible)</span></span>
-          <input type="url" id="aiBaseUrl" value="http://localhost:20128/v1" placeholder="http://localhost:20128/v1">
+          <span>API endpoint <span class="muted">(xpiki / 9Router / OpenAI-compatible)</span></span>
+          <input type="url" id="aiBaseUrl" value="https://api.xpiki.com/v1" placeholder="https://api.xpiki.com/v1">
         </label>
         <label class="field">
           <span>Bối cảnh video <span class="muted">(tuỳ chọn — giúp AI dịch sát nghĩa hơn)</span></span>
@@ -340,10 +340,11 @@
         <label class="switch" style="margin:4px 0 14px">
           <input type="checkbox" id="autoContext" checked>
           <span class="track"></span>
-          <span class="txt"><b>Tự đọc lướt kịch bản trước khi dịch</b>
-            <small>AI đọc cả kịch bản một lượt để nắm nhân vật, quan hệ, xưng hô và tên riêng, rồi mới dịch
-              từng đoạn kèm các câu trước và sau nó. Tốn thêm một lượt gọi API. Nếu đã tách giọng ở bước này,
-              AI còn được biết ai (nam / nữ, trẻ / già) đang nói từng câu.</small></span>
+          <span class="txt"><b>Dịch theo mạch cả video</b>
+            <small>AI đọc lướt cả kịch bản trước (mạch chuyện, nhân vật, xưng hô, giọng điệu, tên riêng); mỗi đoạn
+              dịch đều kèm lời gốc của cả video; câu nói bị chia nhiều dòng được dịch cả câu rồi chia lại theo trật
+              tự tiếng Việt; dịch xong AI đọc lại toàn bài như biên tập viên để sửa chỗ cứng, lệch xưng hô. Tốn thêm
+              hai lượt gọi API. Nếu đã tách giọng ở bước này, AI còn biết ai (nam / nữ, trẻ / già) đang nói.</small></span>
         </label>
         <label class="field">
           <span>Phong cách dịch AI</span>
@@ -354,14 +355,6 @@
             <option value="dubbing">Tối ưu lồng tiếng, câu ngắn</option>
           </select>
           <small class="muted">AI giữ đúng số dòng và ưu tiên độ dài vừa khung.</small>
-        </label>
-        <label class="switch" style="margin:4px 0 14px">
-          <input type="checkbox" id="budgetLoop">
-          <span class="track"></span>
-          <span class="txt"><b>Rút gọn câu vượt khung thời gian</b>
-            <small>Dự đoán trước câu nào đọc không kịp rồi viết lại ngắn hơn (tối đa 2 lượt) — với
-              Claude/OpenAI là nhắc AI kèm giới hạn âm tiết, với Google/NLLB là bộ luật rút gọn tiếng Việt
-              (bỏ từ đệm, cụm dài → cụm ngắn). Chỉ có tác dụng khi bật dịch.</small></span>
         </label>
         <div class="cache-tools">
           <span class="muted" id="cacheInfo">Cache AI đang kiểm tra…</span>
@@ -376,6 +369,15 @@
         <small class="muted">Tên riêng, địa danh và thành ngữ Trung → Việt được tra tự động. Quy tắc bạn nhập được ưu tiên.</small>
       </label>
       <button class="btn sm ghost" type="button" id="suggestTerms">Tra Hán Việt từ kịch bản</button>
+      <label class="switch" style="margin:14px 0 4px">
+        <input type="checkbox" id="budgetLoop" checked>
+        <span class="track"></span>
+        <span class="txt"><b>Rút gọn câu vượt khung thời gian</b>
+          <small>Dự đoán trước câu nào đọc không kịp rồi viết lại ngắn hơn (tối đa 2 lượt) — với
+            Claude/OpenAI là nhắc AI kèm giới hạn âm tiết, với Google/NLLB là bộ luật rút gọn tiếng Việt
+            (bỏ từ đệm, cụm dài → cụm ngắn). Bật sẵn: recap đọc nhanh thì hơn nửa số câu tiếng Việt
+            vượt tốc độ đọc. Chỉ có tác dụng khi bật dịch.</small></span>
+      </label>
       <div id="termResults" class="hint" aria-live="polite"></div>
       <p class="hint" id="tmInfo" style="margin:10px 0 0">Bộ nhớ dịch đang kiểm tra…</p>
     </div>
@@ -416,6 +418,14 @@
         <span class="track"></span>
         <span class="txt"><b>Tự sửa khi phụ đề bị hụt</b>
           <small>Tìm tiếng nói trong khoảng chưa có chữ, nghe bù và đánh dấu đoạn còn nghi thiếu lời để kiểm tra ở bước 4.</small></span>
+      </label>
+      <label class="switch" style="margin-bottom:14px">
+        <input type="checkbox" id="useBurnedSubs">
+        <span class="track"></span>
+        <span class="txt"><b>Tự dùng phụ đề có sẵn trong hình</b>
+          <small>Video đã in sẵn phụ đề cùng thứ tiếng với lời nói thì tool tự đọc chữ đó và dùng thay chữ nghe
+            được — đúng tên riêng, chữ đồng âm hơn; chỗ không có phụ đề vẫn dùng lời nghe được. Lần đầu tải mô
+            hình đọc chữ ~11 MB. Chỉ áp dụng khi “Tự nghe từ video”.</small></span>
       </label>
       <label class="switch" style="margin-bottom:14px">
         <input type="checkbox" id="genderOn" checked>

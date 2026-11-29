@@ -9,6 +9,7 @@ data/_bench/subocr/eval.py.
 from __future__ import annotations
 
 import numpy as np
+import pytest
 
 from backend.core import subocr
 from backend.core.pipeline import analyze_steps
@@ -50,6 +51,21 @@ def test_do_dai_khi_nhieu_khung_khong_co_chu():
     assert band["found"], band
     assert band["y0"] < 450 / H < 478 / H < band["y1"]
     assert band["y0"] > 0.6                      # không lấy nhầm logo ở trên
+
+
+def test_vat_sang_hiem_gap_sat_tren_phu_de_khong_keo_dai_dai():
+    """Đo thật (clip dọc bilibili): lan can sáng trong cảnh, ngay trên phụ đề, chỉ "giống chữ" ở
+    vài khung — lần nào có cũng "đổi" nên điểm cao; dải từng lan lên ôm cả nó, đọc mất nửa số câu."""
+    rng = np.random.default_rng(5)
+    frames = []
+    for i in range(40):
+        f = _frame(rng, text_seed=i, y0=450)                       # phụ đề đổi theo câu, 450–478
+        if i % 10 in (0, 1):                                       # vật sáng 20 % khung, từng cặp cảnh liền
+            _strokes(f, np.random.default_rng(1000 + i), 416, 0.5, 10)  # nhau, ngay trên phụ đề
+        frames.append(f)
+    band = subocr.band_from_frames(frames)
+    assert band["found"] and band["y0"] < 450 / H < 478 / H < band["y1"], band
+    assert band["y0"] > 430 / H, band                              # cách cũ: dải lan lên tới 400 px
 
 
 def test_khong_co_phu_de_thi_khong_bao_co():
@@ -118,3 +134,49 @@ def test_buoc_phan_tich_o_che_do_doc_chu_tren_hinh():
     keys = [s.key for s in analyze_steps({"source_type": "file", "sub_mode": "hardsub", "translate": True})]
     assert "ocr" in keys and "asr" not in keys and "audio" not in keys and "hardsub" not in keys
     assert keys.index("ocr") < keys.index("translate")
+
+
+# ------------------------------- tự nghe + tự đọc phụ đề trong hình (ghép hai nguồn)
+
+from backend.core.subtitles import Cue  # noqa: E402
+
+
+def test_chu_tren_hinh_thang_cau_nghe_chi_giu_o_cho_khong_co_phu_de():
+    heard = [Cue(1.7, 3.5, "早上就要为灵溪偿命"), Cue(4.5, 6.1, "看不出来吗"), Cue(70, 72, "旁白没有字幕")]
+    seen = [Cue(1.7, 3.5, "就要为临惜偿命了"), Cue(4.1, 4.9, "看不出来吗？")]
+    out, st = subocr.merge_with_speech(heard, seen)
+    assert st["used"] and st["seen"] == 2 and st["heard"] == 1
+    assert [c.text for c in out] == ["就要为临惜偿命了", "看不出来吗？", "旁白没有字幕"]
+    assert all(a.end <= b.start for a, b in zip(out, out[1:]))
+
+
+def test_cau_nghe_chi_bi_phu_de_che_mot_it_van_giu():
+    heard = [Cue(10, 14, "一句很长的话")]
+    out, st = subocr.merge_with_speech(heard + [Cue(0, 9, "x")], [Cue(0, 9, "x!"), Cue(13, 14, "尾")])
+    assert "一句很长的话" in [c.text for c in out]   # chỉ 1/4 câu có chữ trên hình
+
+
+def test_phu_de_qua_thua_so_voi_loi_noi_thi_khong_dung():
+    heard = [Cue(i * 10, i * 10 + 8, f"câu {i}") for i in range(10)]
+    out, st = subocr.merge_with_speech(heard, [Cue(0, 8, "片名")])
+    assert not st["used"] and out == heard
+
+
+@pytest.mark.parametrize("raw, clean", [
+    ("—若处处以真面目示人", "若处处以真面目示人"),
+    ("已经很便宜了《", "已经很便宜了"),
+    ("《楚乔传》", "《楚乔传》"),            # ngoặc có cặp thì giữ
+    ("- Are you okay?", "Are you okay?"),
+    ("  a   b  ", "a b"),
+])
+def test_bo_vet_rac_o_mep_dong(raw, clean):
+    assert subocr.tidy(raw) == clean
+
+
+def test_phu_de_song_ngu_chi_lay_dong_cung_thu_tieng():
+    a = Cue(1, 2, "我要奶油菠菜 I'll have the creamed spinach")
+    a.lines = ["我要奶油菠菜", "I'll have the creamed spinach"]
+    b = Cue(3, 4, "还行吧")                                          # câu chỉ có dòng Trung
+    assert [c.text for c in subocr.only_language([a, b], "en")] == ["I'll have the creamed spinach"]
+    assert [c.text for c in subocr.only_language([a, b], "zh")] == ["我要奶油菠菜", "还行吧"]
+    assert subocr.only_language([a, b], "ja") == []

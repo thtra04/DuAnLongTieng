@@ -99,6 +99,15 @@ class Job:
             s.detail = detail
             self.updated = time.time()
 
+    def fail_step(self, key: str, detail: str = "") -> None:
+        """Bước này hỏng nhưng job vẫn chạy tiếp (vd. dịch lỗi: vẫn giữ phụ đề gốc)."""
+        s = self.step(key)
+        if s:
+            s.status = "error"
+            s.progress = 1.0
+            s.detail = detail
+            self.updated = time.time()
+
     @property
     def overall(self) -> float:
         total = sum(s.weight for s in self.steps) or 1.0

@@ -68,7 +68,10 @@ AI_MODELS = {
         {"id": "claude-sonnet-5", "label": "Claude Sonnet 5 (nhanh, rẻ hơn)"},
         {"id": "claude-haiku-4-5", "label": "Claude Haiku 4.5 (rẻ nhất)"},
     ],
+    # Mục đầu là model mặc định khi chọn "OpenAI API" — đi cùng endpoint mặc định
+    # https://api.xpiki.com/v1 trong frontend/index.html (#aiBaseUrl).
     "openai": [
+        {"id": "gpt-6.2-sol", "label": "xpiki · GPT-6.2 Sol"},
         {"id": "kr/claude-opus-5-thinking-agentic", "label": "9Router · Claude Opus 5 Thinking Agentic"},
         {"id": "kr/claude-sonnet-5", "label": "9Router · Claude Sonnet 5"},
         {"id": "kr/claude-haiku-4.5", "label": "9Router · Claude Haiku 4.5"},

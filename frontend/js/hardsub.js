@@ -69,7 +69,8 @@ function fitSubsToMask() {
 
 function describeBand(r) {
   return `Video đã có phụ đề nung sẵn ở khoảng ${Math.round(r.y0 * 100)}–${Math.round(r.y1 * 100)}% `
-    + 'chiều cao khung — sẽ được che khi xuất Video nung phụ đề.';
+    + 'chiều cao khung (vùng tối đa). Khi xuất Video nung phụ đề, tool tự co ô mờ theo từng câu chữ '
+    + 'cũ và chỉ làm mờ lúc câu đó hiện; đoạn không có chữ giữ hình gốc.';
 }
 
 /** Gọi khi mở bước 4 với một bộ phụ đề mới. */

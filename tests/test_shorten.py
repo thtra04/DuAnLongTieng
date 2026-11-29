@@ -114,11 +114,12 @@ def test_lam_viec_voi_vong_lap_ngan_sach():
             return syllables(text) * 0.25
 
     cues = [
-        Cue(start=0.0, end=1.0, text="a.", text2="Bởi vì tôi rất là mệt nhé."),   # 7 âm > 4 âm ngân sách
+        # 7 âm = 1,75 s, khung 0,98 s × mức tua dễ chịu 1,2 = 1,18 s -> mục tiêu 4 âm
+        Cue(start=0.0, end=1.0, text="a.", text2="Bởi vì tôi rất là mệt nhé."),
         Cue(start=1.0, end=5.0, text="b.", text2="Tôi ổn."),
     ]
     stats = budget.run_loop(cues, make_tightener(), MoHinh())
     assert stats["over_before"] == 1 and stats["tightened"] == 1
-    assert cues[0].text2 == "Vì tôi mệt."
+    assert cues[0].text2 == "Vì tôi rất mệt."
     assert cues[1].text2 == "Tôi ổn."
     assert stats["over_after"] == 0

@@ -12,8 +12,10 @@ với Claude/OpenAI là nhắc lại kèm giới hạn âm tiết; với NLLB đ
 là đổi token ngân sách; với Google/NLLB thường (cấu hình C0, không API key) là
 bộ luật rút gọn tiếng Việt `shorten.py`. Không có cách siết thì chỉ đo và báo.
 
-Ngân sách của một nhóm cue tính **đúng như lúc lồng tiếng**
-(`dubbing.build_dub_track`): bắt đầu đúng mốc, chỉ mượn khoảng lặng phía sau.
+Ngân sách của một nhóm cue tính **đúng như lúc lồng tiếng** (`dubfit.plan`): bắt đầu
+đúng mốc, dứt cùng lúc diễn viên dứt lời — chỉ được trễ một chút và tua nhẹ ở mức tai
+không nhận ra. Bản cũ cho câu đọc lấn hết khoảng lặng phía sau, nên vòng lặp thấy "vừa"
+trong khi tiếng lồng dứt sau diễn viên cả giây.
 """
 
 from __future__ import annotations
@@ -22,7 +24,7 @@ import re
 import unicodedata
 from typing import Callable
 
-from . import duration
+from . import dubfit, duration
 from .subtitles import Cue
 from .translate import _join_fragments, comparable_lengths
 
@@ -42,6 +44,16 @@ def window_seconds(cues: list[Cue], idx: list[int], video_duration: float = 0) -
     if video_duration > 0:
         stop = min(stop, video_duration)
     return max(0.0, stop - start)
+
+
+def budget_seconds(cues: list[Cue], idx: list[int], video_duration: float = 0) -> float:
+    """Câu đọc của nhóm cue này dài tối đa bao nhiêu giây thì tiếng lồng vẫn khớp lời diễn viên.
+
+    `window_seconds` là giới hạn cứng (tới mốc câu kế); con số này chặt hơn: khung diễn viên
+    nói + một chút trễ cho phép, nhân với mức tua mà tai không nhận ra.
+    """
+    span = max(0.0, cues[idx[-1]].end - cues[idx[0]].start)
+    return dubfit.budget_seconds(span, window_seconds(cues, idx, video_duration))
 
 
 def reading_units(cues: list[Cue]) -> list[list[int]]:
@@ -70,7 +82,7 @@ def assess(cues: list[Cue], model: duration.DurationModel | None = None) -> list
         text = _join_fragments([(cues[i].text2 or "").strip() for i in g])
         if not text.strip():
             continue
-        budget = window_seconds(cues, g)
+        budget = budget_seconds(cues, g)
         predicted = model.predict(text)
         over = predicted - budget
         out.append(

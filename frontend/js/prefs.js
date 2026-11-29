@@ -15,6 +15,7 @@ function savePrefs() {
       contextNote: $('#contextNote').value,
       translationMode: $('#translationMode').value,
       glossary: $('#glossary').value,
+      budgetLoop: $('#budgetLoop').checked,
     }));
   } catch { }
 }
@@ -28,7 +29,13 @@ function restorePrefs() {
   if (p.contextNote) $('#contextNote').value = p.contextNote;
   if (p.translationMode) $('#translationMode').value = p.translationMode;
   if (p.glossary) $('#glossary').value = p.glossary;
-  if (p.aiBaseUrl) $('#aiBaseUrl').value = p.aiBaseUrl;
+  // Mặc định cũ (9Router chạy ở máy) được lưu tự động cùng các tuỳ chọn khác, chứ không phải
+  // người dùng chọn — bỏ qua để nhận mặc định mới api.xpiki.com, kèm model mặc định cũ của 9Router.
+  const oldDefault = p.aiBaseUrl === 'http://localhost:20128/v1';
+  if (oldDefault && p.aiModel === 'kr/claude-opus-5-thinking-agentic') delete p.aiModel;
+  if (p.aiBaseUrl && !oldDefault) $('#aiBaseUrl').value = p.aiBaseUrl;
+  // Mặc định bật (index.html); ai đã tắt thì tôn trọng lựa chọn đó
+  if (typeof p.budgetLoop === 'boolean') $('#budgetLoop').checked = p.budgetLoop;
   if (p.engine && S.sys.engines.some(e => e.id === p.engine && e.available)) {
     S.engine = p.engine;
     $$('.choice[data-engine]').forEach(x => x.classList.toggle('on', x.dataset.engine === p.engine));
@@ -36,7 +43,7 @@ function restorePrefs() {
     if (p.aiModel) $('#aiModel').value = p.aiModel;
   }
 }
-['#tgtLang', '#srcLang', '#asrModel', '#device', '#translationMode']
+['#tgtLang', '#srcLang', '#asrModel', '#device', '#translationMode', '#budgetLoop']
   .forEach(id => $(id).addEventListener('change', savePrefs));
 ['#contextNote', '#glossary', '#aiModel', '#aiBaseUrl'].forEach(id => $(id).addEventListener('input', savePrefs));
 

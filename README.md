@@ -307,14 +307,22 @@ Rồi chọn phụ đề lấy từ đâu:
 
 > 💡 Engine AI dịch theo lô ~40 dòng một lần nên hiểu được mạch hội thoại. Ô **"Bối cảnh video"**
 > giúp tránh dịch sai thuật ngữ — ví dụ Google dịch "Whisper" thành "lời thì thầm", còn AI biết
-> đó là tên model nếu bạn ghi rõ bối cảnh.
+> đó là tên model nếu bạn ghi rõ bối cảnh. Endpoint lỗi 5xx / quá giờ với lô lớn thì tool tự chia
+> nhỏ lô (40 → 20 → 10 → 5 dòng) và dịch tiếp.
+
+**OpenAI API** mặc định đi qua `https://api.xpiki.com/v1` với model `gpt-6.2-sol`: nhập key xpiki
+vào ô **API key** rồi bấm **🔌 Kiểm tra kết nối**. Endpoint và model đều sửa được (9Router, Ollama,
+OpenAI gốc… — gợi ý model có sẵn trong ô Model). Muốn dùng key đặt sẵn trên máy chủ thay vì nhập
+tay: đặt `OPENAI_API_KEY` **và** `OPENAI_BASE_URL=https://api.xpiki.com/v1`.
 
 **Dịch theo ngữ cảnh.** Engine AI không dịch rời từng lô nữa:
 
 | Việc | Cách làm |
 |---|---|
-| **Đọc lướt kịch bản** | Trước khi dịch, AI đọc cả kịch bản một lượt và tự ghi chú thể loại, nhân vật, quan hệ, xưng hô, tên riêng. Ghi chú đi kèm **mọi** lô nên tên và xưng hô thống nhất từ đầu tới cuối (tắt được ở bước 2) |
-| **Ngữ cảnh quanh mỗi lô** | Mỗi lô mang theo 8 câu vừa dịch xong và 4 câu sắp tới — câu đáp cộc lốc, đại từ được hiểu theo câu trước nó |
+| **Đọc lướt kịch bản** | Trước khi dịch, AI đọc cả kịch bản một lượt và tự ghi chú thể loại, **mạch chuyện theo thứ tự**, nhân vật, quan hệ, xưng hô, **giọng điệu từng nhân vật**, tên riêng. Ghi chú đi kèm **mọi** lô nên tên và xưng hô thống nhất từ đầu tới cuối (tắt được ở bước 2: *Dịch theo mạch cả video*) |
+| **Mỗi lô thấy cả video** | Mỗi lô 40 câu kèm **toàn bộ lời gốc của video** (video dài: 60 câu trước và sau lô) và 15 câu vừa dịch — model biết chuyện gì đang xảy ra, câu này đáp lại câu nào. Tắt *Dịch theo mạch cả video* thì về cách cũ: 8 câu vừa dịch + 4 câu sắp tới |
+| **Câu nói bị chia nhiều dòng** | Tool nhận ra những dòng liền nhau là một câu (cùng đoạn Whisper, hoặc nói liền ≤ 0,5 s mà chưa hết câu; chữ có dấu câu thì cùng người nói, chưa có dấu kết câu). AI dịch **cả câu** rồi chia lại theo trật tự tiếng Việt thay vì dịch rời từng mảnh; lô không bao giờ cắt ngang một câu. Đo thật (《血凝》): trước đây "Hôm nay, chúng tôi xin giới thiệu / phim truyền hình / Huyết Ngưng, / của nhân vật Tính Tử." |
+| **Biên tập lại toàn bài** | Dịch xong, AI đọc cả bản nháp kèm lời gốc như biên tập viên, chỉ trả những dòng cần sửa (câu cứng, sai mạch, lệch xưng hô / tên). Tool chỉ nhận dòng sửa hợp lệ: không rỗng, không dài quá 1,4 lần (phụ đề phải đọc kịp), không lấy ý dòng bên cạnh; câu nhiều dòng thì nhận hoặc bỏ cả câu. Lỗi thì giữ bản nháp |
 | **Biết ai đang nói** | Đã tách giọng thì từng câu được gắn tên vai kèm giới và nhóm tuổi, để chọn xưng hô (anh / chị / em, chàng / thiếp, ta / ngươi…) |
 | **Tên riêng tiếng Trung** | Chuyển sang âm Hán-Việt, không để pinyin |
 | **Bộ thuật ngữ cho mọi engine** | Với Google / MyMemory / NLLB, thuật ngữ được cài thẳng vào câu gốc trước khi dịch (`朱大生 = Chu Đại Sinh`) |
@@ -350,12 +358,46 @@ Dòng nào AI bỏ sót thì **giữ nguyên văn gốc** và log cảnh báo r�
 Lần đầu dùng model nào sẽ tải model đó về `data/models/`.
 Máy có GPU NVIDIA sẽ tự động dùng GPU (nhanh hơn ~5–10 lần); không có thì tự chuyển sang CPU.
 
+Đang để `medium` mà máy chạy GPU và **đã có sẵn `large-v3`** thì tool tự nghe bằng `large-v3`
+(mọi ngôn ngữ). Tool không tự tải 3,1 GB giữa chừng: muốn dùng thì chọn `large-v3` một lần để tải.
+Chạy CPU vẫn giữ `medium` (large-v3 trên CPU chậm gấp mấy lần). Đặt `VSUB_ASR_AUTO_UPGRADE=0`
+để luôn chạy đúng model đã chọn. Đo thật trên 5 video bilibili, chỉ nghe (phụ đề in sẵn trong
+hình chỉ dùng làm đáp án), cả hai cùng chạy GPU:
+
+| Video | Lỗi chữ `medium` | Lỗi chữ `large-v3` |
+|---|---|---|
+| Phim bộ 楚乔传 | 29,7 % | 14,2 % |
+| Recap kinh dị | 12,0 % (8 % chữ phồn thể) | 8,7 % (0 % phồn thể) |
+| Recap Disney | 46,8 % | 35,2 % |
+| Thoại gào đè lên bài hát | 62,1 % | 59,1 % |
+| Phim Anh (Carol), tính theo từ | 18,8 % | 16,0 % |
+
+`large-v3` nghe lâu gấp ~1,5–2 lần (14–61 giây cho mỗi clip 1–4 phút, RTX 3070 Ti).
+Thêm tiêu đề video làm "gợi ý từ khoá" **không** giúp: phim Anh tệ đi 16 % → 27 % vì tiêu đề
+tiếng Trung kéo Whisper nghe sai thứ tiếng. Chỉ nên gợi ý tên riêng (tên nhân vật, địa danh).
+
+#### Cách tool nghe lời thoại
+
+Whisper đưa nguyên file thì giải mã lần lượt từng cửa sổ 30 giây, và hễ một cửa sổ hỏng
+(model "kết câu" sớm, hoặc chấm nhầm là không có tiếng vì nhạc nền to) là nó **nhảy qua
+nguyên cửa sổ đó mà không báo lỗi** — lời mất rải rác khắp video, nhất là recap phim và
+phim bộ có nhạc nền liên tục. Vì vậy tool không đưa nguyên file nữa mà:
+
+1. **Dựng bản đồ tiếng nói** cho cả video bằng VAD (Silero) ở ngưỡng nhạy, bắt được cả thoại đè nhạc.
+2. **Chia thành khúc ≤ 27 giây**, cắt ở chỗ lặng, và giải mã **từng khúc riêng**: một khúc hỏng không kéo theo khúc bên cạnh, mốc giờ bám sát lời. Gợi ý từ khoá áp cho mọi khúc (trước đây chỉ có tác dụng ở 30 giây đầu).
+   - Whisper "kết sớm" giữa khúc (đọc câu đầu rồi bỏ trống phần sau) thì tool **nghe tiếp ngay phần còn lại của khúc**.
+   - Câu nói liền bị cắt ngang ở ranh giới hai khúc được nối lại thành một dòng.
+   - Chữ bị Whisper kéo dãn quá 2 giây (gán cả khoảng nhạc phía trước vào chữ đầu câu) được cắt về sát lời thật: dòng phụ đề không hiện sớm hàng chục giây nữa, và lời bị chữ đó che được nghe bù.
+   - Khúc nghe ra kém tin cậy thì dò lại ngôn ngữ của riêng khúc; **chắc chắn** là tiếng khác (≥ 90%, ví dụ trailer tiếng Anh chèn trong recap tiếng Trung) thì nghe bằng đúng tiếng đó, thay vì để Whisper dịch bừa sang ngôn ngữ chính.
+3. Khi **tắt** "Lọc khoảng lặng": nghe thêm cả những khoảng VAD bảo không có tiếng nói nhưng không im lặng (nhạc, hát), lọc chặt lời Whisper bịa.
+4. **Tự dùng phụ đề có sẵn trong hình** (mặc định TẮT — mục tiêu là tool tự nghe cho chuẩn; bật ở mục “Tự dùng phụ đề có sẵn trong hình” nếu muốn). Nghe xong, tool dò xem video có phụ đề in sẵn không. Có, và **cùng thứ tiếng với lời nói**, thì tool tự đọc chữ đó (OCR, lần đầu tải mô hình ~11 MB) và dùng thay chữ nghe được — chữ người làm phim gõ đúng tên riêng và chữ đồng âm mà máy nghe hay nhầm (đo trên clip 《楚乔传》: nghe ra 灵溪 / 死剑 / 鸿山月石, trên hình là 临惜 / 死间 / 红山院). Câu nghe được chỉ giữ ở chỗ không có phụ đề trên hình; câu nào đã có trên hình (dù mốc giờ lệch) thì bỏ để không lặp. Phụ đề khác thứ tiếng (anime tiếng Nhật kèm phụ đề Trung), quá thưa (chỉ là tiêu đề), hay đọc hỏng / không có mạng để tải mô hình thì giữ nguyên chữ nghe được và ghi lý do vào nhật ký. Bật mục này thì không cần chọn chế độ “Đọc phụ đề có sẵn trong hình”, trừ khi muốn dịch từ phụ đề khác thứ tiếng.
+5. **Canh giờ phụ đề theo tiếng thật.** Whisper hay kéo chữ cuối câu sang khoảng lặng/nhạc phía sau (và chữ đầu câu sang khoảng phía trước), nên dòng phụ đề còn treo sau khi lời đã dứt. Tool đo lại bằng một bản đồ tiếng nói "sát" (lề 60 ms) và kéo đầu/cuối từng chữ về đúng chỗ có tiếng — dòng phụ đề hiện tối đa 0,1 s trước lời và tắt tối đa 0,2 s sau lời. Chữ VAD không nghe thấy thì không bị xoá; chỉ chữ đầu/cuối câu dài bất thường mới bị chặn. Đo trên đoạn ghép thoại phim bilibili: dòng treo quá 0,6 s từ 23 % còn 7 %, hiện sớm quá 0,6 s từ 25 % còn 4 %.
+
 #### Lọc khoảng lặng (VAD) — mặc định TẮT
 
-VAD bỏ qua các đoạn không có tiếng nói để chạy nhanh hơn. Nhưng với **video ca nhạc**,
-nó thường tưởng phần hát là nhạc rồi cắt bỏ — dẫn tới phụ đề chỉ ra được vài chục giây đầu.
-
-Đo trên một MV 3 phút 36 giây:
+Bật thì tool **chỉ** nghe những chỗ VAD bảo có tiếng nói, bỏ qua phần nhạc — chạy nhanh hơn
+nhưng có thể sót lời hát. Video mà VAD gần như không nghe thấy ai (MV ca nhạc) thì vẫn nghe
+cả phần nhạc dù có bật. Đo trên một MV 3 phút 36 giây với cách cũ (lọc VAD cả file):
 
 | Cấu hình | Số dòng | Độ phủ |
 |---|---:|---:|
@@ -366,11 +408,9 @@ Vì vậy VAD mặc định tắt. Chỉ bật khi video là phỏng vấn/thuy�
 
 #### Tự sửa khi phụ đề bị hụt — mặc định BẬT
 
-Whisper có thể bỏ sót cả đoạn dài **mà không báo lỗi**. Tool luôn đo độ phủ và:
-
-1. Nếu câu cuối chưa tới 85% video và VAD đang bật, nghe lại không VAD và bổ sung đoạn mới, không bỏ lời đã nhận ra.
-2. Dùng VAD tìm tiếng nói trong khoảng trống từ 0,65 giây giữa các từ, kể cả giữa phim. Nghe lại tối đa 40 đoạn nghi có lời, lọc chữ lặp và kết quả thiếu tin cậy.
-3. Đoạn còn nghi có tiếng nói được lưu với dự án để nghe lại ở bước 4. Đây là gợi ý, không phải kết luận nhạc nền là lời thoại. Video có câu ở giây cuối **không** có nghĩa là đã nhận ra hết lời.
+1. So bản đồ tiếng nói với chữ đã nghe ra: **mọi chỗ có tiếng người từ 0,6 giây mà chưa có chữ** được nghe lại, kèm 1,5 giây âm thanh mỗi bên làm ngữ cảnh. Chỉ giữ chữ rơi đúng vào chỗ trống, nên câu ngữ cảnh không bị lặp thành dòng thứ hai. Không còn giới hạn 40 chỗ đầu video: nghe tối thiểu 60 chỗ, cộng 4 chỗ cho mỗi phút video, ưu tiên chỗ dài.
+2. Chỗ dài vẫn trống được thử thêm một lần với cửa sổ sát, không dùng gợi ý từ khoá.
+3. Chỗ còn nghi có tiếng nói được lưu với dự án để nghe lại ở bước 4; nhật ký ghi tỉ lệ "đã ra chữ ở bao nhiêu % phần có tiếng người". Đây là gợi ý, không phải kết luận tiếng ồn là lời thoại.
 
 Với phim có nhạc lấn giọng, bật **Tách nhạc nền trước khi nghe giọng** để Whisper và bước nhận diện vai nghe rãnh giọng do Demucs tách. Nếu tách thất bại, tool dùng tiếng gốc và ghi lý do vào nhật ký.
 
@@ -500,6 +540,21 @@ ngay trên đường tiếng của video — dưới 165 Hz là giọng nam, t�
 | **Có bật nhận diện người nói** | Giữ nguyên các vai pyannote tìm ra, chỉ gắn thêm giới tính cho từng vai (gộp cao độ mọi câu của vai đó) |
 | **Câu quá ngắn / lẫn nhạc** | Không đoán, để trống — đọc bằng giọng chung |
 | **Có model WeSpeaker (extra `diarize`)** | Chia tiếp nhiều người cùng giới (*Nam 1*, *Nam 2*, *Nữ 1*…, tối đa 6 mỗi giới) bằng véc-tơ giọng, không cần token; ngưỡng gộp tự thích nghi theo độ sạch của thoại. Cụm bị chia nhầm giới (nam quát to vượt 165 Hz) gộp về cụm khác giới nó giống hẳn; mọi câu từ 0,4 s — kể cả lời gọi ngắn — về tâm giọng gần nhất; cụm dưới 1,5 % tổng thoại dồn vào cụm gần nhất |
+| **Chỉ có VieNeu-TTS (extra `tts`), không có pyannote** | Vẫn chia nhiều người cùng giới như trên, bằng bộ mã hoá người nói ONNX đi kèm VieNeu-TTS (192 chiều, chạy bằng onnxruntime, không cần torch) |
+
+**Giới tính, tuổi và giọng của từng vai** (`backend/core/casting.py`). Véc-tơ giọng của bộ mã hoá
+ONNX nằm cùng không gian với 23 giọng dựng sẵn, nên so thẳng được giọng trong phim với giọng đọc:
+
+- *Giới tính* = màu giọng (giống nhóm giọng nam hay nữ dựng sẵn hơn) + **đáy giọng** (phân vị 25 cao
+  độ các câu). Chỉ dùng trung vị cao độ thì người nói phấn khích bị đoán sai: trên clip talk show,
+  người dẫn nam có trung vị 219 Hz nên bị xếp là nữ; đáy giọng 164 Hz và màu giọng cho ra đúng nam.
+- *Trẻ em* chỉ khi cả đáy giọng cũng cao — không thì là người lớn đang lên giọng.
+- *Giọng gợi ý* cho vai dùng giọng dựng sẵn: giọng cùng giới, cùng nhóm tuổi, gần màu giọng nhất,
+  mỗi vai một giọng. Vai trẻ em / cao tuổi có giọng riêng trong danh sách (*… — giọng trẻ em*,
+  *… — giọng cao tuổi*), dựng từ giọng người lớn bằng cách nâng 3 / hạ 1,5 nửa cung cả cao độ lẫn formant.
+- Muốn đúng hẳn giọng của diễn viên (giới, tuổi, màu giọng) thì **nhân bản** — VieNeu-TTS v3 Turbo
+  rút mẫu giọng bằng onnxruntime nên không còn đòi `torch` + `torchaudio`; mẫu của mỗi vai chỉ rút
+  đặc trưng một lần cho cả phim thay vì ở từng câu.
 
 Đo bằng `data/_bench/speaker_bench.py` (trích đoạn 86 giây có nhãn tay theo mạch truyện, 6 giọng dựng sẵn, hai video dài):
 
@@ -512,8 +567,12 @@ ngay trên đường tiếng của video — dưới 165 Hz là giọng nam, t�
 **Nhóm tuổi:** chỉ tự đoán được *Trẻ em* (cao độ nam ≥ 215 Hz, nữ ≥ 285 Hz). *Cao tuổi* không đoán được từ cao độ nên chọn tay ở bảng vai (nút Tuổi bên cạnh nút Nam/Nữ).
 
 Sang bước 4, bảng **Giọng cho từng nhân vật** mặc định **nhân bản chính giọng của vai đó trong
-phim** (khi đã cài `--extra clone`); chưa cài thì chọn giọng có sẵn **đúng giới tính** (vai nam → giọng
-nam, vai nữ → giọng nữ, hai vai cùng giới thì hai giọng khác nhau). Đoán sai giới tính thì:
+phim**, và **giọng chung** (dòng chưa gán vai, video chưa tách vai) cũng mặc định nhân bản giọng
+người nói trong video. VieNeu-TTS v3 Turbo đời mới nhân bản bằng onnxruntime nên chỉ cần
+`--extra tts`; bản cũ hơn thì cần `--extra clone`. Máy không nhân bản được, hoặc vai nào không cắt
+được mẫu giọng sạch, thì dùng giọng có sẵn **đúng giới tính và nhóm tuổi** của vai đó (hai vai
+cùng giới thì hai giọng khác nhau); không cắt được mẫu cho giọng chung thì các dòng chưa gán vai
+đọc bằng giọng có sẵn đầu tiên, bản lồng tiếng vẫn được xuất. Đoán sai giới tính thì:
 
 - bấm nút **Nam / Nữ** cạnh tên vai để đổi — vai đang dùng giọng có sẵn sẽ được đổi sang giọng đúng giới mới;
 - ở từng câu, chọn **nhãn vai** để chuyển câu sang vai khác hoặc **+ Tạo vai mới** nếu hai người bị gộp.
@@ -574,10 +633,36 @@ bản xem trước, phụ đề mới được đặt vào giữa dải đó. Kh
 (hoặc phủ hộp tối) rồi mới vẽ phụ đề mới lên. Chỉnh được mép trên, chiều cao, bề ngang của dải; nút
 **Dò lại** chạy lại bộ dò.
 
+**Che tự tối ưu — ô tự co theo từng câu chữ cũ.** Dải ở trên chỉ là vùng tối đa. Trước khi nung,
+tool quét dải 5 khung/giây, tách từng câu chữ cũ (chữ đổi = câu mới), đo đúng khung chữ của câu đó
+(bề ngang lấy theo cụm chữ liền nhau quanh giữa khung, bỏ vật sáng lẻ trong cảnh), rồi chỉ làm mờ
+**đúng khung ấy, đúng lúc câu ấy hiện**: câu ngắn ô nhỏ, đoạn nhạc / cảnh không thoại giữ hình gốc.
+Các câu cỡ gần nhau gom chung ô (tối đa 6 cỡ, gom sao cho vùng mờ thừa ít nhất); câu nối nhau trong
+1 s thì che liền khỏi nhấp nháy, chỗ chuyển câu bật chồng hai ô 1,5 khung quét cho chắc.
+
+Tự kiểm tra: chữ cũ quét được khớp dưới 30 % thời gian phụ đề mới (bộ quét không đáng tin với video
+đó) thì lùi về che cả dải lúc có chữ cũ hoặc phụ đề mới; không quét được thì che cả dải suốt video.
+Log job ghi rõ đã chọn cách nào.
+
+Đo thật (28/11/2026), vùng mờ (diện tích × thời gian) so với che cả dải suốt video: phim Nhật 40 %,
+recap 65 %, talk show 69 %. Quét kiểm dày gấp đôi (10 khung/giây) không thấy khung nào lộ chữ cũ.
+Dải cũng sát chữ hơn (chừa 20 % bề cao chữ mỗi phía thay vì 30 %).
+
 Cách dò: lấy khung hình giữa mỗi câu thoại, đánh dấu điểm giống nét chữ phụ đề (sáng, viền tối, nét
 mảnh), rồi tìm dải ngang mà ở hai câu liền nhau đều dày nét chữ **nhưng nét đã đổi** — câu đổi thì chữ
 đổi, còn cảnh nền đứng yên. Đo trên 3 video có phụ đề cứng và 2 bản đã cắt bỏ phụ đề: điểm 0,76–0,94 so
 với 0,00–0,14, ngưỡng 0,4; dò đúng cả 5. Logo / tên kênh đứng yên không bị che nhầm.
+
+Bổ sung sau khi chạy thử trên các clip bilibili (11/2026):
+
+- Mỗi khung được so với **3 khung kế tiếp** chứ không chỉ khung liền sau — một dòng phụ đề nung sẵn
+  hay kéo dài qua 2–3 câu nghe được (clip luyện thoại dọc: điểm 0,30 → 0,61, trước đó bị bỏ sót).
+- **Bề ngang theo câu dài**: lấy nét xa nhất của từng khung ở phân vị 90 % thay vì theo câu trung bình —
+  recap có câu dài kèm ngoặc kép từng lộ hai mép chữ cũ (che 19–81 % → 4–96 %).
+- **Phụ đề song ngữ (中英双字)**: dòng đi kèm mảnh hơn nên điểm thấp; có nét đổi theo câu nằm sát dải
+  chính (mật độ gấp 4 lần nền) thì che luôn cả dòng đó (phim "Carol": 90–95 % → 81–97 %). Nền cảnh
+  lấm tấm không đổi theo câu thì không bị gộp. Khi tự đọc chữ trên hình (mục 4 ở trên), tool chỉ lấy
+  dòng cùng thứ tiếng với lời nói.
 
 ### ⏱ Vừa khung thời gian: dự đoán trước, rút gọn trước, nén sau cùng
 
@@ -665,10 +750,35 @@ Số đo dưới đây là của phép so sánh trước đây trên video thậ
 Giọng bị nén nghe gấp và máy móc là khuyết điểm dễ nghe nhất, nên đọc câu trọn ăn ở chỗ đó:
 **48 → 13 câu** phải tăng tốc.
 
-**Canh mốc giờ.** Mỗi đơn vị đọc được đặt vào mốc bắt đầu của cue đầu tiên trong nhóm — mốc
-tuyệt đối, nên **sai số không dồn về sau**. Đọc dài hơn khung thì lấn sang khoảng lặng phía sau,
-vẫn không đủ thì tăng tốc bằng `atempo` (không đổi cao độ) tới `Tăng tốc tối đa`.
-Câu sau không mượn lại cùng khoảng nghỉ để vào sớm. Nếu bản đã duyệt vẫn tràn,
+**Canh mốc giờ — khớp lúc diễn viên nói** (`backend/core/dubfit.py`, viết lại 28/11/2026).
+Khán giả thấy diễn viên mở miệng lúc nào thì nghe tiếng lồng lúc đó, diễn viên dứt lời thì
+tiếng lồng cũng dứt (được trễ 0,08–0,25 s). Bản trước chỉ tăng tốc khi câu đọc vượt cả
+**khoảng lặng phía sau**, nên tiếng lồng luôn kéo tới sát câu kế — nghe ra là "lồng tiếng
+chậm hơn bản gốc" — và gộp tới 6 dòng cách nhau tới 1,5 s thành một lượt đọc liền một hơi.
+
+- **Lượt đọc bám theo hơi nói.** Diễn viên ngừng quá 0,45 s thì lượt đọc cũng dừng ở đó và vào
+  lại đúng mốc dòng sau; câu chưa hết thì kết bằng dấu phẩy để giọng treo lên chứ không hạ xuống.
+- **Ép vào khung theo thứ tự ít hại trước:** đọc lại 1–2 lượt rồi lấy lượt gọn nhất (cùng một
+  câu, mỗi lượt lệch nhau tới ±15 %) → bóp quãng nghỉ bên trong câu → tăng tốc tới 1,2× (tai
+  gần như không nhận ra) → mượn tối đa 0,35 s khoảng lặng → tăng tốc tiếp tới `Tăng tốc tối đa`.
+  Câu đọc ngắn hơn hẳn lúc diễn viên nói thì giãn nhẹ (không chậm quá 0,88×).
+- **Không chồng tiếng.** Câu trước chưa dứt thì câu sau lùi tối đa 0,6 s rồi đọc nhanh hơn để
+  bắt kịp; hai người khác nhau được nói đè nhẹ 0,2 s như đối đáp thật.
+- **Ngân sách rút gọn lời** (`budget.budget_seconds`) tính theo đúng khung đó, không còn tính cả
+  khoảng lặng: câu nào đọc không kịp lúc diễn viên nói thì được viết gọn lại từ khâu dịch.
+
+Đo trên clip thật (giọng Minh Quân, tối đa 1,5×; số đo từng lượt nằm ở `dub_timing.json` cạnh `dub.wav`):
+
+| | Bản cũ | Bản mới |
+|---|---|---|
+| Phim truyện 32 dòng — dòng vào lệch quá 0,5 s | 21 (trung vị 1,3 s, có dòng 3,5 s) | **1** |
+| Tóm tắt phim 60 dòng — dòng dứt trễ quá 0,6 s | 17 | **8** |
+| Tóm tắt phim — hai câu lồng chồng lên nhau | 1,6 s | **0 s** |
+| Talk show 70 dòng (mỗi dòng một lượt đọc) — dứt trễ quá 0,3 s / chồng tiếng | 6 / 1,5 s | **2 / 0 s** |
+
+Thoại nói rất nhanh (tóm tắt phim, talk show) mà lời dịch dài thì vẫn phải tua trên 1,3× ở
+khoảng một nửa số câu: chỗ đó chỉ rút gọn lời dịch mới chữa được (bật **Rút gọn câu vượt khung
+thời gian**; engine AI rút tốt hơn hẳn bộ luật). Nếu bản đã duyệt vẫn tràn sang mốc câu kế,
 công cụ dừng trước khi ghép tiếng và báo dòng cần sửa, kể cả ở cuối video.
 
 **Cân âm lượng.** Giọng VieNeu-TTS ra khoảng −18…−20 dBFS, còn thoại gốc trong phim thường
@@ -728,7 +838,8 @@ data/             Video upload, kết quả job, model đã tải  (không commi
 | Biến | Mặc định | Ý nghĩa |
 |---|---|---|
 | `ANTHROPIC_API_KEY` | — | Key Claude (khỏi nhập trên giao diện) |
-| `OPENAI_API_KEY` | — | Key OpenAI |
+| `OPENAI_API_KEY` | — | Key OpenAI (hoặc của endpoint ghi ở `OPENAI_BASE_URL`) |
+| `OPENAI_BASE_URL` | `https://api.openai.com/v1` | Endpoint đi cùng `OPENAI_API_KEY`. Key đặt sẵn trên máy chủ chỉ được gửi tới đúng endpoint này; người dùng gõ endpoint khác ở bước 2 thì phải nhập key riêng |
 | `VSUB_DATA_DIR` | `./data` | Nơi lưu upload & kết quả |
 | `VSUB_MODEL_DIR` | `./data/models` | Nơi lưu model đã tải |
 | `VSUB_ASR_MODEL` | `medium` | Model Whisper mặc định |
@@ -749,6 +860,9 @@ data/             Video upload, kết quả job, model đã tải  (không commi
 | Google Translate lỗi/bị chặn | Chuyển sang MyMemory hoặc NLLB-200 |
 | Phụ đề lệch tiếng | Chỉnh **Lệch giờ** ở bước 4 |
 | Video không có tiếng | Dùng chế độ "Đã có .srt/.vtt" |
+| **Bấm “Bắt đầu xử lý” báo “Endpoint riêng (…) cần nhập API key ở bước 2”** | Key đặt sẵn trên máy chủ (`OPENAI_API_KEY`) chỉ dùng cho endpoint của máy chủ (`OPENAI_BASE_URL`). Nhập key của endpoint đó vào ô API key, hoặc đặt `OPENAI_BASE_URL` trùng endpoint đang dùng. Tool kiểm tra ngay lúc bấm nên không mất công tải video. Nếu dịch vẫn lỗi giữa chừng (hết hạn mức, sai tên model), phụ đề đã nghe được giữ lại: sửa cấu hình rồi bấm **Dịch lại** ở bước 4 |
+| **Link bilibili báo `HTTP Error 412: Precondition Failed`** | bilibili chặn yt-dlp theo IP (hay gặp khi bật VPN). Tool tự chuyển sang tải thẳng qua API phát của bilibili — chưa đăng nhập thì video tối đa 480p, tiếng vẫn đủ chất lượng để nghe và lồng tiếng. Nếu vẫn lỗi: tắt VPN / đổi mạng, hoặc tải video về máy rồi chọn **Tải file lên** |
+| **Phim lẫn nhiều thứ tiếng (anime có lời dẫn tiếng Trung, recap chèn trailer tiếng Anh)** | Tool lấy thứ tiếng chiếm phần lớn lời thoại làm ngôn ngữ nguồn, và dịch riêng những dòng khác thứ tiếng theo đúng tiếng của dòng. Phim có thoại nên dịch bằng engine AI: đo trên clip bilibili, Google dịch từng dòng nên câu bị chia đôi ra sai chủ ngữ ("因为你马上 / 就要为灵溪偿命" → "Bởi vì bạn ngay lập tức / Tôi phải trả giá…"), AI dịch theo mạch ("Bởi vì ngươi sắp / phải đền mạng cho Linh Khê rồi.") |
 | **Video dài nhưng chỉ ra phụ đề vài chục giây đầu** | Tắt **Lọc khoảng lặng (VAD)** và bật **Tự sửa khi phụ đề bị hụt** (cả hai đã là mặc định). Nếu vẫn hụt: chọn model `medium`/`large-v3` và chọn đúng ngôn ngữ gốc thay vì để tự động |
 | Xử lý nhầm nguồn (file vs link) | Ở bước 1 có dòng xanh ghi rõ **"Sẽ xử lý…"** — tải file lên sẽ tự chuyển sang tab file |
 | Link bilibili/playlist có nhiều phần | Bước 1 bấm **🔍 Kiểm tra link** → chọn phần trong danh sách (có kèm thời lượng). Mỗi lần chạy một phần |

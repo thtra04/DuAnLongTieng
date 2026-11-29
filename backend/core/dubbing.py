@@ -17,7 +17,7 @@ import wave
 from pathlib import Path
 from typing import Callable
 
-from . import budget, duration, gender, hf_cache, media
+from . import budget, casting, dubfit, duration, gender, hf_cache, media
 from .subtitles import Cue
 
 SR = 48000  # VieNeu-TTS v3 Turbo xuất 48 kHz
@@ -82,6 +82,8 @@ def clone_available() -> tuple[bool, str]:
     ok, reason = available()
     if not ok:
         return False, reason
+    if _clone_without_torch():
+        return True, ""
     missing = []
     for mod in ("torch", "torchaudio"):
         try:
@@ -94,6 +96,28 @@ def clone_available() -> tuple[bool, str]:
             "Chạy: uv sync --extra clone (hoặc chọn một giọng có sẵn thay thế)."
         )
     return True, ""
+
+
+def _clone_without_torch() -> bool:
+    """VieNeu-TTS v3 Turbo đời mới rút đặc trưng mẫu giọng bằng onnxruntime, khỏi cần torch.
+
+    Kiểm tra đúng các gói mà đường đó dùng (bộ mã hoá người nói ONNX, fbank, soxr) thay vì
+    đòi torch + torchaudio như bản cũ — máy không có torchaudio vẫn nhân bản được, và nhân
+    bản là cách duy nhất để giọng lồng ra đúng giới tính, tuổi, màu giọng của từng vai.
+    """
+    import importlib.util
+
+    try:
+        # Tra file chứ không import: `import vieneu` kéo onnxruntime mất mấy giây
+        spec = importlib.util.find_spec("vieneu")
+        if spec is None or not spec.origin:
+            return False
+        encoder = Path(spec.origin).parent / "_v3_turbo_engine" / "speaker" / "onnx_extractor.py"
+        return encoder.is_file() and all(
+            importlib.util.find_spec(mod) is not None for mod in ("kaldi_native_fbank", "soxr", "soundfile")
+        )
+    except (ImportError, ValueError):
+        return False
 
 
 def get_engine():
@@ -163,7 +187,8 @@ def list_voices() -> list[dict]:
             label = vid = str(item)
         # gender: "M" | "F" | "" — để giao diện gán giọng nam cho vai nam, nữ cho vai nữ
         voices.append({"id": vid, "label": label, "gender": gender.voice_gender(label)})
-    return voices
+    # age: "A" | "C" | "E" — giọng trẻ em / cao tuổi dựng từ giọng người lớn (xem `casting`)
+    return casting.with_age_variants(voices)
 
 
 # ------------------------------------------------------------- WAV I/O
@@ -258,8 +283,11 @@ def _time_stretch(samples, factor: float, tmpdir: Path, tag: str):
     return _run_filter(samples, _atempo_chain(factor), tmpdir, tag)
 
 
-def _pitch_shift(samples, semitones: float, tmpdir: Path, tag: str):
+def _pitch_shift(samples, semitones: float, tmpdir: Path, tag: str, formant: bool = True):
     """Nâng/hạ cao độ `semitones` nửa cung mà giữ nguyên độ dài.
+
+    `formant=False`: formant trượt theo cao độ — như đổi cả kích cỡ khoang miệng, dùng để
+    dựng giọng trẻ em / cao tuổi từ giọng người lớn (ở đó đổi "người" mới là điều muốn có).
 
     Có `rubberband` thì dùng nó với formant giữ nguyên — chỉ dây thanh "căng/chùng",
     khoang miệng không đổi, nên nghe vẫn là người đó. Không có thì đổi tần số lấy mẫu
@@ -269,7 +297,7 @@ def _pitch_shift(samples, semitones: float, tmpdir: Path, tag: str):
         return samples
     ratio = 2.0 ** (semitones / 12.0)
     if _has_filter("rubberband"):
-        filt = f"rubberband=pitch={ratio:.5f}:formant=preserved"
+        filt = f"rubberband=pitch={ratio:.5f}:formant={'preserved' if formant else 'shifted'}"
     else:
         filt = f"asetrate={SR * ratio:.0f},aresample={SR},{_atempo_chain(1.0 / ratio)}"
     return _run_filter(samples, filt, tmpdir, f"p{tag}")
@@ -607,6 +635,23 @@ REF_PITCH_FLOOR = -0.25
 # không chặn giới, câu nam chính quát lên 205–220 Hz (tầm thường ~148 Hz, +6 nửa cung) nằm đúng vai
 # nam chính — đưa vào mẫu thì giọng nhân bản the thé.
 REF_PITCH_CEIL = 4.0
+# Hai mức trên là cho VieNeu-TTS đời 3.2, vốn đọc THẤP hơn mẫu 2–3 nửa cung. Từ đời dưới đây
+# engine đọc đúng cao độ của mẫu — đo trên 3.6.4 với clip talk show: mẫu 281 Hz → đọc 281 Hz,
+# mẫu 213 Hz → 219 Hz — nên lấy mẫu ở nửa trên làm giọng nhân bản CAO hơn diễn viên (vai nữ
+# 239 Hz → 281 Hz, gần 3 nửa cung). Khi đó lấy các câu quanh tầm giọng của vai.
+REF_PITCH_EXACT_FROM = (3, 6)
+REF_PITCH_AROUND = (-2.0, 2.0)
+
+
+def _ref_pitch_window() -> tuple[float, float]:
+    """Khúc ghép mẫu được lệch tầm giọng của vai bao nhiêu nửa cung: (thấp nhất, cao nhất)."""
+    try:
+        from importlib.metadata import version
+
+        release = tuple(int(part) for part in version("vieneu").split(".")[:2])
+    except Exception:
+        release = (0, 0)
+    return REF_PITCH_AROUND if release >= REF_PITCH_EXACT_FROM else (REF_PITCH_FLOOR, REF_PITCH_CEIL)
 REF_JOIN_GAP = 0.12
 REF_SR = 24000
 
@@ -726,8 +771,11 @@ def compose_reference(video: Path, cues: list[Cue], out_path: Path, speaker: str
     return round(total, 2), len(picked)
 
 
-def _upper_pitch(pieces: list) -> list:
-    """Giữ các khúc có cao độ từ tầm giọng của vai trở lên, để giọng nhân bản không bị trầm.
+def _upper_pitch(pieces: list, window: tuple[float, float] | None = None) -> list:
+    """Giữ các khúc có cao độ hợp để làm mẫu, cho giọng nhân bản ra đúng tầm giọng của vai.
+
+    `window` (nửa cung quanh tầm giọng của vai) mặc định theo đời engine — xem `_ref_pitch_window`.
+    Phần dưới đây là lý do của mức dành cho engine đời 3.2:
 
     Đo trên phim thật: VieNeu-TTS đọc THẤP hơn mẫu của nó 2–3 nửa cung, và một người nói
     trong phim trải rộng 4–7 nửa cung giữa các câu. Mẫu ghép lấy cả câu trầm thì bản đọc
@@ -750,9 +798,10 @@ def _upper_pitch(pieces: list) -> list:
     if len(known) < 3:
         return pieces
     base = float(np.median(known))
+    low, high = window or _ref_pitch_window()
     kept = [
         item for item, f in zip(pieces, pitch)
-        if f > 0 and REF_PITCH_FLOOR <= 12.0 * math.log2(f / base) <= REF_PITCH_CEIL
+        if f > 0 and low <= 12.0 * math.log2(f / base) <= high
     ]
     if sum(data.size for _start, data in kept) < REF_MIN_TOTAL * REF_SR:
         return pieces
@@ -963,6 +1012,25 @@ def _join_mark(src_a: str, src_b: str, vi_a: str) -> str:
     return "."
 
 
+def _boundary_mark(cues: list[Cue], a: int, b: int, before: str, after: str) -> str:
+    """Dấu đặt giữa mảnh dịch của dòng `a` và mảnh của dòng `b`: '.', '?', ',' hoặc "" (nối liền)."""
+    before, after = before.strip(), after.strip()
+    src_a = (cues[a].text or "").strip()
+    if before[-1:] in _ANY_MARK:
+        return ""
+    if after[:1].isupper() or _is_question(src_a) or src_a.endswith(("。", "！", "!", "？", "…")):
+        # mảnh sau viết hoa = dòng được dịch riêng (Google/NLLB viết hoa đầu mỗi dòng)
+        return _join_mark(src_a, cues[b].text, before)
+    if 0 < len(_HAN_CHAR.findall(src_a)) < CJK_CUT_CHARS:
+        # Dòng gốc chữ Hán NGẮN: Whisper ngắt ở ranh giới đoạn, tức hết một vế; Google vẫn có khi trả
+        # mảnh sau viết thường ("他不懂事" + "别理他" → "…không biết gì, phớt lờ anh ấy"). Lời gọi ngắn
+        # ("老爷" + "这是谁") cũng rơi vào đây → dấu phẩy; câu hỏi thì dấu hỏi.
+        mark = _join_mark(src_a, cues[b].text, before)
+        return "," if mark == "." else mark
+    # Dòng gốc dài tới mức bị cắt vì đủ ký tự: câu dịch bị chia giữa chừng ra nhiều dòng — nối liền
+    return ""
+
+
 def script_join(cues: list[Cue], idx: list[int], parts: list[str]) -> str:
     """Nối các mảnh dịch của một câu đọc thành câu có dấu câu đúng chỗ."""
     if not parts:
@@ -972,22 +1040,7 @@ def script_join(cues: list[Cue], idx: list[int], parts: list[str]) -> str:
         nxt = parts[k].strip()
         if not nxt:
             continue
-        src_a = (cues[idx[k - 1]].text or "").strip()
-        if out and out[-1] in _ANY_MARK:
-            mark = ""
-        elif nxt[:1].isupper() or _is_question(src_a) or src_a.endswith(("。", "！", "!", "？", "…")):
-            # mảnh sau viết hoa = dòng được dịch riêng (Google/NLLB viết hoa đầu mỗi dòng)
-            mark = _join_mark(src_a, cues[idx[k]].text, parts[k - 1])
-        elif 0 < len(_HAN_CHAR.findall(src_a)) < CJK_CUT_CHARS:
-            # Dòng gốc chữ Hán NGẮN: Whisper ngắt ở ranh giới đoạn, tức hết một vế; Google vẫn có khi trả
-            # mảnh sau viết thường ("他不懂事" + "别理他" → "…không biết gì, phớt lờ anh ấy"). Lời gọi ngắn
-            # ("老爷" + "这是谁") cũng rơi vào đây → dấu phẩy; câu hỏi thì dấu hỏi.
-            mark = _join_mark(src_a, cues[idx[k]].text, parts[k - 1])
-            if mark == ".":
-                mark = ","
-        else:
-            # Dòng gốc dài tới mức bị cắt vì đủ ký tự: câu dịch bị chia giữa chừng ra nhiều dòng — nối liền
-            mark = ""
+        mark = "" if out[-1:] in _ANY_MARK else _boundary_mark(cues, idx[k - 1], idx[k], parts[k - 1], nxt)
         end = mark or out[-1:]
         if end in _END_MARKS:
             nxt = _cap_first(nxt)
@@ -1058,32 +1111,98 @@ def apply_script(units: list[dict], script: list[dict] | None) -> int:
     return used
 
 
-def speech_units(cues: list[Cue], use_translation: bool = True) -> list[dict]:
-    """Gộp cue thành **đơn vị đọc**: một câu trọn = một lần đọc TTS.
+# Hai dòng liền nhau của cùng một người chỉ được đọc liền một hơi khi diễn viên cũng nói liền:
+# khoảng lặng giữa chúng không quá ngần này giây. Dài hơn là diễn viên đã ngừng — tiếng lồng
+# cũng phải ngừng ở đó và vào lại đúng mốc của dòng sau. Bản cũ gộp tới 6 dòng (cách nhau tới
+# 1,5 s) thành một lượt đọc liền mạch: đo trên clip phim 32 dòng, 21 dòng vào lệch quá 0,5 s
+# (trung vị 1,3 s, có dòng 3,5 s) vì giọng đọc không nghỉ ở chỗ diễn viên nghỉ.
+UNIT_JOIN_GAP = 0.45
 
-    Vì sao phải gộp: phụ đề được cắt theo giới hạn ký tự chứ không theo ngữ
-    pháp. Nối các mảnh cùng vai để TTS không xuống giọng giữa vế. Câu người dùng
-    đặt mốc tay (`pinned`) luôn có đơn vị đọc riêng.
+
+def _split_at_pauses(cues: list[Cue], idx: list[int]) -> list[list[int]]:
+    """Chẻ nhóm cue ở mỗi chỗ diễn viên ngừng lâu hơn `UNIT_JOIN_GAP`."""
+    out: list[list[int]] = [[idx[0]]] if idx else []
+    for a, b in zip(idx, idx[1:]):
+        if cues[b].start - cues[a].end > UNIT_JOIN_GAP:
+            out.append([])
+        out[-1].append(b)
+    return out
+
+
+def _pinned_follow(cues: list[Cue], last: int, use_translation: bool):
+    """Dòng kế nói liền hơi với dòng `last` nhưng bị tách lượt đọc vì đặt mốc tay, hoặc None.
+
+    Lúc duyệt kịch bản, mỗi dòng phụ đề là một lượt đọc riêng (`pinned`). Một câu trải trên
+    hai dòng khi đó bị chấm hết ở cuối dòng đầu, giọng đọc hạ xuống giữa câu rồi mới đọc tiếp.
+    Trả về dòng kế (cùng dạng một phần tử của `texts` trong `speech_units`) để chỗ gọi xét
+    dấu câu như với hai mảnh của cùng một câu.
     """
-    from .translate import _join_fragments, group_cues
+    from .translate import _cjk_segment_break
+
+    nxt = last + 1
+    if nxt >= len(cues):
+        return None
+    prev, follow = cues[last], cues[nxt]
+    if not (prev.pinned or follow.pinned):
+        return None
+    if (follow.speaker or "").strip() != (prev.speaker or "").strip():
+        return None
+    if follow.start - prev.end > UNIT_JOIN_GAP or _cjk_segment_break(prev, follow):
+        return None
+    text = _spoken_text(follow, use_translation, add_stop=False)
+    return (text, [nxt], [text]) if text else None
+
+
+def _unit_text(cues: list[Cue], part: list[int], use_translation: bool) -> tuple[str, list[int], list[str]]:
+    """(chữ đã nối, các cue có góp chữ, mảnh chữ của từng cue đó) cho một lượt đọc."""
+    from .translate import _join_fragments
+
+    parts, taken = [], []
+    for i in part:
+        # add_stop=False: đây mới là mảnh, dấu chấm chỉ đặt sau khi nối
+        raw = _spoken_text(cues[i], use_translation, add_stop=False)
+        if raw:
+            parts.append(raw)
+            taken.append(i)
+    if use_translation and len(parts) > 1:
+        text = _clean_for_tts(script_join(cues, taken, parts), add_stop=False)
+    else:
+        text = _clean_for_tts(_join_fragments(parts), add_stop=False)
+    return text, taken, parts
+
+
+def speech_units(cues: list[Cue], use_translation: bool = True) -> list[dict]:
+    """Chia cue thành **lượt đọc**: một hơi nói liền của một nhân vật = một lần đọc TTS.
+
+    Phụ đề được cắt theo giới hạn ký tự chứ không theo ngữ pháp, nên các mảnh của cùng một
+    vai mà diễn viên nói liền thì nối lại để TTS không xuống giọng giữa vế. Nhưng chỗ nào
+    diễn viên ngừng (`UNIT_JOIN_GAP`) thì lượt đọc cũng dừng ở đó: mỗi lượt bắt đầu đúng
+    mốc của dòng đầu tiên trong nó, nên tiếng lồng luôn vào cùng lúc diễn viên mở lời.
+    Câu bị ngắt giữa chừng như thế kết bằng dấu phẩy để giọng đọc treo lên chứ không hạ
+    xuống như hết câu. Câu người dùng đặt mốc tay (`pinned`) luôn có lượt đọc riêng.
+    """
+    from .translate import group_cues
 
     units: list[dict] = []
     for g in group_cues(cues):
         for same_voice in _split_by_speaker(cues, g):
-            for part in _cap_unit(cues, same_voice):
-                parts, taken = [], []
-                for i in part:
-                    # add_stop=False: đây mới là mảnh, dấu chấm chỉ đặt sau khi nối
-                    raw = _spoken_text(cues[i], use_translation, add_stop=False)
-                    if raw:
-                        parts.append(raw)
-                        taken.append(i)
-                if use_translation and len(parts) > 1:
-                    text = _clean_for_tts(script_join(cues, taken, parts), add_stop=False)
-                else:
-                    text = _clean_for_tts(_join_fragments(parts), add_stop=False)
-                text = finish_sentence(text, cues[taken[-1]].text if taken else "")
+            breaths = [part for run in _split_at_pauses(cues, same_voice) for part in _cap_unit(cues, run)]
+            texts = [_unit_text(cues, part, use_translation) for part in breaths]
+            for k, (text, taken, parts) in enumerate(texts):
                 if not text or not taken:
+                    continue
+                # Còn lượt đọc phía sau của cùng câu này -> xem câu đã hết ở đây chưa
+                later = next((t for t in texts[k + 1:] if t[0] and t[1]), None)
+                if later is None:
+                    later = _pinned_follow(cues, taken[-1], use_translation)
+                mark = ""
+                if later is not None and text[-1] not in _END_MARKS:
+                    mark = _boundary_mark(cues, taken[-1], later[1][0], parts[-1], later[2][0]) or ","
+                if mark == ",":
+                    text = _cap_first(text.rstrip(",;: ")) + ","
+                else:
+                    text = finish_sentence(text, cues[taken[-1]].text)
+                if not text:
                     continue
                 # `taken` chứ không phải `part`: cue nào không góp chữ nào (thiếu
                 # bản dịch, chỉ có dấu câu) thì không được coi là đã đọc — nếu
@@ -1336,39 +1455,210 @@ def clone_pitch_report(gaps: dict[str, list[float]]) -> dict[str, float]:
 
 
 def slot_frames(cues, indices, video_duration):
+    """Số mẫu từ mốc bắt đầu của lượt đọc tới mốc câu kế (hoặc hết video) — giới hạn CỨNG."""
     start = cues[indices[0]].start
     window = budget.window_seconds(cues, indices, video_duration)
     return round((start + window) * SR) - round(start * SR)
 
 
-def fit_spoken_unit(audio, cues, unit, max_speed, tmpdir, tag, video_duration=0):
-    """Fit one utterance identically in the monitor and final mix, without clipping its words."""
-    start = unit["start"]
-    room = slot_frames(cues, unit["cues"], video_duration)
-    factor = 1.0
+def unit_window(cues, unit, video_duration=0, delay=0.0, crosstalk=False) -> tuple[float, float]:
+    """(diễn viên nói bao lâu, còn bao lâu tới câu kế) của một lượt đọc, tính bằng giây.
+
+    `delay`: lượt đọc bị lùi lại ngần này giây vì câu trước chưa dứt — cả hai con số đều
+    tính từ lúc nó thật sự bắt đầu. `crosstalk`: câu kế là của NGƯỜI KHÁC và phụ đề hai
+    người chồng nhau — khi đó lượt đọc này vẫn được nói hết khung của chính nó, như hai
+    diễn viên nói đè lên nhau trong phim.
+    """
+    idx = unit["cues"]
+    span = max(0.0, cues[idx[-1]].end - cues[idx[0]].start - delay)
+    hard = max(0.0, slot_frames(cues, idx, video_duration) / SR - delay)
+    if crosstalk:
+        hard = max(hard, span)
+    return span, hard
+
+
+def fit_spoken_unit(audio, cues, unit, max_speed, tmpdir, tag, video_duration=0, *, delay=0.0, crosstalk=False):
+    """Ép một lượt đọc vào đúng lúc diễn viên nói; bản nghe thử và bản xuất dùng chung hàm này.
+
+    Trả về ``(audio, mốc đặt vào track, hệ số tốc độ, số giây lấn quá mốc câu kế)``. Hệ số
+    > 1 là đọc nhanh lên, < 1 là giãn ra (câu đọc ngắn hơn hẳn lúc diễn viên nói). Không
+    bao giờ cắt cụt chữ: không vừa thì con số cuối dương, bên gọi quyết định báo lỗi hay để tràn.
+    Cách ép xem `dubfit.plan`.
+    """
     if not math.isfinite(max_speed) or not 1 <= max_speed <= 2:
         raise DubError("Tăng tốc tối đa phải nằm trong khoảng 1–2×.")
-    if audio.size > room > 0 and max_speed > 1:
+    start = unit["start"] + delay
+    span, hard = unit_window(cues, unit, video_duration, delay, crosstalk)
+    room = round(hard * SR)
+    length = audio.size / SR
+    over_target = length > dubfit.target_seconds(span, hard)
+    spare = dubfit.pause_room(audio, SR) if over_target else 0.0
+    gaps = 0 if over_target else len(dubfit.pauses(audio, SR))
+    todo = dubfit.plan(length, span, hard, max_speed, spare, gaps)
+    if todo["squeeze"] > 0.01:
+        audio, _ = dubfit.squeeze_pauses(audio, SR, todo["squeeze"])
+    factor = todo["factor"]
+    if abs(factor - 1.0) < 0.015:
+        factor = 1.0
+    if factor != 1.0:
         raw = audio
-        factor = min(max_speed, audio.size / room)
-        audio = _time_stretch(audio, factor, tmpdir, tag)
+        audio = _time_stretch(raw, factor, tmpdir, tag)
+        limit = round((todo["target"] + todo["late"]) * SR)
         # atempo works in frames. Measure its result, don't assume len(raw)/factor.
-        if audio.size > room and factor < max_speed:
-            factor = min(max_speed, factor * (audio.size + SR * 0.012) / room)
+        if factor > 1 and audio.size > limit > 0 and factor < max_speed:
+            factor = min(max_speed, factor * (audio.size + SR * 0.012) / limit)
             audio = _time_stretch(raw, factor, tmpdir, tag)
         if not _has_spoken_audio(audio, unit["text"], factor):
             raise DubError(f"dòng {unit['cues'][0] + 1}: mất tiếng sau khi ép tốc độ. "
                            "Rút gọn lời đọc hoặc nới mốc rồi nghe lại.")
+    if todo["stretch"] > 0.05:
+        # diễn viên nói chậm, ngắt nghỉ dài: nới chỗ nghỉ của câu đọc cho khỏi dứt quá sớm
+        audio, _ = dubfit.stretch_pauses(audio, SR, todo["stretch"])
     return audio, start, factor, (audio.size - room) / SR
 
 
-def _synthesize_unit(unit, voice, style, reference, label, on_log=None):
+# Mẫu nhân bản đã rút đặc trưng: {mã băm nội dung file mẫu: giọng}. Thiếu bảng này thì engine
+# khử ồn + mã hoá lại file mẫu ở MỖI câu đọc (đo: ~2–18 giây/lần trên CPU). Khoá theo nội dung
+# chứ không theo đường dẫn: lúc nghe thử, mẫu của cùng một vai được cắt lại vào thư mục tạm mới
+# ở mỗi lần bấm — nội dung y hệt thì dùng lại, khỏi mã hoá và đo nhịp lần nữa.
+_ref_voices: dict[str, dict] = {}
+
+# Giọng nhân bản bắt chước cả NHỊP NÓI của mẫu. Mẫu là người dẫn nói rất nhanh (clip tóm tắt phim)
+# thì giọng đọc ra 8,4 âm tiết/giây và líu chữ. Đo bằng cách cho Whisper nghe lại bản lồng, trên
+# cùng 45 câu: mẫu để nguyên 8,4 âm tiết/giây → nghe đúng 71 % số chữ; làm chậm mẫu còn 7,0 → 82 %;
+# còn 5,7 (rồi tua bằng atempo cho kịp khung) → 86 %. Độ giống giọng và cao độ không đổi (0,68–0,69).
+# Vậy nên giọng nhân bản đọc nhanh hơn mức dưới đây thì làm chậm mẫu rồi mới nhân bản.
+CLONE_RATE_MAX = 5.8      # âm tiết/giây
+CLONE_SLOW_FLOOR = 0.65   # không làm chậm mẫu quá mức này
+_RATE_PROBES = (
+    "Hôm nay chúng ta cùng nhau đi dạo một vòng quanh hồ.",
+    "Tôi không biết vì sao họ lại quyết định rời khỏi thành phố.",
+)
+
+
+def _voice_rate(engine, voice) -> float:
+    """Giọng này đọc bao nhiêu âm tiết mỗi giây (trung bình các câu thử); 0.0 nếu không đo được."""
+    rates = []
+    for text in _RATE_PROBES:
+        try:
+            audio = _infer_sane(engine, text, {"style": "tu_nhien", "voice": voice}, "đo nhịp đọc")
+        except Exception:
+            audio = None
+        if audio is not None and audio.size > SR // 4:
+            rates.append(duration.syllables(text) / (audio.size / SR))
+    return sum(rates) / len(rates) if rates else 0.0
+
+
+def _slow_reference(path: Path, tempo: float, out: Path) -> bool:
+    """Ghi bản chậm lại `tempo` lần của file mẫu (giữ nguyên cao độ) ra `out`."""
+    cmd = [
+        media.ffmpeg_exe(), "-hide_banner", "-nostdin", "-y", "-loglevel", "error",
+        "-i", str(path), "-filter:a", _atempo_chain(tempo), "-ac", "1", "-c:a", "pcm_s16le", str(out),
+    ]
+    try:
+        proc = subprocess.run(cmd, capture_output=True,
+                              creationflags=(0x08000000 if sys.platform == "win32" else 0))
+    except OSError:
+        return False
+    return proc.returncode == 0 and out.exists() and out.stat().st_size > 2048
+
+
+def _natural_pace(engine, encode, path: Path, voice: dict, on_log=None) -> dict:
+    """Giọng nhân bản đọc nhanh quá mức tự nhiên thì nhân bản lại từ mẫu đã làm chậm."""
+    from tempfile import TemporaryDirectory
+
+    rate = _voice_rate(engine, voice)
+    if rate <= CLONE_RATE_MAX:
+        return voice
+    tempo = max(CLONE_SLOW_FLOOR, CLONE_RATE_MAX / rate)
+    try:
+        with TemporaryDirectory() as tmp:
+            slow = Path(tmp) / "mau_cham.wav"
+            if not _slow_reference(path, tempo, slow):
+                return voice
+            with _infer_lock:
+                emb, codes = encode(str(slow), denoise=True)
+    except Exception:
+        return voice
+    if on_log:
+        on_log(f"Mẫu giọng {path.stem.replace('voice_ref_', '') or 'chung'}: người nói rất nhanh nên giọng nhân bản đọc "
+               f"{rate:.1f} âm tiết/giây, dễ líu chữ — làm chậm mẫu còn {tempo * 100:.0f} % để đọc rõ hơn "
+               "(câu nào không kịp khung thì tăng tốc sau).")
+    return {"speaker_emb": emb, "codes": codes}
+
+
+def _reference_voice(engine, reference, on_log=None):
+    """Giọng nhân bản rút sẵn từ file mẫu, hoặc None nếu engine không hỗ trợ rút trước."""
+    import hashlib
+
+    encode = getattr(engine, "encode_reference", None)
+    if encode is None:
+        return None
+    path = Path(reference)
+    try:
+        key = hashlib.sha1(path.read_bytes()).hexdigest()
+    except OSError:
+        return None
+    if key not in _ref_voices:
+        with _infer_lock:
+            emb, codes = encode(str(path), denoise=True)
+        voice = _natural_pace(engine, encode, path, {"speaker_emb": emb, "codes": codes}, on_log)
+        if len(_ref_voices) >= 64:
+            _ref_voices.clear()
+        _ref_voices[key] = voice
+    return _ref_voices[key]
+
+
+def _best_take(engine, text, kwargs, first, target, label, on_log=None):
+    """Câu đọc dài hơn khung thì đọc thêm lượt khác và lấy lượt vừa nhất. Trả về (audio, số lượt)."""
+    tries = dubfit.retakes_for(duration.syllables(text))
+    if target <= 0 or not tries or first.size / SR <= target * dubfit.RETAKE_OVER:
+        return first, 1
+    takes = [first]
+    for _ in range(tries):
+        try:
+            other = _infer_sane(engine, text, kwargs, label, None)
+        except Exception:
+            break
+        if other is None:
+            continue
+        takes.append(other)
+        if other.size / SR <= target:
+            break
+    return takes[dubfit.pick_take([t.size / SR for t in takes], target)], len(takes)
+
+
+def _synthesize_unit(unit, voice, style, reference, label, on_log=None, target=0.0, info=None):
+    """Đọc một lượt. `target` (giây) > 0 thì được đọc lại vài lượt để chọn lượt vừa khung nhất."""
+    engine = get_engine()
     kwargs = {"style": style}
     if reference:
-        kwargs.update(ref_audio=str(reference), denoise=True)
+        cloned = _reference_voice(engine, reference, on_log)
+        if cloned is not None:
+            kwargs["voice"] = cloned
+        else:
+            kwargs.update(ref_audio=str(reference), denoise=True)
     elif voice:
-        kwargs["voice"] = voice
-    return _infer_sane(get_engine(), unit["text"], kwargs, label, on_log)
+        kwargs["voice"] = casting.split_voice(voice)[0]
+    audio = _infer_sane(engine, unit["text"], kwargs, label, on_log)
+    if audio is None:
+        return None
+    audio, count = _best_take(engine, unit["text"], kwargs, audio, target, label, on_log)
+    if info is not None:
+        info["takes"] = count
+    shift = 0.0 if reference else casting.variant_semitones(voice)
+    if shift:
+        audio = _age_voice(audio, shift)
+    return audio
+
+
+def _age_voice(audio, semitones: float):
+    """Dựng giọng trẻ em / cao tuổi: nâng / hạ cả cao độ lẫn formant của câu vừa đọc."""
+    from tempfile import TemporaryDirectory
+
+    with TemporaryDirectory() as tmp:
+        out = _pitch_shift(audio, semitones, Path(tmp), "age", formant=False)
+    return _trim_silence(out)[0]
 
 
 def audition_unit(cues, unit, voice, style, max_speed, workdir, video_duration, takes, prepare_reference,
@@ -1379,13 +1669,18 @@ def audition_unit(cues, unit, voice, style, max_speed, workdir, video_duration, 
         label = f"Dòng #{unit['cues'][0] + 1}"
         if unit.get("variant") and not new_variant:
             raise DubError(f"{label}: bản thu không còn phù hợp. Chọn “Tạo lượt đọc khác” rồi duyệt lại.")
-        raw = _synthesize_unit(unit, voice, style, prepare_reference(), label)
+        target = dubfit.target_seconds(*unit_window(cues, unit, video_duration))
+        raw = _synthesize_unit(unit, voice, style, prepare_reference(), label, target=target)
         if raw is None:
             raise DubError(f"{label}: không tạo được tiếng đọc. Sửa lời đọc hoặc đổi giọng.")
         raw = takes.remember(key, raw)
     audio, start, _, over = fit_spoken_unit(raw, cues, unit, max_speed, workdir, "preview", video_duration)
     takes.record_fit(key, slot_frames(cues, unit["cues"], video_duration), max_speed, max(0, over))
     return _write_wav(workdir / "preview.wav", audio), start, max(0, over)
+
+
+# Tiếng lồng dứt sau diễn viên quá ngần này giây thì báo cáo tính là "trễ"
+LATE_REPORT = 0.3
 
 
 def build_dub_track(
@@ -1410,6 +1705,10 @@ def build_dub_track(
     read_take: Callable | None = None,
 ) -> tuple[Path, dict]:
     """Sinh file wav lồng tiếng khớp mốc giờ của `cues`.
+
+    Khớp thời gian (xem `dubfit`): mỗi lượt đọc vào đúng lúc diễn viên mở lời và được ép
+    để dứt cùng lúc diễn viên dứt lời (trễ tối đa ~1/4 giây), không kéo dài tới sát câu kế
+    như trước. Số đo từng lượt ghi ra `dub_timing.json` trong `workdir`.
 
     `script`: các câu người dùng đã sửa trong khung "Kịch bản lồng tiếng" (xem
     `apply_script`); câu nào không sửa thì đọc đúng kịch bản tự dựng có dấu câu.
@@ -1498,6 +1797,9 @@ def build_dub_track(
         "trimmed_ms": 0.0, "overflow_s": 0.0, "worst": [], "runaway": 0,
         "skipped": len(skipped), "reused": 0,
         "untranslated": stats_untranslated,
+        # khớp thời gian với thoại gốc
+        "slowed": 0, "retaken": 0, "squeezed": 0, "pushed": 0, "late": 0,
+        "late_median_s": 0.0, "late_max_s": 0.0,
     }
     first_error = ""
     stats["units"] = len(units)
@@ -1516,6 +1818,9 @@ def build_dub_track(
     stats["pitch_matched"] = 0
     pitch_moves: list[float] = []
     pitch_gaps: dict[str, list[float]] = {}
+    placed: list[dict] = []
+    prev_end: float | None = None   # lượt đọc trước dứt ở giây nào trên track
+    prev_speaker: str | None = None
 
     for u, unit in enumerate(units):
         text = unit["text"]
@@ -1530,13 +1835,22 @@ def build_dub_track(
             speaker = (unit.get("speaker") or "").strip()
             unit_ref = (ref_map or {}).get(speaker) or ref_audio
             unit_voice = (voice_map or {}).get(speaker) or voice
+            # Câu đã duyệt thì nằm đúng mốc của nó (tràn là báo lỗi). Còn lại: câu trước chưa
+            # dứt thì lùi câu này một chút, và hai người khác nhau được nói đè nhẹ lên nhau.
+            delay, crosstalk = 0.0, False
+            if reviewed_units is None:
+                delay = dubfit.delay_after(prev_end, unit["start"], speaker == prev_speaker)
+                crosstalk = last_cue + 1 < len(cues) and (cues[last_cue + 1].speaker or "").strip() != speaker
+            span, hard = unit_window(cues, unit, total_duration, delay, crosstalk)
+            took: dict = {}
             if read_take and unit.get("take"):
                 audio = read_take(unit["take"])
                 if audio is None or not _has_spoken_audio(audio, text):
                     raise DubError("Bản đã nghe không còn dùng được. Hãy nghe thử lại dòng này.")
                 stats["reused"] += 1
             else:
-                audio = _synthesize_unit(unit, unit_voice, style, unit_ref, label, on_log)
+                audio = _synthesize_unit(unit, unit_voice, style, unit_ref, label, on_log,
+                                         target=dubfit.target_seconds(span, hard), info=took)
         except Exception as exc:
             if reviewed_units is not None:
                 raise DubError(f"Không tạo được tiếng cho {label}: {exc}. Chưa xuất video lồng tiếng.") from exc
@@ -1591,7 +1905,10 @@ def build_dub_track(
                 stats["pitch_matched"] += 1
                 pitch_moves.append(semis)
 
-        audio, start, factor, over = fit_spoken_unit(audio, cues, unit, max_speed, tmpdir, str(u), total_duration)
+        raw_len = audio.size / SR
+        spare = dubfit.pause_room(audio, SR) if raw_len > dubfit.target_seconds(span, hard) else 0.0
+        audio, start, factor, over = fit_spoken_unit(audio, cues, unit, max_speed, tmpdir, str(u), total_duration,
+                                                     delay=delay, crosstalk=crosstalk)
         if reviewed_units is not None and over > 0:
             nxt = last_cue + 1
             edge = (f"mốc dòng #{nxt + 1}" if nxt < len(cues) and
@@ -1601,6 +1918,21 @@ def build_dub_track(
         if factor > 1:
             stats["sped_up"] += 1
             stats["max_factor"] = max(stats["max_factor"], factor)
+        elif factor < 1:
+            stats["slowed"] += 1
+        stats["retaken"] += took.get("takes", 1) > 1
+        stats["squeezed"] += spare > 0.01
+        stats["pushed"] += delay > 0
+        # dứt lời sau diễn viên bao lâu (âm = dứt sớm hơn)
+        late = start + audio.size / SR - cues[last_cue].end
+        placed.append({
+            "cues": list(unit["cues"]), "speaker": speaker, "text": text,
+            "start": round(cues[first_cue].start, 3), "end": round(cues[last_cue].end, 3),
+            "at": round(start, 3), "len": round(audio.size / SR, 3), "raw": round(raw_len, 3),
+            "factor": round(factor, 3), "late": round(late, 3), "over": round(max(0.0, over), 3),
+            "takes": took.get("takes", 1),
+        })
+        prev_end, prev_speaker = start + audio.size / SR, speaker
         if over > 0.05:
             stats["overflow"] += 1
             stats["overflow_s"] += over
@@ -1644,6 +1976,28 @@ def build_dub_track(
 
     stats["worst"].sort(key=lambda w: w["over_s"], reverse=True)
     del stats["worst"][8:]
+
+    if placed:
+        lates = sorted(p["late"] for p in placed)
+        stats["late"] = sum(1 for x in lates if x > LATE_REPORT)
+        stats["late_median_s"] = round(lates[len(lates) // 2], 3)
+        stats["late_max_s"] = round(lates[-1], 3)
+        if on_log:
+            on_log(
+                f"Khớp thời gian với thoại gốc: {len(placed) - stats['late']}/{len(placed)} câu dứt lời trong vòng "
+                f"{LATE_REPORT:g}s sau diễn viên (trung vị {stats['late_median_s'] * 1000:+.0f} ms, "
+                f"trễ nhất {stats['late_max_s']:.2f}s)"
+                + (f"; {stats['retaken']} câu đọc lại để chọn lượt gọn hơn" if stats["retaken"] else "")
+                + (f"; {stats['pushed']} câu lùi nhẹ vì câu trước chưa dứt" if stats["pushed"] else "")
+                + "."
+            )
+        try:
+            import json
+
+            (workdir / "dub_timing.json").write_text(
+                json.dumps({"max_speed": max_speed, "units": placed}, ensure_ascii=False), encoding="utf-8")
+        except OSError:
+            pass
 
     peak = float(np.max(np.abs(track))) if track.size else 0.0
     if peak > 0.99:
@@ -1983,8 +2337,13 @@ def preview(text: str, voice: str = "", style: str = "tu_nhien", out_path: Path 
     engine = get_engine()
     kwargs = {"style": style}
     if voice:
-        kwargs["voice"] = voice
+        kwargs["voice"] = casting.split_voice(voice)[0]
     with _infer_lock:
         audio = engine.infer(_clean_for_tts(text) or "Xin chào, đây là giọng đọc thử.", **kwargs)
+    shift = casting.variant_semitones(voice)
+    if shift:  # giọng trẻ em / cao tuổi: nghe thử đúng như lúc lồng tiếng
+        import numpy as np
+
+        audio = _age_voice(np.asarray(audio, dtype=np.float32).reshape(-1), shift)
     out_path = out_path or Path("preview.wav")
     return _write_wav(out_path, audio)
