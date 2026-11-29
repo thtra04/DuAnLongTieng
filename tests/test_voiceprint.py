@@ -173,3 +173,64 @@ def test_editor_examples_separate_similar_voices_without_renumbering(monkeypatch
     cues[-1].speaker = ""
     voiceprint.identify(None, cues, use_embeddings=False)
     assert [c.speaker for c in cues] == ["S7", "S7", "S7", "S9", ""]
+
+
+# ------------------------------------------------------------ một nhân vật = một giọng
+
+
+def _nguoi(rng, voice, scene, n, noise=1.0):
+    """`n` câu của một người: cùng hướng giọng `voice`, lệch nhẹ theo cảnh `scene` (nhạc nền), nhiễu từng câu."""
+    return [_unit(voice + 0.3 * scene + noise * rng.standard_normal(voice.size) / np.sqrt(voice.size)) for _ in range(n)]
+
+
+def test_mot_nguoi_bi_nhac_nen_che_lam_hai_cum_thi_gop_lai():
+    """Ca thật (cổ trang): nam chính ra 2 vai, "giọng chung" hai vai giống nhau 0,71 trong khi các câu
+    của vai lớn chỉ giống giọng chung của chính nó 0,61 — một nhân vật lồng bằng hai giọng.
+
+    Dựng số liệu chính xác (không ngẫu nhiên): mỗi câu = hướng giọng + hướng cảnh + một trục nhiễu riêng.
+    Hai câu cùng cảnh giống nhau 0,39, khác cảnh 0,30 -> gom cụm (ngưỡng 0,35) ra đúng hai cụm theo cảnh;
+    "giọng chung" hai cụm giống nhau 0,68, hơn mức các câu cụm lớn giống giọng chung của nó (0,66)."""
+    n1, n2 = 16, 10
+    d = 3 + n1 + n2
+    axis = np.eye(d)
+    voice, scenes = axis[0], (axis[1], axis[2])
+    embeds = [_unit(voice + np.sqrt(0.3) * scenes[0 if k < n1 else 1] + np.sqrt(2.0) * axis[3 + k]) for k in range(n1 + n2)]
+    cues = _cues(len(embeds))
+    stats = voiceprint.split_speakers(cues, embeds, [_pitch(120)] * len(embeds), merge_sim=0.35)
+    assert len(stats["speakers"]) == 1 and {c.speaker for c in cues} == {"S1"}
+
+
+def test_hai_nguoi_khac_nhau_thi_khong_gop():
+    rng = np.random.default_rng(4)
+    d = 256
+    a, b, canh = (_unit(rng.standard_normal(d)) for _ in range(3))
+    embeds = _nguoi(rng, a, canh, 8, noise=0.5) + _nguoi(rng, b, canh, 6, noise=0.5)
+    cues = _cues(len(embeds))
+    stats = voiceprint.split_speakers(cues, embeds, [_pitch(120)] * len(embeds))
+    assert len(stats["speakers"]) == 2
+    assert [c.speaker for c in cues] == ["S1"] * 8 + ["S2"] * 6
+
+
+def _doi_thoai(lech):
+    """A A A [câu ngắn mơ hồ] A A B B B B — câu ngắn nghiêng về B một chút `lech`."""
+    rng = np.random.default_rng(5)
+    d = 128
+    a, b = _unit(rng.standard_normal(d)), _unit(rng.standard_normal(d))
+    near = lambda v: _unit(v + 0.15 * rng.standard_normal(d) / np.sqrt(d))  # noqa: E731
+    embeds = [near(a), near(a), near(a), _unit((0.5 - lech) * a + (0.5 + lech) * b), near(a), near(a),
+              near(b), near(b), near(b), near(b)]
+    cues = [Cue(start=i * 3.0, end=i * 3.0 + 2.8, text="x") for i in range(len(embeds))]
+    cues[3] = Cue(start=9.0, end=9.7, text="x")       # câu ngắn chen sát giữa hai câu dài
+    cues[4] = Cue(start=9.9, end=12.6, text="x")
+    voiceprint.split_speakers(cues, embeds, [_pitch(120)] * len(embeds))
+    return [c.speaker for c in cues]
+
+
+def test_cau_ngan_le_loi_khong_nghieng_ro_ve_vai_khac_thi_theo_hai_ben():
+    """Nhân vật không đổi giọng giữa chừng chỉ vì một câu 0,7 giây nghe hơi giống người kia."""
+    assert _doi_thoai(0.02)[:6] == ["S1"] * 6
+
+
+def test_cau_ngan_nghieng_ro_ve_vai_khac_thi_giu_la_loi_chen_cua_nguoi_kia():
+    labels = _doi_thoai(0.3)
+    assert labels[3] == "S2" and labels[:3] == ["S1"] * 3 and labels[4:6] == ["S1"] * 2

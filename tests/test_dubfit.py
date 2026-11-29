@@ -333,7 +333,7 @@ def test_giong_nhan_ban_doc_qua_nhanh_thi_lam_cham_mau(monkeypatch, tmp_path):
         def encode_reference(self, path, denoise=True):
             self.encoded.append(Path(path).name)
             fast = Path(path).name != "mau_cham.wav"
-            return np.full(4, 8.4 if fast else 5.8, dtype=np.float32), np.zeros((3, 2), dtype=np.int64)
+            return np.full(4, 8.4 if fast else dubbing.CLONE_RATE_MAX, dtype=np.float32), np.zeros((3, 2), dtype=np.int64)
 
         def infer(self, text, **kw):
             rate = float(kw["voice"]["speaker_emb"][0])  # giọng mang theo nhịp của mẫu
@@ -357,7 +357,7 @@ def test_giong_nhan_ban_doc_qua_nhanh_thi_lam_cham_mau(monkeypatch, tmp_path):
     audio = dubbing._synthesize_unit(unit, "", "tu_nhien", str(ref), "dòng 1", logs.append)
     assert engine.encoded == ["voice_ref_S1.wav", "mau_cham.wav"]
     assert slowed == [round(dubbing.CLONE_RATE_MAX / 8.4, 2)]
-    assert duration.syllables(unit["text"]) / (audio.size / SR) == pytest.approx(5.8, rel=0.05)
+    assert duration.syllables(unit["text"]) / (audio.size / SR) == pytest.approx(dubbing.CLONE_RATE_MAX, rel=0.05)
     assert any("làm chậm mẫu" in line for line in logs)
 
 

@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from backend.core import dubbing, separate
+from backend.core import dubbing, separate, separate_onnx
 from backend.core.subtitles import Cue
 
 
@@ -34,8 +34,131 @@ def test_available_bao_thieu_thu_vien(monkeypatch):
         return real_import(name, *a, **k)
 
     monkeypatch.setattr(builtins, "__import__", fake)
+    monkeypatch.setattr(separate_onnx, "available", lambda: (False, "không có onnxruntime"))
     ok, why = separate.available()
-    assert ok is False and "separate" in why
+    assert ok is False and "separate" in why and "tts" in why
+
+
+def test_khong_co_demucs_thi_tach_bang_onnxruntime(monkeypatch):
+    """Máy chỉ cài nhóm `tts`: trước đây lặng lẽ rơi về "giữ tiếng gốc, hạ nhỏ" — giọng gốc vẫn nghe thấy."""
+    monkeypatch.setattr(separate, "_has_demucs", lambda: False)
+    monkeypatch.setattr(separate_onnx, "available", lambda: (True, ""))
+    assert separate.backend() == "onnx" and separate.available() == (True, "")
+    monkeypatch.setattr(separate, "_has_demucs", lambda: True)
+    assert separate.backend() == "demucs", "có Demucs thì vẫn ưu tiên Demucs"
+
+
+# ------------------------------------------------------------------ tách bằng onnxruntime
+
+
+def _stereo(path: Path, left, right) -> Path:
+    data = np.stack([left, right], axis=1)
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(2); w.setsampwidth(2); w.setframerate(separate_onnx.SR)
+        w.writeframes((np.clip(data, -1, 1) * 32767).astype("<i2").tobytes())
+    return path
+
+
+def _doc(path: Path):
+    with wave.open(str(path), "rb") as w:
+        assert (w.getnchannels(), w.getsampwidth(), w.getframerate()) == (2, 2, separate_onnx.SR)
+        return np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(np.float32).reshape(-1, 2).T / 32767
+
+
+def test_stft_di_roi_ve_tra_lai_dung_tin_hieu():
+    x = (np.random.default_rng(0).random((2, separate_onnx.CHUNK), dtype=np.float32) - 0.5)
+    spec = separate_onnx._stft(x)
+    assert spec.shape == (2, separate_onnx.N_FFT // 2 + 1, separate_onnx.DIM_T)
+    back = separate_onnx._istft(spec)
+    assert np.abs(back - x).max() < 1e-4
+
+
+def test_tach_ca_file_theo_khuc_khong_mat_mau_khong_co_vet_noi(tmp_path):
+    """Model giả coi nửa phổ là giọng: giọng = 0,5 × tiếng gốc ở MỌI mẫu, kể cả chỗ nối khúc và khúc cuối cụt."""
+    n = int(separate_onnx.STEP * 2.4)  # ba khúc, khúc cuối không đầy
+    t = np.arange(n) / separate_onnx.SR
+    # mép file tắt dần: model chỉ trả phổ dưới 17,6 kHz, tín hiệu cắt cụt ở mép sẽ mất phần cao hơn
+    taper = np.minimum(1.0, np.minimum(np.arange(n), n - 1 - np.arange(n)) / (0.05 * separate_onnx.SR))
+    left = 0.4 * np.sin(2 * np.pi * 220 * t) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.7 * t)) * taper
+    right = 0.3 * np.sin(2 * np.pi * 330 * t) * taper
+    mix = _stereo(tmp_path / "mix.wav", left, right)
+    seen, progress = [], []
+
+    def half(feed):
+        seen.append(feed.shape)
+        return feed * 0.5
+
+    separate_onnx.split_file(mix, tmp_path / "v.wav", tmp_path / "r.wav", progress.append, run=half)
+    assert seen == [(1, 4, separate_onnx.DIM_F, separate_onnx.DIM_T)] * 3
+    src, voc, rest = _doc(mix), _doc(tmp_path / "v.wav"), _doc(tmp_path / "r.wav")
+    assert voc.shape == src.shape == rest.shape
+    want = src * 0.5 * separate_onnx.COMPENSATE
+    assert np.abs(voc - want).max() < 2e-3
+    assert np.abs(voc + rest - src).max() < 2e-3, "giọng + nền phải ra lại đúng tiếng gốc"
+    assert progress[-1] == 1.0 and progress == sorted(progress)
+
+
+def test_tu_choi_file_khong_dung_dinh_dang(tmp_path):
+    with pytest.raises(separate_onnx.SeparateError, match="44,1 kHz"):
+        separate_onnx.split_file(_wav(tmp_path / "mono.wav"), tmp_path / "v.wav", tmp_path / "r.wav", run=lambda f: f)
+
+
+def test_split_vocals_duong_onnx_ghi_hai_file_va_don_file_tam(tmp_path, monkeypatch):
+    monkeypatch.setattr(separate, "_has_demucs", lambda: False)
+    monkeypatch.setattr(separate_onnx, "available", lambda: (True, ""))
+    monkeypatch.setattr(separate_onnx, "download_model", lambda on_log=None, on_progress=None: tmp_path)
+    t = np.arange(separate_onnx.SR) / separate_onnx.SR
+    monkeypatch.setattr(separate, "_extract_stereo",
+                        lambda video, out: _stereo(out, 0.3 * np.sin(2 * np.pi * 200 * t), 0.3 * np.sin(2 * np.pi * 300 * t)))
+    real = separate_onnx.split_file
+    monkeypatch.setattr(separate_onnx, "split_file",
+                        lambda mix, v, r, on_progress=None: real(mix, v, r, on_progress, run=lambda f: f * 0.0))
+    logs, progress = [], []
+    vocals, rest = separate.split_vocals(tmp_path / "phim.mp4", tmp_path, on_progress=progress.append, on_log=logs.append)
+    assert vocals.name == "vocals.wav" and rest.name == "no_vocals.wav" and vocals.exists() and rest.exists()
+    assert np.abs(_doc(vocals)).max() < 1e-3 and np.abs(_doc(rest)).max() > 0.25
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["no_vocals.wav", "vocals.wav"], "file tạm đã dọn"
+    assert any("MDX-Net" in line for line in logs) and progress[-1] == 1.0
+
+
+def test_tach_do_dang_thi_khong_de_lai_file_cut(tmp_path, monkeypatch):
+    monkeypatch.setattr(separate, "_has_demucs", lambda: False)
+    monkeypatch.setattr(separate_onnx, "available", lambda: (True, ""))
+    monkeypatch.setattr(separate_onnx, "download_model", lambda on_log=None, on_progress=None: tmp_path)
+    monkeypatch.setattr(separate, "_extract_stereo", lambda video, out: _stereo(out, np.zeros(4410), np.zeros(4410)))
+
+    def hong(mix, v, r, on_progress=None):
+        Path(v).write_bytes(b"dang ghi do")
+        raise RuntimeError("mất điện")
+
+    monkeypatch.setattr(separate_onnx, "split_file", hong)
+    with pytest.raises(RuntimeError):
+        separate.split_vocals(tmp_path / "phim.mp4", tmp_path)
+    assert list(tmp_path.iterdir()) == [], "lần sau không được nhặt nhầm file cụt làm kết quả cũ"
+
+
+def test_model_tai_ve_sai_ma_bam_thi_bo(tmp_path, monkeypatch):
+    import httpx
+
+    monkeypatch.setattr(separate_onnx, "MODEL_DIR", tmp_path)
+
+    class Resp:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def raise_for_status(self):
+            pass
+
+        def iter_bytes(self, n):
+            yield b"khong phai model"
+
+    monkeypatch.setattr(httpx, "stream", lambda *a, **k: Resp())
+    with pytest.raises(separate_onnx.SeparateError, match="mã băm"):
+        separate_onnx.download_model()
+    assert not separate_onnx.model_path().exists() and not list((tmp_path / "uvr_mdx").glob("*.part"))
 
 
 def test_split_vocals_dung_lai_ket_qua_cu(tmp_path):

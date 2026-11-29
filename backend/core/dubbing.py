@@ -17,7 +17,7 @@ import wave
 from pathlib import Path
 from typing import Callable
 
-from . import budget, casting, dubfit, duration, gender, hf_cache, media
+from . import budget, casting, dubfit, duration, gender, hf_cache, media, pacing
 from .subtitles import Cue
 
 SR = 48000  # VieNeu-TTS v3 Turbo xuất 48 kHz
@@ -297,7 +297,9 @@ def _pitch_shift(samples, semitones: float, tmpdir: Path, tag: str, formant: boo
         return samples
     ratio = 2.0 ** (semitones / 12.0)
     if _has_filter("rubberband"):
-        filt = f"rubberband=pitch={ratio:.5f}:formant={'preserved' if formant else 'shifted'}"
+        # pitchq=quality: ưu tiên chất lượng thay vì tốc độ (mặc định của ffmpeg là speed). Đo trên cùng
+        # một bản lồng thì bốn thiết lập đã thử cho độ rõ chữ ngang nhau (88–89 %), nên lấy mức chất lượng.
+        filt = f"rubberband=pitch={ratio:.5f}:formant={'preserved' if formant else 'shifted'}:pitchq=quality"
     else:
         filt = f"asetrate={SR * ratio:.0f},aresample={SR},{_atempo_chain(1.0 / ratio)}"
     return _run_filter(samples, filt, tmpdir, f"p{tag}")
@@ -600,6 +602,15 @@ def extract_reference(
         raise DubError("Không có đoạn nào đủ dài để cắt mẫu nhân bản giọng.")
 
     length = min(8.0, max(min_len, best.end - best.start))
+    if speaker:
+        # Mẫu của MỘT vai chỉ được nằm trong câu của chính vai đó. Trước đây câu dài nhất của vai mà
+        # ngắn hơn `min_len` thì vẫn cắt đủ `min_len` giây, tức đọc lấn sang lời người nói kế tiếp:
+        # vai phụ chỉ có mấy câu "Vâng." bị nhân bản thành giọng lai của người khác (đo trên clip cổ
+        # trang: độ giống giọng gốc chỉ 0,24, giọng nữ ra giọng nam). Quá ít tiếng thì báo lỗi để bên
+        # gọi cấp một giọng dựng sẵn đúng giới tính, còn hơn một giọng nhân bản sai người.
+        length = min(8.0, best.end - best.start)
+        if length < REF_MIN_SOLO:
+            raise DubError(f"Vai {speaker} chỉ có những câu rất ngắn (dài nhất {length:.1f}s) — không đủ để nhân bản giọng.")
     media.run_ffmpeg_progress(
         [
             "-ss", f"{best.start:.2f}", "-t", f"{length:.2f}",
@@ -628,6 +639,7 @@ REF_MAX = 10.0        # mẫu dài hơn không giống hơn mà TTS chậm đi �
 REF_OUTLIER_DROP = 0.2  # khúc kém "giọng chung" của vai hơn trung vị ngần này thì coi là lạc giọng
 REF_MIN_TOTAL = 3.0   # ít hơn thế thì mẫu ghép không đáng tin, quay về cách cắt một đoạn
 REF_MIN_PIECE = 0.8   # câu ngắn hơn chỉ là thán từ, không mang đủ màu giọng
+REF_MIN_SOLO = 1.5    # mẫu cắt từ MỘT câu của vai phải dài ít nhất ngần này giây
 REF_MAX_TRIES = 30
 # Khúc thấp hơn tầm giọng của vai quá ngần này nửa cung thì không đưa vào mẫu (xem `_upper_pitch`)
 REF_PITCH_FLOOR = -0.25
@@ -1434,6 +1446,88 @@ def pitch_correction(audio, target_hz: float, sr: int = SR) -> float:
     return max(-PITCH_MAX_SHIFT, min(PITCH_MAX_SHIFT, semis))
 
 
+# ------------------------------------------------ lên / xuống giọng theo diễn viên (cảm xúc)
+#
+# Giọng đọc gần như đều đều giữa các câu: đo trên 5 clip, câu lồng chỉ lên xuống ~1 nửa cung trong
+# khi diễn viên lên xuống 2–8 nửa cung, và hai thứ không liên quan gì nhau (tương quan −0,3…0,3).
+# Diễn viên lên giọng (giận, phấn khích) hay hạ giọng (buồn, dằn lại) mà câu lồng cứ một tầm thì
+# nghe vô cảm. Ở đây mỗi câu lồng được nâng / hạ theo một phần độ lệch của câu gốc so với tầm
+# giọng THƯỜNG của chính vai đó — chỉ dịch tương đối quanh giọng đọc, không ép về cao độ tuyệt đối,
+# giữ nguyên formant nên vẫn là giọng ấy. Cùng với độ to (`energy_gains`) và nhịp (khớp thời gian)
+# đã bám theo câu gốc, ba thứ đó là phần cảm xúc nghe rõ nhất.
+#
+# Mức dưới đây chọn bằng đo: theo 40 %, biên −1,5…+2 nửa cung thì tương quan cao độ lên 0,6–0,7 mà
+# độ đồng nhất giọng của vai (cosine véc-tơ giọng từng câu với giọng chung) còn 0,74–0,77 — ngang
+# chính diễn viên thật (0,61–0,81). Theo 60 %, biên −2,5…+3 thì tương quan 0,8–0,9 nhưng đồng nhất
+# tụt còn 0,70.
+EMOTION_FOLLOW = 0.4
+EMOTION_RANGE = (-1.5, 2.0)
+# Lệch ít hơn thế thì để yên: khỏi xử lý tín hiệu những câu nói bình thường
+EMOTION_DEADBAND = 0.8
+# KHÔNG bỏ qua câu lệch rất xa. Đã thử coi lệch từ 7 nửa cung là "đo nhầm quãng tám": trên clip cổ
+# trang, 22 câu như vậy của nam chính (cao hơn giọng thường 10–19 nửa cung) hoá ra đúng là anh ta đang
+# quát — véc-tơ giọng của các câu đó vẫn giống anh ta 0,4–0,6 và gần như không giống ai khác. Bỏ qua
+# tức là đúng những câu cảm xúc nhất lại không được lên giọng. Biên `EMOTION_RANGE` đã chặn mức dịch,
+# nên lỡ có câu đo nhầm thật thì cũng chỉ lệch tối đa 2 nửa cung.
+EMOTION_MIN_LINES = 3
+
+_emotion_bases: dict[tuple, dict[str, float]] = {}
+
+
+def _span_f0(voice_wav, start: float, end: float) -> float:
+    """Trung vị cao độ (Hz) của tiếng gốc trong [start, end]; 0.0 nếu không đo được."""
+    x = pacing.read_slice(voice_wav, max(0.0, start), end)
+    if x is None or x.size < pacing.SR * 0.3:
+        return 0.0
+    return _median_f0(x, pacing.SR)
+
+
+def emotion_baselines(voice_wav, cues: list[Cue], offset: float = 0.0) -> dict[str, float]:
+    """Tầm giọng thường (Hz) của từng vai trong tiếng gốc: trung vị cao độ các DÒNG của vai đó.
+
+    Tính theo dòng phụ đề chứ không theo lượt đọc, để bản nghe thử một câu và bản xuất cả phim ra
+    cùng một con số. Nhớ lại kết quả theo file + danh sách dòng (đo cả phim mất vài giây).
+    """
+    import numpy as np
+
+    path = Path(voice_wav)
+    try:
+        st = path.stat()
+    except OSError:
+        return {}
+    key = (str(path.resolve()), st.st_size, st.st_mtime_ns, round(offset, 3),
+           tuple((round(c.start, 3), round(c.end, 3), c.speaker) for c in cues))
+    if key not in _emotion_bases:
+        seen: dict[str, list[float]] = {}
+        for c in cues:
+            f = _span_f0(path, c.start - offset, c.end - offset)
+            if f > 0:
+                seen.setdefault((c.speaker or "").strip(), []).append(f)
+        if len(_emotion_bases) >= 8:
+            _emotion_bases.clear()
+        _emotion_bases[key] = {s: float(np.median(v)) for s, v in seen.items() if len(v) >= EMOTION_MIN_LINES}
+    return _emotion_bases[key]
+
+
+def emotion_move(voice_wav, cues: list[Cue], unit: dict, offset: float = 0.0) -> float:
+    """Câu lồng này nên nâng (+) / hạ (−) bao nhiêu nửa cung để theo mức lên xuống giọng của diễn viên.
+
+    0.0 = để yên: không có tiếng gốc sạch nhạc, vai có quá ít câu đo được, câu gốc nói ở tầm
+    thường của vai, hoặc số đo đáng ngờ. `offset`: phụ đề đã bị dịch chuyển ngần này giây."""
+    if voice_wav is None:
+        return 0.0
+    base = emotion_baselines(voice_wav, cues, offset).get((unit.get("speaker") or "").strip())
+    if not base:
+        return 0.0
+    idx = unit["cues"]
+    f = _span_f0(voice_wav, cues[idx[0]].start - offset, cues[idx[-1]].end - offset)
+    if f <= 0:
+        return 0.0
+    dev = 12.0 * math.log2(f / base)
+    move = max(EMOTION_RANGE[0], min(EMOTION_RANGE[1], dev * EMOTION_FOLLOW))
+    return move if abs(move) >= EMOTION_DEADBAND else 0.0
+
+
 # Giọng nhân bản của một vai lệch tầm giọng gốc từ ngần này nửa cung trở lên (trung vị các
 # câu) thì báo cho người dùng: nghe ra người khác, nên chọn giọng dựng sẵn cho vai đó.
 PITCH_WARN = 4.0
@@ -1477,8 +1571,14 @@ def unit_window(cues, unit, video_duration=0, delay=0.0, crosstalk=False) -> tup
     return span, hard
 
 
-def fit_spoken_unit(audio, cues, unit, max_speed, tmpdir, tag, video_duration=0, *, delay=0.0, crosstalk=False):
+def fit_spoken_unit(audio, cues, unit, max_speed, tmpdir, tag, video_duration=0, *, delay=0.0, crosstalk=False,
+                    actor=None, info=None):
     """Ép một lượt đọc vào đúng lúc diễn viên nói; bản nghe thử và bản xuất dùng chung hàm này.
+
+    `actor`: các quãng diễn viên có tiếng trong khung thoại (giây kể từ mốc của lượt đọc), hoặc
+    một hàm không tham số trả về danh sách đó — chỉ được gọi khi câu đọc ngắn hơn hẳn lúc diễn
+    viên nói, để ngắt câu đọc theo nhịp của diễn viên (`dubfit.pace_like_actor`). `info`: nhận
+    `paced` = số giây lặng đã chèn theo nhịp đó.
 
     Trả về ``(audio, mốc đặt vào track, hệ số tốc độ, số giây lấn quá mốc câu kế)``. Hệ số
     > 1 là đọc nhanh lên, < 1 là giãn ra (câu đọc ngắn hơn hẳn lúc diễn viên nói). Không
@@ -1511,9 +1611,18 @@ def fit_spoken_unit(audio, cues, unit, max_speed, tmpdir, tag, video_duration=0,
         if not _has_spoken_audio(audio, unit["text"], factor):
             raise DubError(f"dòng {unit['cues'][0] + 1}: mất tiếng sau khi ép tốc độ. "
                            "Rút gọn lời đọc hoặc nới mốc rồi nghe lại.")
-    if todo["stretch"] > 0.05:
-        # diễn viên nói chậm, ngắt nghỉ dài: nới chỗ nghỉ của câu đọc cho khỏi dứt quá sớm
-        audio, _ = dubfit.stretch_pauses(audio, SR, todo["stretch"])
+    if todo["short"]:
+        # Diễn viên nói chậm, ngắt nghỉ dài: ngắt câu đọc theo nhịp của diễn viên; không dò được
+        # nhịp (hoặc không có chỗ nào ngắt được) thì nới các quãng nghỉ sẵn có của câu đọc.
+        paced = 0.0
+        segments = actor() if callable(actor) else actor
+        if segments:
+            segments = [(max(0.0, a - delay), b - delay) for a, b in segments if b - delay > 0]
+            audio, paced = dubfit.pace_like_actor(audio, SR, segments, todo["target"])
+        if paced < 0.05 and todo["stretch"] > 0.05:
+            audio, _ = dubfit.stretch_pauses(audio, SR, todo["stretch"])
+        if info is not None:
+            info["paced"] = paced
     return audio, start, factor, (audio.size - room) / SR
 
 
@@ -1528,7 +1637,10 @@ _ref_voices: dict[str, dict] = {}
 # cùng 45 câu: mẫu để nguyên 8,4 âm tiết/giây → nghe đúng 71 % số chữ; làm chậm mẫu còn 7,0 → 82 %;
 # còn 5,7 (rồi tua bằng atempo cho kịp khung) → 86 %. Độ giống giọng và cao độ không đổi (0,68–0,69).
 # Vậy nên giọng nhân bản đọc nhanh hơn mức dưới đây thì làm chậm mẫu rồi mới nhân bản.
-CLONE_RATE_MAX = 5.8      # âm tiết/giây
+# Không ép chậm hẳn về nhịp nói thường: lời dịch của loại video này cần ~7 âm tiết/giây mới kịp
+# khung, ép về 5,8 thì cả clip 161 câu có 47 câu vẫn vượt mốc câu kế dù đã tua 1,5× (để nguyên
+# mẫu: 6 câu). Mức dưới đây là chỗ cân bằng: rõ chữ hơn hẳn mà phần lớn câu vẫn kịp khung.
+CLONE_RATE_MAX = 6.8      # âm tiết/giây
 CLONE_SLOW_FLOOR = 0.65   # không làm chậm mẫu quá mức này
 _RATE_PROBES = (
     "Hôm nay chúng ta cùng nhau đi dạo một vòng quanh hồ.",
@@ -1581,7 +1693,8 @@ def _natural_pace(engine, encode, path: Path, voice: dict, on_log=None) -> dict:
     except Exception:
         return voice
     if on_log:
-        on_log(f"Mẫu giọng {path.stem.replace('voice_ref_', '') or 'chung'}: người nói rất nhanh nên giọng nhân bản đọc "
+        who = path.stem.replace("voice_ref", "").strip("_")
+        on_log(f"Mẫu giọng {who or 'chung'}: người nói rất nhanh nên giọng nhân bản đọc "
                f"{rate:.1f} âm tiết/giây, dễ líu chữ — làm chậm mẫu còn {tempo * 100:.0f} % để đọc rõ hơn "
                "(câu nào không kịp khung thì tăng tốc sau).")
     return {"speaker_emb": emb, "codes": codes}
@@ -1661,8 +1774,19 @@ def _age_voice(audio, semitones: float):
     return _trim_silence(out)[0]
 
 
+def _actor_lookup(pace_from, cues, unit, pace_offset=0.0):
+    """Hàm tra nhịp ngắt của diễn viên cho một lượt đọc, hoặc None nếu không có tiếng gốc để dò.
+
+    `pace_offset`: phụ đề đã bị dịch chuyển ngần này giây so với tiếng gốc (ô "lệch mốc")."""
+    if pace_from is None:
+        return None
+    a = cues[unit["cues"][0]].start - pace_offset
+    b = cues[unit["cues"][-1]].end - pace_offset
+    return lambda: pacing.actor_segments(pace_from, a, b)
+
+
 def audition_unit(cues, unit, voice, style, max_speed, workdir, video_duration, takes, prepare_reference,
-                  *, new_variant=False):
+                  *, new_variant=False, pace_from=None, pace_offset=0.0, emotion_from=None):
     key = takes.key(unit, voice, style)
     raw = takes.read(key)
     if raw is None:
@@ -1674,7 +1798,12 @@ def audition_unit(cues, unit, voice, style, max_speed, workdir, video_duration, 
         if raw is None:
             raise DubError(f"{label}: không tạo được tiếng đọc. Sửa lời đọc hoặc đổi giọng.")
         raw = takes.remember(key, raw)
-    audio, start, _, over = fit_spoken_unit(raw, cues, unit, max_speed, workdir, "preview", video_duration)
+    # lên / xuống giọng theo diễn viên: làm ở đây (không lưu vào bản thu) để nghe sao thì xuất vậy
+    move = emotion_move(emotion_from, cues, unit, pace_offset)
+    if move:
+        raw = _pitch_shift(raw, move, workdir, "emo")
+    audio, start, _, over = fit_spoken_unit(raw, cues, unit, max_speed, workdir, "preview", video_duration,
+                                            actor=_actor_lookup(pace_from, cues, unit, pace_offset))
     takes.record_fit(key, slot_frames(cues, unit["cues"], video_duration), max_speed, max(0, over))
     return _write_wav(workdir / "preview.wav", audio), start, max(0, over)
 
@@ -1703,8 +1832,18 @@ def build_dub_track(
     script: list[dict] | None = None,
     reviewed_units: list[dict] | None = None,
     read_take: Callable | None = None,
+    pace_from: Path | None = None,
+    pace_offset: float = 0.0,
+    emotion_from: Path | None = None,
 ) -> tuple[Path, dict]:
     """Sinh file wav lồng tiếng khớp mốc giờ của `cues`.
+
+    `emotion_from`: giọng gốc ĐÃ TÁCH NHẠC — truyền vào thì câu lồng lên / xuống giọng theo diễn
+    viên (xem `emotion_move`); áp cho cả giọng dựng sẵn lẫn giọng nhân bản, kể cả câu đã nghe thử.
+
+    `pace_from`: file tiếng gốc (giọng đã tách nhạc, tiếng gốc 16 kHz hoặc chính video) — truyền
+    vào thì câu đọc nào ngắn hơn hẳn lúc diễn viên nói sẽ được ngắt nghỉ theo nhịp của diễn viên
+    (xem `pacing`). `pace_offset`: phụ đề đã bị dịch chuyển ngần này giây so với tiếng gốc.
 
     Khớp thời gian (xem `dubfit`): mỗi lượt đọc vào đúng lúc diễn viên mở lời và được ép
     để dứt cùng lúc diễn viên dứt lời (trễ tối đa ~1/4 giây), không kéo dài tới sát câu kế
@@ -1798,7 +1937,7 @@ def build_dub_track(
         "skipped": len(skipped), "reused": 0,
         "untranslated": stats_untranslated,
         # khớp thời gian với thoại gốc
-        "slowed": 0, "retaken": 0, "squeezed": 0, "pushed": 0, "late": 0,
+        "slowed": 0, "retaken": 0, "squeezed": 0, "pushed": 0, "paced": 0, "emotion": 0, "late": 0,
         "late_median_s": 0.0, "late_max_s": 0.0,
     }
     first_error = ""
@@ -1905,10 +2044,20 @@ def build_dub_track(
                 stats["pitch_matched"] += 1
                 pitch_moves.append(semis)
 
+        # Lên / xuống giọng theo diễn viên. Đã bật chỉnh tone tuyệt đối cho giọng nhân bản thì thôi,
+        # kẻo dịch cao độ hai lần.
+        if emotion_from is not None and not (pitch_shift and unit_ref):
+            move = emotion_move(emotion_from, cues, unit, pace_offset)
+            if move:
+                audio = _pitch_shift(audio, move, tmpdir, f"e{u}")
+                stats["emotion"] += 1
+
         raw_len = audio.size / SR
         spare = dubfit.pause_room(audio, SR) if raw_len > dubfit.target_seconds(span, hard) else 0.0
+        fitted: dict = {}
         audio, start, factor, over = fit_spoken_unit(audio, cues, unit, max_speed, tmpdir, str(u), total_duration,
-                                                     delay=delay, crosstalk=crosstalk)
+                                                     delay=delay, crosstalk=crosstalk, info=fitted,
+                                                     actor=_actor_lookup(pace_from, cues, unit, pace_offset))
         if reviewed_units is not None and over > 0:
             nxt = last_cue + 1
             edge = (f"mốc dòng #{nxt + 1}" if nxt < len(cues) and
@@ -1923,6 +2072,7 @@ def build_dub_track(
         stats["retaken"] += took.get("takes", 1) > 1
         stats["squeezed"] += spare > 0.01
         stats["pushed"] += delay > 0
+        stats["paced"] += fitted.get("paced", 0.0) > 0.05
         # dứt lời sau diễn viên bao lâu (âm = dứt sớm hơn)
         late = start + audio.size / SR - cues[last_cue].end
         placed.append({
@@ -1989,6 +2139,8 @@ def build_dub_track(
                 f"trễ nhất {stats['late_max_s']:.2f}s)"
                 + (f"; {stats['retaken']} câu đọc lại để chọn lượt gọn hơn" if stats["retaken"] else "")
                 + (f"; {stats['pushed']} câu lùi nhẹ vì câu trước chưa dứt" if stats["pushed"] else "")
+                + (f"; {stats['paced']} câu ngắt nghỉ theo nhịp của diễn viên" if stats["paced"] else "")
+                + (f"; {stats['emotion']} câu lên / xuống giọng theo diễn viên" if stats["emotion"] else "")
                 + "."
             )
         try:

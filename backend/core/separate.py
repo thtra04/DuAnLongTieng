@@ -1,4 +1,11 @@
-"""Tách giọng nói gốc ra khỏi nhạc nền và tiếng động (Demucs, model htdemucs).
+"""Tách giọng nói gốc ra khỏi nhạc nền và tiếng động.
+
+Hai bộ tách, dùng bộ nào máy có:
+
+* **Demucs** (model htdemucs) — cần torch + torchaudio + demucs (extra `separate`).
+* **MDX-Net trên onnxruntime** (`separate_onnx.py`) — máy nào lồng tiếng được cũng chạy được, vì
+  VieNeu-TTS vốn dùng onnxruntime. Model 67 MB tự tải ở lần tách đầu. Không có đường này thì máy
+  chỉ cài nhóm `tts` lặng lẽ rơi về "giữ tiếng gốc, hạ nhỏ" và giọng gốc vẫn nghe thấy dưới giọng lồng.
 
 Dùng cho lồng tiếng: bỏ hẳn thoại gốc, giữ nguyên nhạc và tiếng động, rồi đặt giọng
 mới lên. Trước đây tool chỉ hạ nhỏ tiếng gốc (ducking) nên hai giọng vẫn chồng nhau.
@@ -26,13 +33,29 @@ MODEL = "htdemucs"
 SR = 44100
 
 
-def available() -> tuple[bool, str]:
+def _has_demucs() -> bool:
     try:
         import torch  # noqa: F401
         import demucs.api  # noqa: F401
-    except Exception as exc:
-        return False, f"Chưa cài demucs/torch ({exc.__class__.__name__}). Cài extra `separate`."
-    return True, ""
+    except Exception:
+        return False
+    return True
+
+
+def backend() -> str:
+    """Bộ tách sẽ dùng: `"demucs"`, `"onnx"`, hoặc `""` nếu máy không chạy được bộ nào."""
+    from . import separate_onnx
+
+    if _has_demucs():
+        return "demucs"
+    return "onnx" if separate_onnx.available()[0] else ""
+
+
+def available() -> tuple[bool, str]:
+    if backend():
+        return True, ""
+    return False, ("Chưa có bộ tách giọng: cài extra `tts` (tách bằng onnxruntime) hoặc extra `separate` "
+                   "(Demucs, cần torch).")
 
 
 def _extract_stereo(video: Path, out_wav: Path) -> Path:
@@ -79,6 +102,9 @@ def split_vocals(
                 on_log("Dùng lại phần giọng / nền đã tách lúc phân tích video.")
             return vocals, rest
 
+    if backend() != "demucs":
+        return _split_onnx(Path(source), workdir, vocals, rest, on_progress, on_log)
+
     import torch
     from demucs.api import Separator, save_audio
 
@@ -105,4 +131,25 @@ def split_vocals(
     mix.unlink(missing_ok=True)
     if on_progress:
         on_progress(1.0)
+    return vocals, rest
+
+
+def _split_onnx(source: Path, workdir: Path, vocals: Path, rest: Path, on_progress, on_log) -> tuple[Path, Path]:
+    """Tách bằng MDX-Net trên onnxruntime. Ghi ra file tạm rồi mới đổi tên: tách dở mà bị ngắt thì
+    lần sau không nhặt nhầm hai file cụt làm "kết quả lần trước"."""
+    from . import separate_onnx
+
+    separate_onnx.download_model(on_log)
+    mix = _extract_stereo(source, workdir / "mix44.wav")
+    tmp_v, tmp_r = workdir / "vocals.part.wav", workdir / "no_vocals.part.wav"
+    if on_log:
+        on_log("Tách giọng gốc khỏi nhạc nền bằng MDX-Net (onnxruntime, CPU) — chờ khoảng một phần ba "
+               "thời lượng video…")
+    try:
+        separate_onnx.split_file(mix, tmp_v, tmp_r, on_progress)
+        tmp_v.replace(vocals)
+        tmp_r.replace(rest)
+    finally:
+        for leftover in (mix, tmp_v, tmp_r):
+            leftover.unlink(missing_ok=True)
     return vocals, rest

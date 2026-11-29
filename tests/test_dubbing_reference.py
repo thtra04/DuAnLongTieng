@@ -185,3 +185,37 @@ def test_mau_ghep_khong_dai_qua_tran(phim, workdir):
     phim(cues, 24)
     seconds, pieces = dubbing.compose_reference(workdir / "v.mp4", cues, workdir / "ref.wav", "S1")
     assert pieces == 2 and seconds <= dubbing.REF_MAX + 0.01
+
+
+# ------------------------------------------------------------- vai phụ nói rất ít
+
+
+def test_mau_cat_tu_mot_cau_khong_lan_sang_loi_nguoi_khac(phim, workdir):
+    """Vai chỉ có một câu 2 giây, ngay sau là người khác nói: trước đây vẫn cắt đủ 4 giây nên mẫu lai hai giọng."""
+    cues = [c(0.0, 2.0, "S1"), c(2.05, 8.0, "S2")]
+    phim(cues, 9)
+    out = workdir / "ref.wav"
+    dubbing.extract_reference(workdir / "v.mp4", cues, out, speaker="S1")
+    data, sr = dubbing._read_wav(out)
+    assert data.size / sr == pytest.approx(2.0, abs=0.05)
+    assert nang_luong_tan_so(out, TONE["S1"]) > 0.95 and nang_luong_tan_so(out, TONE["S2"]) < 0.02
+
+
+def test_vai_chi_co_cau_rat_ngan_thi_khong_nhan_ban(phim, workdir):
+    """Ca thật (cổ trang): vai phụ chỉ có mấy câu "Vâng." 0,7 giây bị nhân bản thành giọng của người
+    nói kế tiếp (độ giống giọng gốc 0,24). Thà báo lỗi để vai đó nhận một giọng dựng sẵn đúng giới tính."""
+    cues = [c(0.0, 0.7, "S1"), c(0.9, 6.0, "S2"), c(6.2, 7.0, "S1"), c(7.2, 12.0, "S2")]
+    phim(cues, 13)
+    refs, failed = dubbing.extract_references(workdir / "v.mp4", cues, workdir)
+    assert failed == ["S1"] and set(refs) == {"S2"}
+    assert not (workdir / "voice_ref_S1.wav").exists()
+
+
+def test_mau_chung_cho_ca_video_van_cat_du_dai(phim, workdir):
+    """Không chỉ định vai (giọng chung): vẫn cắt một đoạn liền 4–8 giây như trước."""
+    cues = [c(0.0, 2.0, ""), c(2.05, 8.0, "")]
+    phim(cues, 9)
+    out = workdir / "ref.wav"
+    dubbing.extract_reference(workdir / "v.mp4", cues, out)
+    data, sr = dubbing._read_wav(out)
+    assert data.size / sr >= 3.9

@@ -90,7 +90,7 @@ def plan(length: float, span: float, hard: float, max_speed: float, pause_room: 
     """
     target = target_seconds(span, hard)
     late = late_cap(span, hard)
-    out = {"squeeze": 0.0, "factor": 1.0, "stretch": 0.0, "target": target, "late": late}
+    out = {"squeeze": 0.0, "factor": 1.0, "stretch": 0.0, "short": False, "target": target, "late": late}
     if length <= 0 or target <= 0:
         if target <= 0 and length > 0 and max_speed > 1:
             out["factor"] = max_speed
@@ -101,6 +101,7 @@ def plan(length: float, span: float, hard: float, max_speed: float, pause_room: 
             out["factor"] = max(MIN_TEMPO, length / want)
             short = want - length / out["factor"]
             out["stretch"] = max(0.0, min(short, max(0, pause_count) * PAUSE_GROW_MAX))
+            out["short"] = True
         return out
 
     squeeze = min(max(0.0, pause_room), length - target)
@@ -222,6 +223,139 @@ def stretch_pauses(audio, sr: int, add: float):
         at = mid
     parts.append(x[at:])
     return np.concatenate(parts), float(extra.sum()) / sr
+
+
+# ------------------------------------------------------------ nhịp theo diễn viên
+#
+# Diễn viên nói chậm là nhờ NGẮT NGHỈ: "Dường như… em cũng bất giác… âm thầm nếm trải" trải trên 6 giây,
+# còn câu đọc liền một hơi hết 2,5 giây rồi im. Biết diễn viên nói ở những quãng nào trong khung thoại
+# (`pacing.actor_segments`) thì ngắt câu đọc ở chỗ tương ứng và chèn lặng, cho mỗi vế vào cùng lúc
+# với vế của diễn viên.
+
+# Chỗ ngắt trong câu đọc được lệch vị trí lý tưởng tối đa ngần này phần độ dài câu...
+PACE_SNAP = 0.2
+# ...riêng quãng nghỉ thật (chỗ dấu phẩy) được lệch xa hơn: đó là ranh giới vế chắc chắn, còn tỉ lệ
+# dài ngắn giữa các vế của bản dịch thì không bao giờ khớp hẳn với câu gốc
+PACE_SNAP_PAUSE = 0.35
+# Không phải quãng nghỉ thật thì chỗ ngắt phải là chỗ tiếng tụt hẳn (âm tắc giữa hai tiếng): mức ở đó
+# không quá ngần này phần so với đỉnh hai bên. Ngắt ở chỗ tụt nông là xé đôi một tiếng đang ngân.
+PACE_DIP = 0.4
+PACE_NEAR = 0.12        # so với đỉnh trong ngần này giây hai bên
+# Không ngắt sát hai đầu câu hay sát chỗ ngắt trước
+PACE_EDGE = 0.25
+# Một chỗ ngắt chèn tối đa ngần này giây lặng
+PACE_GAP_MAX = 2.5
+PACE_FADE = 0.006
+# Diễn viên mở lời sau mốc phụ đề từ ngần này giây trở lên (mốc phụ đề ôm cả khoảng lặng phía trước)
+# thì câu đọc cũng vào trễ theo, sớm hơn diễn viên một nhịp nhỏ
+PACE_LEAD_MIN = 0.3
+PACE_LEAD_KEEP = 0.05
+
+
+def boundaries(audio, sr: int) -> list[tuple[int, float]]:
+    """Các chỗ có thể ngắt câu đọc: `(vị trí mẫu, độ rõ 0–1)`, xếp theo vị trí.
+
+    Quãng nghỉ thật (chỗ dấu phẩy) có độ rõ 1. Ngoài ra là các chỗ tiếng tụt hẳn xuống giữa hai
+    tiếng — thường là âm tắc (t, k, p, ch, đ…), cắt ở đó không chạm vào nguyên âm nào.
+    """
+    x = np.asarray(audio, dtype=np.float32).reshape(-1)
+    frame = max(1, int(PAUSE_FRAME * sr))
+    count = x.size // frame
+    if count < 8:
+        return []
+    level = np.sqrt((x[: count * frame].reshape(count, frame) ** 2).mean(axis=1))
+    smooth = np.convolve(level, np.ones(3) / 3, mode="same")
+    real = pauses(x, sr)
+    out: list[tuple[int, float]] = [((a + b) // 2, 1.0) for a, b in real]
+    near = max(2, int(round(PACE_NEAR / PAUSE_FRAME)))
+    dips: list[tuple[int, float]] = []
+    for i in range(2, count - 2):
+        if smooth[i] > smooth[i - 2:i + 3].min():
+            continue
+        peak = min(float(smooth[max(0, i - near):i].max()), float(smooth[i + 1:i + 1 + near].max()))
+        if peak <= 1e-6 or smooth[i] / peak > PACE_DIP:
+            continue
+        pos = i * frame + frame // 2
+        if any(a - frame <= pos <= b + frame for a, b in real):
+            continue  # nằm trong quãng nghỉ thật, đã tính ở trên
+        depth = 1.0 - float(smooth[i] / peak)
+        if dips and pos - dips[-1][0] < 6 * frame:  # hai đáy sát nhau: giữ đáy sâu hơn
+            if depth > dips[-1][1]:
+                dips[-1] = (pos, depth)
+            continue
+        dips.append((pos, depth))
+    return sorted(out + dips)
+
+
+def pace_like_actor(audio, sr: int, segments, limit: float):
+    """Ngắt câu đọc theo nhịp của diễn viên. Trả về `(audio, số giây lặng đã chèn)`.
+
+    `segments`: các quãng diễn viên có tiếng, giây kể từ lúc câu đọc bắt đầu. `limit`: câu đọc
+    sau khi chèn không được dài quá ngần này giây. Diễn viên mở lời trễ so với mốc (`PACE_LEAD_MIN`)
+    thì câu đọc lùi vào theo. Mỗi chỗ diễn viên ngừng ứng với một chỗ trong
+    câu đọc đã đọc được cùng tỉ lệ lời; tìm chỗ ngắt được (`boundaries`) gần đó nhất rồi chèn lặng
+    cho vế sau bắt đầu đúng lúc vế sau của diễn viên bắt đầu. Không có chỗ ngắt nào hợp thì bỏ
+    qua chỗ ngừng ấy — thà dứt sớm còn hơn xé đôi một tiếng.
+    """
+    x = np.asarray(audio, dtype=np.float32).reshape(-1)
+    segments = [(float(a), float(b)) for a, b in segments or [] if b > a]
+    voiced = sum(b - a for a, b in segments)
+    if not segments or voiced <= 0 or not x.size:
+        return x, 0.0
+    room = max(0.0, limit - x.size / sr)
+    lead = min(segments[0][0] - PACE_LEAD_KEEP, room) if segments[0][0] >= PACE_LEAD_MIN else 0.0
+    # câu quá ngắn ("Vâng.") thì không có chỗ nào để ngắt, nhưng vẫn lùi vào theo diễn viên được
+    spots = boundaries(x, sr) if len(segments) > 1 and x.size >= sr * 2 * PACE_EDGE else []
+    edge = int(PACE_EDGE * sr)
+    cuts: list[tuple[int, float]] = []
+    last, spoken = 0, 0.0
+    for k in range(len(segments) - 1):
+        spoken += segments[k][1] - segments[k][0]
+        ideal = spoken / voiced * x.size
+        best = None
+        for pos, clear in spots:
+            reach = PACE_SNAP_PAUSE if clear >= 1.0 else PACE_SNAP
+            if pos < last + edge or pos > x.size - edge or abs(pos - ideal) > reach * x.size:
+                continue
+            cost = abs(pos - ideal) / x.size - 0.12 * clear
+            if best is None or cost < best[0]:
+                best = (cost, pos)
+        if best is not None:
+            cuts.append((best[1], segments[k + 1][0]))
+            last = best[1]
+    gaps: list[float] = []
+    at, clock = 0, lead
+    for pos, begin in cuts:
+        clock += (pos - at) / sr
+        gap = min(PACE_GAP_MAX, max(0.0, begin - clock))
+        gaps.append(gap)
+        clock += gap
+        at = pos
+    total = sum(gaps)
+    if total > room - lead:  # giữ phần vào trễ (khớp lúc mở lời), bớt các quãng ngắt
+        gaps = [g * max(0.0, room - lead) / total for g in gaps]
+    if lead + sum(gaps) < 0.05:
+        return x, 0.0
+    fade = max(1, int(PACE_FADE * sr))
+    ramp = np.linspace(0.0, 1.0, fade, dtype=np.float32)
+    parts, at, mend = [np.zeros(int(lead * sr), dtype=np.float32)], 0, False
+    for (pos, _begin), gap in zip(cuts, gaps):
+        n = int(gap * sr)
+        if n < 2 * fade:
+            continue  # câu đọc đã tới chỗ này muộn hơn diễn viên: đọc tiếp, không ngắt
+        piece = np.array(x[at:pos], dtype=np.float32)
+        if mend and piece.size >= fade:
+            piece[:fade] *= ramp
+        if piece.size >= fade:
+            piece[-fade:] *= ramp[::-1]
+        parts += [piece, np.zeros(n, dtype=np.float32)]
+        at, mend = pos, True
+    tail = np.array(x[at:], dtype=np.float32)
+    if mend and tail.size >= fade:
+        tail[:fade] *= ramp
+    parts.append(tail)
+    out = np.concatenate(parts)
+    return out, (out.size - x.size) / sr
 
 
 # ------------------------------------------------------------- chọn lượt đọc

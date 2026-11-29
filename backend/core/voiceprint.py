@@ -56,6 +56,17 @@ MAX_PER_GENDER = 6
 # ngưỡng này trở lên, và giống nó hơn hẳn mọi cụm cùng giới, thì gộp vào.
 XMERGE_SIM = 0.45
 XMERGE_GAP = 0.1
+# Một người bị chẻ làm hai cụm vì nhạc nền đổi giữa hai cảnh, hoặc lúc bình thường / lúc xúc động.
+# Hai cụm có "giọng chung" giống NHAU không kém gì các câu của cụm lớn giống giọng chung của chính nó
+# (và ít nhất bằng mức sàn dưới đây) thì là một người. Đo trên clip thật: cùng một người bị chẻ đôi
+# có độ giống 0,65–0,71; hai người khác nhau 0,13–0,55.
+SAME_VOICE_SIM = 0.62
+SAME_VOICE_MIN_LINES = 3
+# Một câu ngắn kẹp giữa hai câu của cùng một vai khác, mà giọng của nó không nghiêng rõ về vai được
+# gán (chênh dưới mức này), thì theo vai của hai câu hai bên: nhân vật không đổi giọng giữa chừng.
+LONE_MARGIN = 0.08
+LONE_MAX_S = 1.5
+LONE_GAP_S = 1.5
 # Ngưỡng gộp thích nghi: ratio × độ giống láng giềng gần nhất, kẹp trong [MIN_MERGE, MAX_MERGE]
 SIM_RATIO = 0.7
 MIN_MERGE, MAX_MERGE = 0.3, 0.7
@@ -337,6 +348,28 @@ def split_speakers(
                 clusters.remove(c)
                 changed = True
                 break
+    # Một người bị chẻ làm hai cụm -> gộp cụm nhỏ vào cụm lớn mà nó giống như chính cụm lớn giống mình
+    def cohesion(c) -> float:
+        cv = centroid(c)
+        sims = [float(embeds[i] @ cv) for i in c["members"] if dur[i] >= MIN_EMBED_S] or \
+               [float(embeds[i] @ cv) for i in c["members"]]
+        return float(np.mean(sims)) if len(sims) >= SAME_VOICE_MIN_LINES else 1.0
+
+    changed = True
+    while changed and len(clusters) > 1:
+        changed = False
+        for c in sorted(clusters, key=lambda c: dur[c["members"]].sum()):
+            bigger = [o for o in clusters if o is not c and dur[o["members"]].sum() >= dur[c["members"]].sum()]
+            if not bigger:
+                continue
+            cv = centroid(c)
+            tgt = max(bigger, key=lambda o: float(cv @ centroid(o)))
+            sim = float(cv @ centroid(tgt))
+            if sim >= SAME_VOICE_SIM and sim >= cohesion(tgt):
+                tgt["members"] += c["members"]
+                clusters.remove(c)
+                changed = True
+                break
     # Giữ tối đa MAX_PER_GENDER cụm lớn nhất mỗi giới (phần dư dồn vào cụm gần nhất)
     for g in (G.MALE, G.FEMALE):
         same = sorted((c for c in clusters if c["gender"] == g), key=lambda c: -dur[c["members"]].sum())
@@ -387,6 +420,15 @@ def split_speakers(
             cand = [k for k, c in enumerate(clusters) if c["gender"] == guess[i]]
             if cand:
                 owner[i] = cand[0]
+    # Câu ngắn lẻ loi giữa hai câu của một vai khác mà giọng không nghiêng rõ về vai của nó -> theo hai bên
+    for i in range(1, n - 1):
+        a, b, c2 = owner.get(i - 1), owner.get(i), owner.get(i + 1)
+        if b is None or a is None or a != c2 or a == b or embeds[i] is None or dur[i] >= LONE_MAX_S:
+            continue
+        if cues[i].start - cues[i - 1].end > LONE_GAP_S or cues[i + 1].start - cues[i].end > LONE_GAP_S:
+            continue
+        if float(embeds[i] @ cents[b]) - float(embeds[i] @ cents[a]) < LONE_MARGIN:
+            owner[i] = a
     # cụm có thể rỗng sau bước trên -> đánh số lại theo thời lượng nói thật
     used = sorted({k for k in owner.values()}, key=lambda k: -sum(dur[i] for i in owner if owner[i] == k))
     remap = {k: r for r, k in enumerate(used)}

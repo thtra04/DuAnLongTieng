@@ -462,7 +462,7 @@ dừng thay vì xuất một video thiếu tiếng.
 | **Giọng đọc** | 14 giọng dựng sẵn (nam/nữ × Bắc/Trung/Nam × tin tức/tự nhiên/kể chuyện) |
 | 🧬 **Nhân bản giọng trong video** | Cắt 4–8 giây có tiếng nói từ chính video rồi bắt chước giọng đó |
 | **Phong cách đọc** | Tự nhiên · Bản tin · Đọc truyện |
-| **Tiếng gốc của video** | **Bỏ giọng gốc, giữ nhạc nền và tiếng động** (mặc định, cần `--extra separate`): tách giọng khỏi nhạc bằng Demucs, chỉ còn giọng mới trên nền nhạc; mẫu nhân bản giọng cũng cắt từ phần giọng đã sạch nhạc. Hai cách khác: *Giữ nguyên tiếng gốc, hạ nhỏ khi có người đọc* và *Thay hẳn tiếng gốc* |
+| **Tiếng gốc của video** | **Bỏ giọng gốc, giữ nhạc nền và tiếng động** (mặc định): tách giọng khỏi nhạc, chỉ còn giọng mới trên nền nhạc; mẫu nhân bản giọng cũng cắt từ phần giọng đã sạch nhạc. Có Demucs (`--extra separate`) thì dùng Demucs; không thì tách bằng MDX-Net trên onnxruntime — máy nào lồng tiếng được cũng chạy được, model 67 MB tự tải ở lần đầu (xem *Bỏ giọng gốc không cần torch* bên dưới). Hai cách khác: *Giữ nguyên tiếng gốc, hạ nhỏ khi có người đọc* và *Thay hẳn tiếng gốc* |
 | **Tự cân âm lượng** | Chuẩn hoá giọng đọc lên sát mức tối đa, và hạ nền thêm nếu tiếng gốc còn to quá |
 | **Tiếng gốc chỉ nhỏ lại khi có người đọc** | Ducking: đoạn không ai đọc vẫn nghe nguyên nhạc/tiếng động |
 | **Âm lượng giọng đọc** | Nhân thêm lên mức tool đã tự cân (mặc định 100%). Kéo lên nếu vẫn thấy lép |
@@ -771,15 +771,145 @@ chậm hơn bản gốc" — và gộp tới 6 dòng cách nhau tới 1,5 s thà
 
 | | Bản cũ | Bản mới |
 |---|---|---|
-| Phim truyện 32 dòng — dòng vào lệch quá 0,5 s | 21 (trung vị 1,3 s, có dòng 3,5 s) | **1** |
-| Tóm tắt phim 60 dòng — dòng dứt trễ quá 0,6 s | 17 | **8** |
-| Tóm tắt phim — hai câu lồng chồng lên nhau | 1,6 s | **0 s** |
-| Talk show 70 dòng (mỗi dòng một lượt đọc) — dứt trễ quá 0,3 s / chồng tiếng | 6 / 1,5 s | **2 / 0 s** |
+| Phim truyện 32 dòng, đọc theo câu — dòng vào lệch quá 0,5 s | 21 (trung vị 1,3 s, có dòng 3,5 s) | **1** |
+| Talk show 70 dòng, mỗi dòng một lượt đọc — dứt trễ quá 0,3 s / hai câu lồng chồng nhau | 7 / 1,4 s | **2 / 0 s** |
+| Tóm tắt phim 60 dòng, mỗi dòng một lượt đọc — hai câu lồng chồng nhau / dứt trễ quá 0,3 s | 3,4 s / 4 | **0,2 s** / 19 |
 
-Thoại nói rất nhanh (tóm tắt phim, talk show) mà lời dịch dài thì vẫn phải tua trên 1,3× ở
-khoảng một nửa số câu: chỗ đó chỉ rút gọn lời dịch mới chữa được (bật **Rút gọn câu vượt khung
-thời gian**; engine AI rút tốt hơn hẳn bộ luật). Nếu bản đã duyệt vẫn tràn sang mốc câu kế,
-công cụ dừng trước khi ghép tiếng và báo dòng cần sửa, kể cả ở cuối video.
+Dòng cuối là ca lời dịch KHÔNG THỂ đọc kịp: người dẫn nói nhanh tới mức lời Việt cần ~7 âm tiết/giây,
+giọng có sẵn đọc 4,8 âm tiết/giây × 1,5 vẫn thiếu. Bản cũ để hai câu đè lên nhau; bản mới đẩy câu
+sau ra nên không còn chồng tiếng nhưng nhiều câu dứt trễ hơn. Chỗ đó chỉ có hai cách chữa thật:
+rút gọn lời dịch (bật **Rút gọn câu vượt khung thời gian**; engine AI rút tốt hơn hẳn bộ luật),
+hoặc nhân bản giọng người dẫn — giọng nhân bản đọc theo nhịp của chính người đó (xem dưới).
+
+**Chạy đúng đường giao diện dùng** (mỗi dòng một lượt đọc, nhân bản giọng gốc, tối đa 1,5×) trên năm
+clip, 28/11/2026. "Vượt mốc" là số dòng mà giao diện sẽ chặn xuất cho tới khi rút gọn lời hoặc nới
+tốc độ; "máy nghe đúng" là tỉ lệ chữ của kịch bản mà Whisper `medium` nghe ra từ riêng track lồng
+tiếng — chỉ đo độ RÕ CHỮ, không đo độ tự nhiên:
+
+| Clip | Dòng | Vai tách được | Vượt mốc | Dứt trễ > 0,3 s | Dứt sớm > 0,6 s | Tua trung bình | Máy nghe đúng | Giống giọng gốc (cosine) |
+|---|---|---|---|---|---|---|---|---|
+| Độc thoại (nói chậm, ngắt dài) | 43 | 2 nam | 0 | 0 | 17 | 0,93× | 91 % | 0,54 |
+| Phim Nhật | 30 | nữ, nam, nữ (cao độ như trẻ em) | 0 | 0 | 6 | 0,93× | 92 % | 0,64 / 0,72 / 0,33 |
+| Cổ trang | 91 | nam, nữ, nam | 8 (2,0 s) | 7 | 0 | 1,09× | 76 % | 0,60 / 0,66 / 0,67 |
+| Tóm tắt phim (nói rất nhanh) | 161 | 1 nam | 20 (1,8 s) | 0 | 0 | 1,19× | 79 % | 0,70 |
+| Talk show (đối đáp chen nhau) | 85 | nữ, nam | 29 (3,8 s) | 8 | 2 | 1,22× | 91 % | 0,83 / 0,64 |
+
+Ba điều rút ra từ lần chạy này:
+
+- **Giọng nhân bản bắt chước cả nhịp nói của mẫu.** Mẫu là người dẫn tóm tắt phim nói rất nhanh thì
+  giọng đọc ra 8,4 âm tiết/giây và líu chữ (máy nghe đúng 72 %). Giờ sau khi rút mẫu, công cụ cho
+  giọng đọc thử hai câu để đo nhịp; nhanh hơn 6,8 âm tiết/giây (`dubbing.CLONE_RATE_MAX`) thì làm
+  chậm file mẫu rồi nhân bản lại. Trên 45 câu đầu: mẫu để nguyên → 71 %, chậm còn 7,0 âm tiết/giây →
+  82 %, còn 5,7 → 86 %; độ giống giọng và cao độ không đổi. Không ép về nhịp thường vì khi đó cả
+  clip có 47 câu vượt mốc thay vì 20 (để nguyên mẫu: 6).
+- **Diễn viên nói chậm, ngắt nghỉ dài thì tiếng lồng dứt sớm** (độc thoại: 17/43 câu sớm hơn 0,6 s,
+  có câu 3 s; số trong bảng trên là TRƯỚC khi có phần ngắt nghỉ theo nhịp diễn viên dưới đây).
+  Giãn tốc độ tối đa 0,88× và nới các quãng nghỉ sẵn có của câu đọc chỉ chữa được ít, vì câu đọc
+  thường không có quãng nghỉ ở chỗ diễn viên ngắt.
+- **Dự đoán "đọc không kịp" lệch xa với giọng nhân bản.** Bộ dự đoán thời lượng giả định ~4,3 âm
+  tiết/giây nên báo 156/161 câu của clip tóm tắt phim vượt khung, trong khi giọng nhân bản thật chỉ
+  vượt 20 câu. Bật rút gọn lời khi dùng giọng nhân bản của người nói nhanh sẽ rút quá tay.
+
+**Ngắt nghỉ theo nhịp của diễn viên** (`backend/core/pacing.py` + `dubfit.pace_like_actor`). Chỉ áp
+cho câu đọc ngắn hơn hẳn lúc diễn viên nói (dưới 78 % khung thoại) — câu vừa khung không bị đụng tới:
+
+1. Dò trong tiếng gốc xem diễn viên có tiếng ở những quãng nào trong khung câu thoại. Dùng Silero VAD
+   (đi kèm faster-whisper, cùng bộ dò của bước nghe); thiếu thì dò theo năng lượng — bộ này coi nhạc
+   nền là tiếng nói nên thấy ít chỗ ngắt hơn, sai theo hướng để nguyên câu đọc.
+2. Diễn viên mở lời sau mốc phụ đề từ 0,3 s trở lên (mốc ôm cả khoảng lặng phía trước) thì câu đọc
+   lùi vào theo.
+3. Mỗi chỗ diễn viên ngừng từ 0,3 s ứng với một chỗ trong câu đọc đã đọc được cùng tỉ lệ lời. Tìm chỗ
+   ngắt được gần đó nhất — quãng nghỉ sẵn có (dấu phẩy), không thì chỗ tiếng tụt hẳn giữa hai tiếng
+   (âm tắc) — rồi chèn lặng cho vế sau vào đúng lúc vế sau của diễn viên. Không có chỗ nào ngắt được
+   thì bỏ qua: thà dứt sớm còn hơn xé đôi một tiếng.
+4. Không bao giờ dài quá khung của câu thoại, nên không làm thêm dòng nào vượt mốc câu kế.
+
+Bản nghe thử và bản xuất dò trên cùng một file (giọng đã tách nhạc → tiếng gốc 16 kHz → video) nên
+nghe sao thì xuất vậy. Tắt bằng `dub.match_pace = false`.
+
+| Câu lồng dứt sớm hơn diễn viên | Chưa ngắt nghỉ | Dò theo năng lượng | Dò bằng Silero |
+|---|---|---|---|
+| Độc thoại 43 câu — sớm quá 0,6 s / 1,0 s / 1,5 s | 17 / 11 / 8 | 14 / 5 / 2 | **11 / 4 / 2** |
+| Độc thoại — trung vị | −0,38 s | −0,36 s | **−0,18 s** |
+| Phim Nhật 30 câu — sớm quá 0,6 s, trung vị | 6, −0,23 s | 5, −0,21 s | **3, −0,08 s** |
+
+Các câu còn dứt sớm là chỗ diễn viên nói LIỀN nhưng kéo dài từng tiếng (không có chỗ ngắt để bắt
+chước) — muốn khớp nữa phải cho giọng đọc chậm hơn 0,88×, chưa làm vì chưa nghe kiểm. Cho Whisper
+nghe lại hai clip sau khi ngắt nghỉ: 90 % và 86 % số chữ đúng (trước: 91 % và 92 %); xét từng dòng
+thì chữ sai là tên riêng tiếng Nhật và thán từ, không rơi vào chỗ câu bị ngắt.
+
+Nếu bản đã duyệt vẫn tràn sang mốc câu kế, công cụ dừng trước khi ghép tiếng và báo dòng cần sửa,
+kể cả ở cuối video.
+
+**Cảm xúc và độ đồng nhất của nhân vật** (28/11/2026). Hai thứ kéo ngược nhau: muốn giọng lồng lên xuống
+theo diễn viên thì từng câu phải khác nhau, muốn nhân vật "đúng một giọng" thì các câu phải giống nhau.
+
+*Một nhân vật = một giọng.* Lỗi nghe rõ nhất không nằm ở giọng đọc mà ở khâu nhận vai: nhạc nền đổi giữa hai
+cảnh làm MỘT người bị nghe thành hai vai, tức một nhân vật lúc giọng này lúc giọng kia.
+
+- Bước **Tách giọng nam / nữ** giờ nhận vai trên giọng đã tách khỏi nhạc (`pipeline._voice_only`; tắt bằng
+  `voice_clean = false`). Bước phân tích chậm thêm khoảng một phần ba thời lượng video; phần đã tách được
+  lúc lồng tiếng dùng lại nên tổng thời gian không đổi với ai có lồng tiếng. Clip cổ trang: nam chính từ
+  hai vai về một; clip độc thoại: hai vai về đúng một.
+- Hai cụm có "giọng chung" giống nhau không kém gì các câu của cụm lớn giống chính nó (và từ 0,62) thì
+  gộp làm một người (`voiceprint.SAME_VOICE_SIM`). Đo được: cùng người bị chẻ đôi 0,65–0,71, hai người
+  khác nhau 0,13–0,55.
+- Câu ngắn lẻ loi giữa hai câu của một vai khác mà giọng không nghiêng rõ về vai của nó thì theo hai bên.
+- Vai phụ chỉ có mấy câu rất ngắn ("Vâng.") không còn bị nhân bản từ một đoạn lấn sang lời người khác
+  (trước: giọng lai, giống giọng gốc 0,24) — thiếu mẫu thì nhận giọng dựng sẵn đúng giới tính.
+
+*Cảm xúc.* Bộ đọc không có nút cảm xúc (chỉ có ba tiếng [cười] / [thở dài] / [hắng giọng]), và sắc thái của
+nó gắn với véc-tơ giọng chứ không nằm ở mẫu ngữ điệu: đưa chính câu gốc làm mẫu ngữ điệu mà giữ véc-tơ
+giọng của vai thì cao độ không đổi; đổi cả véc-tơ giọng theo từng câu thì có cảm xúc hơn nhưng nhân vật
+mất đồng nhất (0,83 → 0,71) — đã thử và bỏ. Cách đang dùng (`dubbing.emotion_move`): mỗi câu lồng được
+nâng / hạ theo 40 % độ lệch của câu gốc so với giọng THƯỜNG của chính vai đó, biên −1,5…+2 nửa cung, giữ
+formant nên vẫn là giọng ấy. Cùng với độ to và nhịp vốn đã bám câu gốc, đó là phần cảm xúc nghe rõ nhất
+(hưng phấn / giận ↔ trầm / buồn). Chỉ chạy khi có giọng gốc đã tách nhạc; áp cả lúc nghe thử; tắt bằng
+`dub.match_emotion = false`. Chất giọng (run, nghẹn, thì thào) và đường nét ngữ điệu trong câu thì bộ
+đọc này không điều khiển được.
+
+Đo trên năm clip (trước → sau). "Bám cao độ / độ to" là tương quan hạng giữa độ lệch của câu gốc và của
+câu lồng so với mức thường của vai; "đồng nhất" là độ giống véc-tơ giọng của từng câu lồng với giọng
+chung của vai trong bản lồng — con số của chính diễn viên thật trong tiếng gốc ghi ở cột bên:
+
+| Clip | Số vai | Bám cao độ | Bám độ to | Đồng nhất | Diễn viên thật | Máy nghe đúng |
+|---|---|---|---|---|---|---|
+| Độc thoại | 2 → **1** | 0,32 → **0,68** | 0,73 → 0,63 | 0,81 → 0,75 | 0,77 | 91 % → 85 % |
+| Cổ trang | nam chính 2 vai → **1** | −0,27 → **0,55** | 0,53 → 0,49 | 0,77 → 0,68 | 0,61–0,81 | 76 % → 76 % |
+| Talk show | 3 → 3 | −0,13 → **0,80** | 0,78 → 0,82 | 0,80 → 0,76 | 0,71–0,79 | 91 % → 90 % |
+| Phim Nhật | 3 → 3 | 0,23 → 0,23 | 0,56 → 0,61 | 0,84 → 0,82 | 0,70–0,81 | 88 % → 88 % |
+| Tóm tắt phim | 1 → 1 | 0,07 → 0,17 | 0,61 → 0,53 | 0,77 → 0,76 | — | 79 % → 81 % |
+
+Đọc bảng: giọng lồng trước đây đều đều (lên xuống ~1 nửa cung giữa các câu, diễn viên 2–8) nên đồng nhất
+còn HƠN chính diễn viên; giờ nó bám theo diễn viên và độ đồng nhất về ngang mức của diễn viên thật. Phim
+Nhật và tóm tắt phim ít đổi vì người nói vốn ít lên xuống giọng (chỉ 7/30 và 16/161 câu được chỉnh). Cái
+giá: trên cùng một bản thu, đổi cao độ làm máy nghe sai thêm khoảng 2–3 điểm ở các câu được chỉnh (bốn
+thiết lập đổi cao độ đã thử cho kết quả ngang nhau); phần chênh còn lại giữa hai lượt là do mỗi lượt đọc
+ra khác nhau. Tất cả là số đo máy — chưa có người nghe kiểm.
+
+**Bỏ giọng gốc không cần torch** (`backend/core/separate_onnx.py`, 28/11/2026). Chế độ "bỏ giọng gốc" trước
+đây chỉ chạy khi cài Demucs (torch + torchaudio + demucs). Máy chỉ cài nhóm `tts` thì công cụ lặng lẽ
+rơi về "giữ tiếng gốc, hạ nhỏ lúc có người đọc": giọng gốc vẫn nghe thấy dưới giọng lồng, chỗ diễn viên
+nói to thì lấn cả giọng lồng. Giờ không có Demucs thì tách bằng model `UVR-MDX-NET-Voc_FT.onnx` (67 MB, kho
+model công khai của Ultimate Vocal Remover) chạy trên onnxruntime — thứ VieNeu-TTS vốn đã cần. Model ước
+lượng riêng phần giọng; nền = tiếng gốc − giọng, nên nhạc và tiếng động giữ nguyên. Đọc / ghi theo khúc ~6
+giây nên bộ nhớ không phụ thuộc độ dài phim; CPU mất khoảng một phần ba thời lượng video (Demucs: 0,8).
+File tải về được kiểm kích thước và mã băm trước khi dùng; tách dở bị ngắt thì không để lại file cụt.
+
+Đo trên năm clip thật — nghe phần NỀN sau khi tách bằng Silero VAD và Whisper `medium`:
+
+| Clip | Có tiếng người (gốc → nền) | Whisper nghe ra, 90 s đầu (gốc → nền) | Mức lúc có thoại | Mức lúc không thoại |
+|---|---|---|---|---|
+| Độc thoại | 88 s → 0 s | 174 chữ → 0 | −6,1 dB | −0,2 dB |
+| Phim Nhật | 44 s → 0 s | 116 → 0 | −14,2 dB | −3,6 dB |
+| Cổ trang | 112 s → 0 s | 292 → 0 | −9,2 dB | −1,6 dB |
+| Tóm tắt phim | 195 s → 0 s | 747 → 0 | −10,2 dB | −1,4 dB |
+| Talk show | 120 s → 0 s | 385 → 0 | −18,0 dB | −0,3 dB |
+
+Sau khi tách, mức nền lúc có thoại gần bằng mức lúc không thoại (ví dụ cổ trang −21,6 so với −21,2 dBFS),
+tức thứ bị lấy đi là giọng nói chứ không phải nhạc. Đây là số đo máy; chưa có người nghe kiểm xem nhạc
+nền có bị "rỗ" ở chỗ giọng vừa bị lấy đi hay không. Mẫu nhân bản, độ to từng câu và cảnh báo lệch tone
+đều lấy từ phần giọng đã tách nên sạch nhạc hơn trước.
 
 **Cân âm lượng.** Giọng VieNeu-TTS ra khoảng −18…−20 dBFS, còn thoại gốc trong phim thường
 −10…−13 dBFS — để nguyên là giọng lồng vào nghe lép hơn thoại gốc. Tool đo mức *phần có tiếng*
@@ -891,6 +1021,7 @@ mà tool có thể tạo, theo kết quả rà soát mã nguồn và toàn bộ 
 | Dịch bằng **Claude / OpenAI** | Chữ phụ đề + ô "Bối cảnh video" + bộ thuật ngữ, kèm API key | Anthropic / OpenAI, hoặc `base_url` bạn tự đặt |
 | Tải model lần đầu | Token Hugging Face (nếu có) và phiên bản Python/torch trong User-Agent | `huggingface.co` |
 | Cài ffmpeg đầy đủ | Không gì cả, chỉ tải về | `gyan.dev` / `johnvansickle.com` |
+| Lồng tiếng ở chế độ **bỏ giọng gốc** lần đầu, máy không có Demucs | Không gì cả, chỉ tải model tách giọng 67 MB (kiểm mã băm trước khi dùng) | `github.com` (kho `TRvlvr/model_repo`) |
 
 Không gửi trong mọi trường hợp: tên file, nội dung video, audio, phụ đề khi dịch offline (NLLB),
 và không có thống kê sử dụng nào của riêng tool.

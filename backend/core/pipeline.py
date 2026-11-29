@@ -610,6 +610,11 @@ def _run_gender(job: Job, cfg: dict, video_path: Path, workdir: Path, cues, spea
         if not wav.exists():
             job.log("Tách âm thanh để nghe cao độ giọng…")
             wav = media.extract_audio(video_path, wav)
+        if clean_wav is None or not clean_wav.exists():
+            # Nhận vai trên giọng đã tách nhạc: nhạc nền đổi giữa hai cảnh làm MỘT người bị nghe thành
+            # hai vai (đo trên clip thật: cổ trang 3 vai -> đúng 2, độc thoại 2 vai -> đúng 1), tức
+            # một nhân vật lúc giọng này lúc giọng kia. Phần đã tách được lúc lồng tiếng dùng lại.
+            wav = _voice_only(job, cfg, video_path, workdir) or wav
         if speakers:
             found = gender.speaker_genders(cues, gender.measure(wav, cues))
             for s in speakers:
@@ -1011,6 +1016,11 @@ def _run_dub(job, cues, state, cfg, workdir, stem, files, duration) -> None:
         script=dcfg.get("script") or None,
         reviewed_units=reviewed,
         read_take=takes.read if takes else None,
+        # Câu đọc ngắn hơn hẳn lúc diễn viên nói thì ngắt nghỉ theo nhịp của diễn viên
+        pace_from=_pace_source(cfg, state, workdir) if dcfg.get("match_pace", True) else None,
+        pace_offset=float(cfg.get("offset", 0.0) or 0.0),
+        # Lên / xuống giọng theo diễn viên — chỉ khi có giọng gốc sạch nhạc để đo cao độ
+        emotion_from=ref_source if (ref_source != Path(state["video_path"]) and dcfg.get("match_emotion", True)) else None,
     )
     # Kịch bản lồng tiếng (đúng các câu vừa đọc, có dấu câu) xuất kèm, đọc được bằng Notepad
     _export_script(cues, workdir, stem, files, cfg, has_translation, dcfg.get("script"), reviewed)
@@ -1192,6 +1202,34 @@ def _pick_missing_voices(missing, voice_map, cfg) -> None:
         if vid:
             voice_map[sid] = vid
             taken.add(vid)
+
+
+def _voice_only(job, cfg, video_path: Path, workdir: Path) -> Path | None:
+    """Giọng gốc đã tách khỏi nhạc nền, hoặc None nếu đã tắt (`voice_clean`) / máy không tách được."""
+    if not cfg.get("voice_clean", True) or not separate.available()[0]:
+        return None
+    try:
+        job.log("Tách giọng khỏi nhạc nền trước khi nhận vai (để một nhân vật không bị nghe thành hai)…")
+        vocals, _rest = separate.split_vocals(
+            video_path, workdir, on_progress=lambda p: job.set_step_progress("gender", p * 0.8), on_log=job.log)
+        return vocals
+    except Exception as exc:
+        job.log(f"Không tách được giọng khỏi nhạc ({exc}) — nhận vai trên tiếng gốc.")
+        return None
+
+
+def _pace_source(cfg, state, workdir) -> Path | None:
+    """File tiếng gốc để dò nhịp ngắt của diễn viên — chọn như bản nghe thử (api/projects.py).
+
+    Bỏ thư mục của chính lần xuất này: giọng vừa tách nhạc ở đây thì lúc nghe thử chưa có, dò
+    trên nó sẽ ra nhịp khác với bản đã nghe.
+    """
+    from . import pacing
+
+    here = Path(workdir).resolve()
+    src = str(cfg.get("source_job") or "")
+    folders = [d for d in projects.audio_dirs(src) if d.resolve() != here] if src else []
+    return pacing.source(folders, state.get("video_path"))
 
 
 def _fallback_voice(voice: str) -> str:

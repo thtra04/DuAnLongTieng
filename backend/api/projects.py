@@ -14,7 +14,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 
-from ..core import dub_review, dubbing, media, voiceprint
+from ..core import dub_review, dubbing, media, pacing, voiceprint
 from ..core.subtitles import Cue, shift_cues
 from ..db import JobScope, get_db
 from ..store import characters, projects
@@ -155,7 +155,12 @@ def project_dub_preview(job_id: str, payload: Audition):
 
             path, start, over = dubbing.audition_unit(
                 cues, unit, payload.voice, payload.style, payload.max_speed, folder,
-                duration or payload.duration, takes, prepare_reference, new_variant=payload.another)
+                duration or payload.duration, takes, prepare_reference, new_variant=payload.another,
+                # cùng file tiếng gốc với lúc xuất (pipeline._pace_source) để nghe sao thì xuất vậy
+                pace_from=pacing.source(projects.audio_dirs(job_id), video), pace_offset=payload.offset,
+                # lên / xuống giọng theo diễn viên chỉ đo được trên giọng đã tách nhạc
+                emotion_from=next((d / "vocals.wav" for d in projects.audio_dirs(job_id)
+                                   if (d / "vocals.wav").is_file()), None))
             return Response(path.read_bytes(), media_type="audio/wav", headers={
                 "X-Preview-Start": str(start), "X-Preview-Overrun": str(over),
                 "X-Preview-Variant": unit.get("variant", ""),
