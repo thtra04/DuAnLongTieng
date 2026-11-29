@@ -17,10 +17,32 @@ services:
       # Trong mạng của compose, Redis ở host tên "redis" chứ không phải localhost —
       # thiếu dòng này thì hàng đợi lặng lẽ lùi về chạy trong bộ nhớ.
       - VSUB_REDIS_URL=redis://redis:6379/0
+      # CSDL PostgreSQL trong cùng mạng compose (dịch vụ "db" bên dưới)
+      - VSUB_DATABASE_URL=postgresql+psycopg://vidub:${VIDUB_DB_PASSWORD:-vidub2026}@db:5432/vidub
       # Token Hugging Face cho model nhận diện người nói (để trống nếu không dùng)
       - HF_TOKEN=${HF_TOKEN:-}
     depends_on:
-      - redis
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    restart: unless-stopped
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      - POSTGRES_USER=vidub
+      - POSTGRES_PASSWORD=${VIDUB_DB_PASSWORD:-vidub2026}
+      - POSTGRES_DB=vidub
+    expose:
+      - "5432"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vidub -d vidub"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     restart: unless-stopped
 
   redis:
@@ -35,3 +57,4 @@ services:
 volumes:
   vsub-data:
   redis-data:
+  pg-data:

@@ -1,4 +1,8 @@
-"""Cơ sở dữ liệu quan hệ — SQLite qua SQLAlchemy (HP-7).
+"""Cơ sở dữ liệu quan hệ qua SQLAlchemy (HP-7): PostgreSQL khi triển khai, SQLite khi chạy một máy.
+
+Chọn CSDL bằng biến môi trường `VSUB_DATABASE_URL`:
+    postgresql+psycopg://vidub:mat_khau@localhost:5432/vidub   # PostgreSQL (khuyến nghị, nhiều người dùng)
+    (bỏ trống)                                                  # SQLite tại <VSUB_DATA_DIR>/vsub.db
 
 Bảng chính:
     Film       — bộ phim do người dùng tạo
@@ -16,6 +20,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
@@ -51,6 +56,8 @@ from .config import DATA_DIR
 log = logging.getLogger(__name__)
 
 DB_PATH = DATA_DIR / "vsub.db"
+# PostgreSQL (hoặc CSDL khác SQLAlchemy hỗ trợ) khi đặt biến này; bỏ trống thì dùng SQLite một tệp.
+DATABASE_URL = os.environ.get("VSUB_DATABASE_URL", "").strip()
 
 _engine = None
 _SessionLocal = None
@@ -259,18 +266,25 @@ class UploadOwner(Base):
 # ------------------------------------------------------------------ engine
 
 
+def database_url() -> str:
+    return DATABASE_URL or f"sqlite:///{DB_PATH}"
+
+
 def _make_engine():
-    url = f"sqlite:///{DB_PATH}"
-    engine = create_engine(url, echo=False, future=True)
+    url = database_url()
+    if url.startswith("sqlite"):
+        engine = create_engine(url, echo=False, future=True)
 
-    @event.listens_for(engine, "connect")
-    def _set_pragmas(dbapi_conn, _rec):
-        cursor = dbapi_conn.cursor()
-        cursor.execute("PRAGMA journal_mode=WAL")
-        cursor.execute("PRAGMA foreign_keys=ON")
-        cursor.close()
+        @event.listens_for(engine, "connect")
+        def _set_pragmas(dbapi_conn, _rec):
+            cursor = dbapi_conn.cursor()
+            cursor.execute("PRAGMA journal_mode=WAL")
+            cursor.execute("PRAGMA foreign_keys=ON")
+            cursor.close()
 
-    return engine
+        return engine
+    # PostgreSQL: pool_pre_ping để kết nối chết (máy chủ cloud ngủ, mạng rớt) được mở lại thay vì báo lỗi.
+    return create_engine(url, echo=False, future=True, pool_pre_ping=True, pool_recycle=1800)
 
 
 def _get_engine():
@@ -279,6 +293,18 @@ def _get_engine():
         _engine = _make_engine()
         _SessionLocal = sessionmaker(bind=_engine, expire_on_commit=False)
     return _engine
+
+
+def write_lock(db: Session) -> None:
+    """Khoá ghi cho một giao dịch kiểm tra-rồi-ghi (nhận mã mời, gắn video vào tập...).
+
+    SQLite: BEGIN IMMEDIATE giữ khoá ghi cả tệp. PostgreSQL: một khoá tư vấn chung cho studio,
+    tự nhả khi giao dịch kết thúc — các giao dịch chỉ đọc vẫn chạy song song.
+    """
+    if db.get_bind().dialect.name == "sqlite":
+        db.execute(text("BEGIN IMMEDIATE"))
+    else:
+        db.execute(text("SELECT pg_advisory_xact_lock(7102026)"))
 
 
 @contextmanager
@@ -314,26 +340,38 @@ def init_db() -> None:
 
 
 def _add_missing_columns(engine) -> None:
-    """Thêm cột mới vào bảng đã có từ bản trước (create_all không tự thêm cột)."""
+    """Thêm cột mới vào bảng đã có từ bản trước (create_all không tự thêm cột).
+
+    Kiểu dữ liệu viết theo tên chung rồi đổi theo CSDL: SQLite có BLOB và đúng/sai là 1/0,
+    PostgreSQL dùng BYTEA và TRUE/FALSE.
+    """
     wanted = {
         "characters": {"gender": "VARCHAR(1) DEFAULT ''", "f0": "FLOAT DEFAULT 0",
                        "age": "VARCHAR(1) DEFAULT ''"},
         "studio_members": {"display_name": "VARCHAR(80) NOT NULL DEFAULT ''",
                            "contact_email": "VARCHAR(254) NOT NULL DEFAULT ''",
                            "crew_role": "VARCHAR(80) NOT NULL DEFAULT ''", "bio": "TEXT NOT NULL DEFAULT ''",
-                           "role": "VARCHAR(12) NOT NULL DEFAULT 'member'", "active": "BOOLEAN NOT NULL DEFAULT 1"},
+                           "role": "VARCHAR(12) NOT NULL DEFAULT 'member'", "active": "BOOLEAN NOT NULL DEFAULT {true}"},
         "films": {"owner_id": "INTEGER REFERENCES studio_members(id)", "team_id": "VARCHAR(16) REFERENCES teams(id)",
-                  "cover_jpeg": "BLOB"},
-        "episodes": {"cover_jpeg": "BLOB"},
-        "job_scopes": {"cover_jpeg": "BLOB"},
+                  "cover_jpeg": "{blob}"},
+        "episodes": {"cover_jpeg": "{blob}"},
+        "job_scopes": {"cover_jpeg": "{blob}"},
         "translation_memory": {"scope": "VARCHAR(96) NOT NULL DEFAULT ''"},
     }
+    dialect = dialect_types(engine.dialect.name)
     with engine.begin() as conn:
         for table, cols in wanted.items():
             have = {c["name"] for c in inspect(conn).get_columns(table)}
             for name, ddl in cols.items():
                 if name not in have:
-                    conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}"))
+                    conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl.format(**dialect)}"))
+
+
+def dialect_types(name: str) -> dict:
+    """Từ vựng DDL khác nhau giữa các CSDL cho câu ALTER TABLE nâng cấp."""
+    if name == "postgresql":
+        return {"blob": "BYTEA", "true": "TRUE"}
+    return {"blob": "BLOB", "true": "1"}
 
 
 def _migrate_json(engine) -> None:
@@ -389,3 +427,54 @@ def _migrate_json(engine) -> None:
         log.exception("Failed to migrate films.json")
     finally:
         session.close()
+
+
+# ------------------------------------------------------------------ chuyển từ SQLite
+
+
+def copy_from_sqlite(sqlite_path, engine=None) -> dict:
+    """Chép toàn bộ dữ liệu từ tệp SQLite cũ sang CSDL đang cấu hình (thường là PostgreSQL).
+
+    Chỉ chạy khi CSDL đích chưa có thành viên hay phim nào, để không nhân đôi dữ liệu.
+    Trả về số dòng đã chép theo bảng. Thứ tự bảng theo khoá ngoại; khoá tự tăng của
+    PostgreSQL được đặt lại sau dòng lớn nhất để tài khoản mới không trùng id cũ.
+    """
+    src_path = Path(sqlite_path)
+    if not src_path.is_file():
+        raise FileNotFoundError(f"Không thấy tệp SQLite: {src_path}")
+    engine = engine or _get_engine()
+    if engine.dialect.name == "sqlite" and Path(engine.url.database or "").resolve() == src_path.resolve():
+        raise ValueError("CSDL đích chính là tệp SQLite nguồn; hãy đặt VSUB_DATABASE_URL trỏ sang PostgreSQL.")
+    source = create_engine(f"sqlite:///{src_path}", future=True)
+    Base.metadata.create_all(engine)
+    _add_missing_columns(engine)
+    ordered = [Member, StudioInvite, LoginSession, Team, TeamSeat, Film, Episode, FilmSeat,
+               CollaborationInvite, Character, Voice, TranslationMemory, JobScope, UploadOwner]
+    copied = {}
+    with source.connect() as src, engine.begin() as dst:
+        if dst.execute(Member.__table__.select().limit(1)).first() or dst.execute(Film.__table__.select().limit(1)).first():
+            raise ValueError("CSDL đích đã có dữ liệu; chỉ chép vào CSDL trống.")
+        have = set(inspect(src).get_table_names())
+        for model in ordered:
+            table = model.__table__
+            if table.name not in have:
+                continue
+            src_cols = {c["name"] for c in inspect(src).get_columns(table.name)}
+            cols = [c for c in table.columns if c.name in src_cols]
+            rows = [dict(r._mapping) for r in src.execute(text(
+                f"SELECT {', '.join(c.name for c in cols)} FROM {table.name}"))]
+            for row in rows:
+                for c in cols:
+                    if isinstance(c.type, Boolean) and row[c.name] is not None:
+                        row[c.name] = bool(row[c.name])
+            if rows:
+                dst.execute(table.insert(), rows)
+            copied[table.name] = len(rows)
+            if engine.dialect.name == "postgresql":
+                for c in table.columns:
+                    if c.primary_key and c.autoincrement is not False and isinstance(c.type, Integer)                             and len(table.primary_key.columns) == 1:
+                        dst.execute(text(
+                            f"SELECT setval(pg_get_serial_sequence('{table.name}', '{c.name}'), "
+                            f"COALESCE((SELECT MAX({c.name}) FROM {table.name}), 0) + 1, false)"))
+    source.dispose()
+    return copied

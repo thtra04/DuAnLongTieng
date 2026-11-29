@@ -7,6 +7,7 @@ migrate tự động từ `films.json` cũ sang DB.
 from __future__ import annotations
 
 import json
+import os
 
 import pytest
 from sqlalchemy import create_engine, event
@@ -102,6 +103,10 @@ def kho_json(workdir, monkeypatch):
     # init_db tự dựng engine từ DB_PATH — bỏ engine giả của tmp_db
     monkeypatch.setattr(db_mod, "_engine", None)
     monkeypatch.setattr(db_mod, "_SessionLocal", None)
+    if os.environ.get("VSUB_TEST_DATABASE_URL"):
+        # trên PostgreSQL không có tệp mới: xoá bảng để init_db được "tạo bảng khi chưa có" thật
+        from conftest import _lam_sach_postgres
+        _lam_sach_postgres(db_mod._get_engine())
     try:
         yield workdir
     finally:
@@ -111,7 +116,8 @@ def kho_json(workdir, monkeypatch):
 
 def test_init_db_tao_bang_khi_chua_co(kho_json):
     db_mod.init_db()
-    assert (kho_json / "vsub.db").is_file()
+    if db_mod.database_url().startswith("sqlite"):
+        assert (kho_json / "vsub.db").is_file()
     with get_db() as db:
         assert db.query(Film).count() == 0
 

@@ -145,7 +145,12 @@ def test_database_upgrade_idempotent_with_existing_film(tmp_db):
         s.add(film)
     # The three account tables did not exist in the preceding release.
     for model in (db.LoginSession, db.StudioInvite, db.Member):
-        model.__table__.drop(tmp_db)
+        if tmp_db.dialect.name == "postgresql":
+            # PostgreSQL refuses to drop a table other tables reference; the old release had no such references.
+            with tmp_db.begin() as conn:
+                conn.exec_driver_sql(f"DROP TABLE {model.__tablename__} CASCADE")
+        else:
+            model.__table__.drop(tmp_db)
     db.init_db()
     db.init_db()
     with db.get_db() as s:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import shutil
 import tempfile
 from pathlib import Path
@@ -48,6 +49,20 @@ def studio_client():
         yield client
 
 
+def postgres_url() -> str:
+    """Đặt VSUB_TEST_DATABASE_URL=postgresql+psycopg://... để cả bộ test chạy trên PostgreSQL
+    (CI có một việc riêng như vậy). Bỏ trống thì dùng SQLite tạm như trước."""
+    return os.environ.get("VSUB_TEST_DATABASE_URL", "").strip()
+
+
+def _lam_sach_postgres(engine):
+    """Xoá sạch mọi bảng của CSDL thử, kể cả bảng test tạo bằng SQL tay ngoài metadata."""
+    from sqlalchemy import text
+    with engine.begin() as conn:
+        conn.execute(text("DROP SCHEMA public CASCADE"))
+        conn.execute(text("CREATE SCHEMA public"))
+
+
 @pytest.fixture(autouse=True, scope="session")
 def _db_cach_ly():
     """Cả phiên test dùng DB tạm.
@@ -62,8 +77,11 @@ def _db_cach_ly():
     mp = pytest.MonkeyPatch()
     mp.setattr(db_mod, "DATA_DIR", path)
     mp.setattr(db_mod, "DB_PATH", path / "vsub.db")
+    mp.setattr(db_mod, "DATABASE_URL", postgres_url())
     mp.setattr(db_mod, "_engine", None)
     mp.setattr(db_mod, "_SessionLocal", None)
+    if postgres_url():
+        _lam_sach_postgres(db_mod._get_engine())
     try:
         yield
     finally:
@@ -110,12 +128,23 @@ def _job_cach_ly():
 
 @pytest.fixture
 def tmp_db(workdir, monkeypatch):
-    """SQLite tạm cho mỗi test — không đụng DB thật."""
+    """CSDL trống cho mỗi test — không đụng DB thật.
+
+    SQLite: một tệp tạm trong workdir. PostgreSQL (VSUB_TEST_DATABASE_URL): xoá hết bảng rồi
+    tạo lại trên cùng CSDL thử, nên mỗi test vẫn bắt đầu từ CSDL trống."""
     from sqlalchemy import create_engine, event
     from sqlalchemy.orm import sessionmaker
 
     from backend import db as db_mod
     from backend.db import Base
+
+    if postgres_url():
+        engine = db_mod._get_engine()
+        _lam_sach_postgres(engine)
+        Base.metadata.create_all(engine)
+        monkeypatch.setattr(db_mod, "_SessionLocal", sessionmaker(bind=engine, expire_on_commit=False))
+        yield engine
+        return
 
     db_path = workdir / "test.db"
     engine = create_engine(f"sqlite:///{db_path}", echo=False, future=True)

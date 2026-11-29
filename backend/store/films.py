@@ -17,7 +17,7 @@ import uuid
 from sqlalchemy import func, text
 from sqlalchemy.exc import IntegrityError
 
-from ..db import Episode, Film, JobScope, TeamSeat, get_db
+from ..db import Episode, Film, JobScope, TeamSeat, get_db, write_lock
 
 MAX_NAME = 160
 MAX_EPISODES = 500
@@ -182,7 +182,7 @@ def bind(film_id: str, no: int, job_id: str, *, only_empty=False) -> dict:
     """Gắn một job (đã phân tích xong) vào tập. Một job chỉ thuộc một tập."""
     with get_db() as db:
         if only_empty:
-            db.execute(text("BEGIN IMMEDIATE"))
+            write_lock(db)
             existing = db.get(JobScope, job_id)
             if existing and (existing.parent_id or existing.film_id not in (None, film_id)):
                 raise FilmError("Video đã thuộc dự án khác.")

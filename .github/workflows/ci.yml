@@ -38,3 +38,29 @@ jobs:
         # Vòng for là cú pháp bash; shell mặc định trên runner Windows là PowerShell
         shell: bash
         run: for f in frontend/js/*.js frontend/config.js; do node --check "$f" || exit 1; done
+
+  test-postgres:
+    name: pytest (PostgreSQL 17)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: vidub
+          POSTGRES_PASSWORD: vidub
+          POSTGRES_DB: vidub_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U vidub -d vidub_test"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --group dev
+      - name: Chạy test trên PostgreSQL
+        # Cùng bộ test với SQLite ở trên: lớp CSDL phải cho cùng kết quả trên CSDL triển khai.
+        env:
+          VSUB_TEST_DATABASE_URL: postgresql+psycopg://vidub:vidub@localhost:5432/vidub_test
+        run: uv run python -m pytest tests/ -q -p no:cacheprovider

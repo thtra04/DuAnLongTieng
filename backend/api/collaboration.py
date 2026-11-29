@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import select, text
 
 from ..db import CollaborationInvite, Film, FilmSeat, LoginSession, Member, Team, TeamSeat, get_db
+from ..db import write_lock as _write_lock
 from . import access, auth
 
 router = APIRouter(prefix="/api", tags=["collaboration"])
@@ -14,7 +15,7 @@ ROLES = ("viewer", "editor")
 
 def write_lock(db):
     # Serialize eligibility checks with consuming a code or revoking a membership.
-    db.execute(text("BEGIN IMMEDIATE"))
+    _write_lock(db)
 
 
 def team_access(db, user, tid, manage=False):

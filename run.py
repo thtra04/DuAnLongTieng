@@ -3,11 +3,16 @@
     uv run python run.py                # mở http://127.0.0.1:8000
     uv run python run.py --port 8080    # đổi cổng
     uv run python run.py --no-browser   # không tự mở trình duyệt
+
+CSDL: mặc định SQLite tại data/vsub.db. Dùng PostgreSQL bằng cách đặt
+    VSUB_DATABASE_URL=postgresql+psycopg://vidub:mat_khau@localhost:5432/vidub
+rồi chép dữ liệu cũ một lần:  uv run python run.py --migrate-sqlite data/vsub.db
 """
 
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 import threading
 import time
@@ -23,16 +28,29 @@ for _stream in (sys.stdout, sys.stderr):
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="VSub Studio")
-    ap.add_argument("--host", default="127.0.0.1")
-    ap.add_argument("--port", type=int, default=8000)
+    ap.add_argument("--host", default=os.environ.get("VSUB_HOST", "127.0.0.1"))
+    # Máy chủ cloud (Hugging Face Spaces, Render...) giao cổng qua biến PORT
+    ap.add_argument("--port", type=int, default=int(os.environ.get("PORT") or os.environ.get("VSUB_PORT") or 8000))
     ap.add_argument("--no-browser", action="store_true")
     ap.add_argument("--invite", action="store_true", help="tạo mã mời đăng ký studio, dùng một lần trong 24 giờ")
     ap.add_argument("--make-admin", metavar="USERNAME", help="cấp quyền quản trị cho một tài khoản đã đăng ký")
+    ap.add_argument("--migrate-sqlite", metavar="VSUB_DB",
+                    help="chép dữ liệu từ tệp SQLite cũ (data/vsub.db) sang CSDL trong VSUB_DATABASE_URL")
     ap.add_argument("--ssl-certfile", help="chứng thư HTTPS cho điện thoại qua Wi-Fi")
     ap.add_argument("--ssl-keyfile", help="khóa riêng HTTPS")
     ap.add_argument("--reload", action="store_true", help="tự nạp lại khi sửa code")
     args = ap.parse_args()
 
+    if args.migrate_sqlite:
+        from backend.db import copy_from_sqlite, database_url
+        url = database_url()
+        if url.startswith("sqlite"):
+            ap.error("Hãy đặt VSUB_DATABASE_URL (ví dụ postgresql+psycopg://vidub:...@localhost/vidub) trước khi chép.")
+        copied = copy_from_sqlite(args.migrate_sqlite)
+        for table, n in copied.items():
+            print(f"  {table:<24}{n:>6} dòng")
+        print(f"Đã chép {sum(copied.values())} dòng sang {url.split('@')[-1]}")
+        return
     if args.make_admin:
         from backend.db import Member, get_db, init_db
         init_db()
@@ -76,6 +94,10 @@ def main() -> None:
         reload=args.reload,
         ssl_certfile=args.ssl_certfile,
         ssl_keyfile=args.ssl_keyfile,
+        # Sau máy chủ đệm (Hugging Face Spaces, Render, nginx): tin X-Forwarded-Proto/For từ các địa chỉ
+        # này để biết người dùng vào bằng HTTPS; đặt "*" trên cloud, mặc định chỉ tin máy mình.
+        proxy_headers=True,
+        forwarded_allow_ips=os.environ.get("VSUB_FORWARDED_ALLOW_IPS", "127.0.0.1"),
         log_level="warning",
     )
 

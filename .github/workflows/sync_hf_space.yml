@@ -1,0 +1,31 @@
+name: Đẩy lên Hugging Face Space
+
+# Mỗi lần master đổi, đẩy nguyên mã nguồn lên Space (kiểu Docker). Space tự dựng ảnh từ Dockerfile.
+# Cần hai bí mật trong GitHub → Settings → Secrets: HF_TOKEN (quyền write) và HF_SPACE (dạng user/ten-space).
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    if: ${{ vars.HF_SPACE != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: true
+      - name: Chuẩn bị README của Space
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          cp deploy/huggingface/README_space.md README.md
+          git add README.md
+          git commit -m "README cho Hugging Face Space" --no-verify
+      - name: Đẩy lên Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE: ${{ vars.HF_SPACE }}
+        run: git push --force "https://thtra04:${HF_TOKEN}@huggingface.co/spaces/${HF_SPACE}" HEAD:main

@@ -209,7 +209,12 @@ lưu sau được báo xung đột và phải mở lại để đối chiếu, k
 thuật ngữ học từ kịch bản được tách theo dự án. Khi nâng cấp, **dừng tất cả server cũ** dùng cùng `data`
 trước khi chạy bản mới: tiến trình cũ không thực thi quyền theo nhóm.
 
-SQLite qua SQLAlchemy, tệp `data/vsub.db`, bật khóa ngoại và WAL. Bảng `films`, `episodes`,
+CSDL quan hệ qua SQLAlchemy: **PostgreSQL** khi triển khai nhiều người dùng (đặt
+`VSUB_DATABASE_URL=postgresql+psycopg://user:mk@host:5432/vidub`; compose và bản cloud dùng cách này),
+**SQLite** tệp `data/vsub.db` (khóa ngoại, WAL) khi chạy một máy và trong bộ cài Windows. Chuyển dữ liệu
+SQLite cũ sang PostgreSQL một lần bằng `run.py --migrate-sqlite data/vsub.db`; bộ test chạy trên cả hai
+(CI có việc riêng trên PostgreSQL 17). Hướng dẫn triển khai Neon + Hugging Face Spaces ở
+`deploy/HUONG_DAN_TRIEN_KHAI.md`. Bảng `films`, `episodes`,
 `characters`, `voices`, `translation_memory` giữ dữ liệu nghiệp vụ; `studio_members`, `login_sessions`,
 `studio_invites` lưu thành viên, phiên và mã mời. CSDL không chứa mật khẩu thô, mã mời hay token
 phiên thô. `teams`, `team_members`, `film_members`, `collaboration_invites`, `job_scopes` và
