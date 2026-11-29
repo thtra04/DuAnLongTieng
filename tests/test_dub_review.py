@@ -328,3 +328,16 @@ def test_common_clone_without_a_usable_sample_falls_back_to_a_preset_voice(scene
     assert job.result["dub_stats"]["count"] == 2
     assert [k.get("voice") for k in used] == ["A", "A"] and not any("ref_audio" in k for k in used)
     assert any("Không cắt được mẫu giọng chung" in line for line in job.logs)
+
+
+def test_a_few_ms_of_rounding_overflow_is_trimmed_not_reported(tmp_path):
+    cues = [Cue(0, 1, "Hi", "Chào.", "S1"), Cue(1, 2, "Bye", "Tạm biệt.", "S1")]
+    unit = dubbing.speech_units(cues)[0]
+    _, hard = dubbing.unit_window(cues, unit, 2, 0.0, False)
+    room = round(hard * dubbing.SR)
+    audio = .2 * np.sin(np.arange(room + dubbing.ROUNDING_SLACK) * .02)
+    fitted, _, _, over = dubbing.fit_spoken_unit(audio, cues, unit, 1, tmp_path, "t", 2)
+    assert over == 0 and fitted.size == room
+    audio = .2 * np.sin(np.arange(room + 4 * dubbing.ROUNDING_SLACK) * .02)
+    _, _, _, over = dubbing.fit_spoken_unit(audio, cues, unit, 1, tmp_path, "t2", 2)
+    assert over > 0.05

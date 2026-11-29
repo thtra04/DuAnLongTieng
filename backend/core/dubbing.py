@@ -401,6 +401,8 @@ def _clean_for_tts(text: str, add_stop: bool = True) -> str:
 
 # Đọc lại tối đa bao nhiêu lần khi TTS sinh đoạn dài bất thường
 RUNAWAY_RETRIES = 2
+# Câu đọc dư quá khung không quá ngần này mẫu (20 ms) coi như vừa khít: sai số làm tròn của ffmpeg atempo
+ROUNDING_SLACK = SR // 50
 # Câu dài hơn ngần này ký tự mà đọc lại vẫn loạn thì chẻ đôi theo dấu phẩy rồi đọc từng nửa
 SPLIT_MIN_CHARS = 60
 
@@ -1623,7 +1625,12 @@ def fit_spoken_unit(audio, cues, unit, max_speed, tmpdir, tag, video_duration=0,
             audio, _ = dubfit.stretch_pauses(audio, SR, todo["stretch"])
         if info is not None:
             info["paced"] = paced
-    return audio, start, factor, (audio.size - room) / SR
+    excess = audio.size - room
+    if 0 < excess <= ROUNDING_SLACK:
+        # atempo / cắt lặng làm tròn theo khung mẫu: câu đọc vừa khít khung thì dư vài mili giây.
+        # Cắt phần dư (dưới ngưỡng nghe) thay vì báo "vượt mốc 0,000 s" rồi dừng xuất.
+        audio, excess = audio[:room], 0
+    return audio, start, factor, excess / SR
 
 
 # Mẫu nhân bản đã rút đặc trưng: {mã băm nội dung file mẫu: giọng}. Thiếu bảng này thì engine
