@@ -1,18 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Tông "Ngà" giống giao diện web: nền ngà, chữ nâu đen, điểm nhấn vàng đồng -->
-    <color name="nga_bg">#FAF8F3</color>
-    <color name="nga_bg2">#F1ECE0</color>
-    <color name="nga_ink">#1C1917</color>
-    <color name="nga_muted">#57534E</color>
-    <color name="nga_accent">#A16207</color>
+    <!-- Tông "Champagne sáng" giống bảng màu mặc định của web: nền ngà sáng, chữ nâu xám, nhấn vàng champagne.
+         Thanh trạng thái chỉ là màu lúc khởi động; sau đó app tô theo màu nền của trang (MainActivity.setBars). -->
+    <color name="champ_bg">#FAF7EF</color>
+    <color name="champ_bg2">#F0EADC</color>
+    <color name="champ_ink">#302E26</color>
+    <color name="champ_muted">#5B5A4F</color>
+    <color name="champ_brand">#BC9355</color>
+    <!-- nền biểu tượng app: tối, nút phát ngà và sóng vàng — giống favicon của web -->
+    <color name="icon_bg">#1C1917</color>
 
     <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
-        <item name="android:colorPrimary">@color/nga_ink</item>
-        <item name="android:colorPrimaryDark">@color/nga_ink</item>
-        <item name="android:colorAccent">@color/nga_accent</item>
-        <item name="android:statusBarColor">@color/nga_ink</item>
-        <item name="android:navigationBarColor">@color/nga_bg</item>
-        <item name="android:windowBackground">@color/nga_bg</item>
+        <item name="android:colorPrimary">@color/champ_bg</item>
+        <item name="android:colorPrimaryDark">@color/champ_bg</item>
+        <item name="android:colorAccent">@color/champ_brand</item>
+        <item name="android:statusBarColor">@color/champ_bg</item>
+        <item name="android:navigationBarColor">@color/champ_bg</item>
+        <item name="android:windowBackground">@color/champ_bg</item>
     </style>
 </resources>

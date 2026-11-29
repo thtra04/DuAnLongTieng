@@ -2,12 +2,12 @@
 const THEME_KEY = 'vsub.theme.v1';
 const DEFAULT_APPEARANCE = { theme: 'champagne', accent: '', depth: 'layered', motion: 'system' };
 const THEMES = {
-  champagne: 'Champagne sáng',
+  champagne: 'Champagne sáng', modern: 'Hiện đại', 'modern-dark': 'Hiện đại tối',
   premiere: 'Première', nga: 'Ngà', vang: 'Hoàng kim', rap: 'Rạp chiếu',
   studio: 'Studio', sang: 'Sáng', than: 'Than', toi: 'Đêm',
   hong: 'Hồng baby', mint: 'Bạc hà', tim: 'Oải hương', dao: 'Đào',
 };
-const DARK_THEMES = new Set(['premiere', 'toi', 'than', 'vang', 'rap', 'studio']);
+const DARK_THEMES = new Set(['modern-dark', 'premiere', 'toi', 'than', 'vang', 'rap', 'studio']);
 
 function readTheme() {
   try {

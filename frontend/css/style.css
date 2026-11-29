@@ -656,7 +656,7 @@
 }
 
 /* Bảng tối: để ô chọn, thanh cuộn, hộp màu gốc của trình duyệt cũng vẽ kiểu tối */
-:root[data-theme="toi"], :root[data-theme="than"], :root[data-theme="vang"], :root[data-theme="rap"], :root[data-theme="studio"] { color-scheme: dark; }
+:root[data-theme="modern-dark"], :root[data-theme="toi"], :root[data-theme="than"], :root[data-theme="vang"], :root[data-theme="rap"], :root[data-theme="studio"] { color-scheme: dark; }
 
 /* ---------------------- vật liệu dùng chung cho mọi chủ đề ----------------------
    Giao diện dựng theo ba tầng khối:
@@ -1795,7 +1795,8 @@ body::after {
 .tl-blk[class*=" s"] { background: color-mix(in srgb, var(--c, var(--dim)) 48%, #fff); }
 :root[data-theme="toi"] .tl-blk[class*=" s"], :root[data-theme="than"] .tl-blk[class*=" s"],
 :root[data-theme="vang"] .tl-blk[class*=" s"], :root[data-theme="rap"] .tl-blk[class*=" s"],
-:root[data-theme="studio"] .tl-blk[class*=" s"], :root[data-theme="premiere"] .tl-blk[class*=" s"] { background: var(--c, var(--dim)); }
+:root[data-theme="studio"] .tl-blk[class*=" s"], :root[data-theme="premiere"] .tl-blk[class*=" s"],
+:root[data-theme="modern-dark"] .tl-blk[class*=" s"] { background: var(--c, var(--dim)); }
 .tl-blk.active { outline: 2px solid var(--text); outline-offset: 1px; z-index: 2; }
 .tl-blk:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; z-index: 3; }
 .tl-blk.dragging { cursor: grabbing; opacity: .85; z-index: 4; box-shadow: var(--elev-2); }

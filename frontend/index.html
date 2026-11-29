@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="/css/appearance.css">
 <link rel="stylesheet" href="/css/crew.css">
 <link rel="stylesheet" href="/css/admin.css">
+<link rel="stylesheet" href="/css/modern.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23151009'/><rect x='1.5' y='1.5' width='29' height='29' rx='6.5' fill='none' stroke='%23dbb15c' stroke-width='1.5'/><path d='M13 10.5v11l9-5.5z' fill='%23e2b659'/></svg>">
 </head>
 <body>
@@ -104,6 +105,11 @@
     <h1>VSub <em>Studio.</em></h1>
     <p>Không gian biên tập lời thoại, phụ đề và giọng nhân vật.</p>
     <div class="film-study" aria-hidden="true"><svg viewBox="0 0 300 178"><use href="#film-still"/></svg></div>
+    <ul class="access-points">
+      <li><svg class="i" aria-hidden="true"><use href="#i-captions"/></svg> Tự nghe lời thoại, ra phụ đề khớp giờ</li>
+      <li><svg class="i" aria-hidden="true"><use href="#i-languages"/></svg> Dịch theo mạch cả phim, giữ đúng tên riêng</li>
+      <li><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg> Lồng tiếng Việt, mỗi nhân vật một giọng</li>
+    </ul>
     <span class="access-folio">01 &nbsp; / &nbsp; PHIÊN LÀM VIỆC</span>
   </div>
   <form id="accessForm" class="access-form" method="post">
@@ -142,8 +148,20 @@
       <a class="btn sm ghost" href="#teams">Nhóm của tôi</a>
       <a class="btn sm ghost hide" href="#admin" data-admin-link>Quản trị</a>
       <button class="btn sm ghost" data-appearance-open type="button" aria-haspopup="dialog" aria-controls="appearancePanel"><svg class="i" aria-hidden="true"><use href="#i-palette"/></svg> Giao diện</button>
+      <button class="btn sm ghost" type="button" data-sign-out title="Đăng xuất khỏi thiết bị này"><svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg> Đăng xuất</button>
     </div>
   </header>
+
+  <section class="hero" aria-labelledby="heroTitle">
+    <span class="hero-chip"><b>AI</b> Phụ đề · Dịch · Lồng tiếng</span>
+    <h2 id="heroTitle">Dịch và lồng tiếng video <span>chỉ trong vài bước</span></h2>
+    <p>Tải video lên hoặc dán link — VSub tự nghe lời thoại, dịch sang tiếng Việt, rồi cho bạn sửa từng câu và xuất phụ đề hay video lồng tiếng.</p>
+    <ul class="hero-points">
+      <li><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg> Hơn 40 ngôn ngữ</li>
+      <li><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg> Đọc phụ đề có sẵn trên hình</li>
+      <li><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg> Xuất .srt, video nung chữ, video lồng tiếng</li>
+    </ul>
+  </section>
 
   <nav class="stepper" aria-label="Các bước thực hiện">
     <button class="step-btn active" data-step="1"><span class="num">1</span>

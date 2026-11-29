@@ -20,9 +20,15 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.WindowInsetsController;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
 import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.URLUtil;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -58,12 +64,25 @@ public class MainActivity extends Activity {
     private static final int REQ_STORAGE = 2;
     private static final int DEFAULT_PORT = 8000;
 
-    private static final int BG = 0xFFFAF8F3;
-    private static final int BG2 = 0xFFF1ECE0;
-    private static final int INK = 0xFF1C1917;
-    private static final int MUTED = 0xFF57534E;
-    private static final int ACCENT = 0xFFA16207;
-    private static final int DANGER = 0xFFB42318;
+    // Tông "Champagne sáng" — bảng màu mặc định của giao diện web (frontend/css/appearance.css)
+    private static final int BG = 0xFFFAF7EF;
+    private static final int BG2 = 0xFFF0EADC;
+    private static final int INK = 0xFF302E26;
+    private static final int MUTED = 0xFF5B5A4F;
+    private static final int BRAND = 0xFFBC9355;
+    private static final int BRAND_2 = 0xFFEFD6A4;
+    private static final int BRAND_TEXT = 0xFF765122;
+    private static final int ON_BRAND = 0xFF2B2114;
+    private static final int STROKE = 0x45765122;
+    private static final int ACCENT = BRAND;
+    private static final int DANGER = 0xFFA8203F;
+
+    /** Thanh trạng thái / điều hướng của máy lấy màu nền của trang (meta theme-color). */
+    private static final String WATCH_THEME =
+            "(function(){var m=document.querySelector('meta[name=\"theme-color\"]');"
+            + "if(!m||!window.VSubApp||window.__vsubBars)return;window.__vsubBars=1;"
+            + "var send=function(){VSubApp.setBars(m.content||'')};send();"
+            + "new MutationObserver(send).observe(m,{attributes:true});})();";
 
     private SharedPreferences prefs;
     private WebView web;
@@ -91,6 +110,7 @@ public class MainActivity extends Activity {
         setup = buildSetup();
         root.addView(setup, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
+        setBars(BG);
 
         server = prefs.getString(KEY_SERVER, null);
         if (server == null) {
@@ -113,9 +133,19 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
-        s.setUserAgentString(s.getUserAgentString() + " VSubStudioAndroid/1.1");
+        s.setUserAgentString(s.getUserAgentString() + " VSubStudioAndroid/1.2");
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(w, false);
+        // Chỉ một việc: đổi màu thanh hệ thống. WebView chỉ mở trang của studio (link ngoài mở bằng
+        // trình duyệt của máy), nên không trang lạ nào gọi được cầu nối này.
+        w.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public void setBars(String css) {
+                if (css == null || !css.trim().matches("#[0-9a-fA-F]{6}")) return;
+                int color = Color.parseColor(css.trim());
+                runOnUiThread(() -> MainActivity.this.setBars(color));
+            }
+        }, "VSubApp");
 
         w.setWebViewClient(new WebViewClient() {
             @Override
@@ -141,6 +171,7 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 bar.setVisibility(View.GONE);
+                if (isStudioUrl(Uri.parse(url))) view.evaluateJavascript(WATCH_THEME, null);
             }
         });
 
@@ -192,6 +223,8 @@ public class MainActivity extends Activity {
     private void showWeb() {
         setup.setVisibility(View.GONE);
         web.setVisibility(View.VISIBLE);
+        web.evaluateJavascript("(function(){var m=document.querySelector('meta[name=\"theme-color\"]');"
+                + "if(m&&window.VSubApp)VSubApp.setBars(m.content||'');})();", null);
     }
 
     // ------------------------------------------------------------------ Tải video kết quả
@@ -252,20 +285,29 @@ public class MainActivity extends Activity {
         LinearLayout poster = new LinearLayout(this);
         poster.setOrientation(LinearLayout.VERTICAL);
         poster.setPadding(dp(22), dp(20), dp(22), dp(24));
+        // Giống tấm "poster" ở màn đăng nhập web: giấy ngà ngả xanh, chữ có chân, "Studio." nghiêng màu đồng
         GradientDrawable cover = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0xFF423B2C, 0xFF232821});
+                new int[]{0xFFFFFBEF, 0xFFEFE3CB, 0xFFE1E8DA});
         cover.setCornerRadius(dp(18));
+        cover.setStroke(dp(1), STROKE);
         poster.setBackground(cover);
-        TextView folio = text("VS  /  PHÒNG HẬU KỲ", 12, 0xFFEDC78E, true);
+        TextView folio = text("VS  /  PHÒNG HẬU KỲ", 12, INK, true);
+        folio.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
         folio.setLetterSpacing(.12f);
         poster.addView(folio);
-        TextView logo = text("VSub Studio.", 40, BG, false);
-        logo.setTypeface(Typeface.SERIF, Typeface.ITALIC);
-        logo.setPadding(0, dp(12), 0, dp(5));
+        SpannableString name = new SpannableString("VSub Studio.");
+        name.setSpan(new StyleSpan(Typeface.ITALIC), 5, name.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        name.setSpan(new ForegroundColorSpan(BRAND_TEXT), 5, name.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        TextView logo = text("", 40, INK, false);
+        logo.setText(name);
+        logo.setTypeface(Typeface.SERIF);
+        logo.setLetterSpacing(-.03f);
+        logo.setPadding(0, dp(14), 0, dp(6));
         poster.addView(logo);
-        poster.addView(text("Biên tập phụ đề và lời thoại ngay trên điện thoại.", 15, BG2, false));
+        poster.addView(text("Biên tập phụ đề và lời thoại ngay trên điện thoại.", 15, MUTED, false));
         box.addView(poster);
-        TextView step = text("01   /   KẾT NỐI MÁY CHỦ", 12, ACCENT, true);
+        TextView step = text("01   /   KẾT NỐI MÁY CHỦ", 12, BRAND_TEXT, true);
+        step.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
         step.setLetterSpacing(.10f);
         step.setPadding(0, dp(28), 0, dp(12));
         box.addView(step);
@@ -280,7 +322,7 @@ public class MainActivity extends Activity {
         address.setTextColor(INK);
         address.setContentDescription("Địa chỉ máy chủ VSub Studio");
         address.setPadding(dp(14), dp(12), dp(14), dp(12));
-        address.setBackground(round(Color.WHITE, 0x4D574623));
+        address.setBackground(round(0xFFFFFDF7, STROKE));
         address.setOnEditorActionListener((v, id, ev) -> {
             if (id == EditorInfo.IME_ACTION_GO
                     || (ev != null && ev.getKeyCode() == KeyEvent.KEYCODE_ENTER && ev.getAction() == KeyEvent.ACTION_DOWN)) {
@@ -301,9 +343,13 @@ public class MainActivity extends Activity {
         go.setText("Tiếp tục đến đăng nhập");
         go.setAllCaps(false);
         go.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
-        go.setTextColor(BG);
+        go.setTextColor(ON_BRAND);
         go.setTypeface(Typeface.DEFAULT_BOLD);
-        go.setBackground(round(INK, INK));
+        // Nút chính vàng champagne chuyển sắc như "Vào studio" trên web
+        GradientDrawable gold = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{BRAND, BRAND_2});
+        gold.setCornerRadius(dp(14));
+        go.setBackground(gold);
+        go.setStateListAnimator(null);
         go.setOnClickListener(v -> connect());
         LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(-1, dp(52));
         gp.topMargin = dp(16);
@@ -318,7 +364,7 @@ public class MainActivity extends Activity {
                 14, MUTED, false);
         help.setLineSpacing(0, 1.25f);
         help.setPadding(dp(16), dp(14), dp(16), dp(14));
-        help.setBackground(round(BG2, BG2));
+        help.setBackground(round(BG2, STROKE));
         LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(-1, -2);
         hp.topMargin = dp(28);
         box.addView(help, hp);
@@ -326,6 +372,8 @@ public class MainActivity extends Activity {
         ScrollView scroll = new ScrollView(this);
         scroll.setBackgroundColor(BG);
         scroll.setFillViewport(true);
+        // Điều khiển bằng phím (bàn phím rời, remote): Android phủ lớp xám "đang chọn" lên cả màn hình
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) scroll.setDefaultFocusHighlightEnabled(false);
         scroll.addView(box);
         return scroll;
     }
@@ -334,6 +382,7 @@ public class MainActivity extends Activity {
         web.setVisibility(View.GONE);
         bar.setVisibility(View.GONE);
         setup.setVisibility(View.VISIBLE);
+        setBars(BG);
         String s = server != null ? server : prefs.getString(KEY_SERVER, "");
         address.setText(s == null ? "" : s);
         address.setSelection(address.getText().length());
@@ -414,6 +463,26 @@ public class MainActivity extends Activity {
     }
 
     // ------------------------------------------------------------------ Tiện ích
+
+    /** Tô thanh trạng thái và thanh điều hướng bằng màu nền trang; nền sáng thì biểu tượng tối. */
+    private void setBars(int color) {
+        getWindow().setStatusBarColor(color);
+        getWindow().setNavigationBarColor(color);
+        double lum = (0.299 * Color.red(color) + 0.587 * Color.green(color) + 0.114 * Color.blue(color)) / 255;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            // Android 11+: cờ SYSTEM_UI_FLAG_LIGHT_* cũ không còn tác dụng, phải dùng WindowInsetsController
+            int both = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                    | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            // getDecorView() dựng cửa sổ nếu chưa có; gọi getInsetsController() trước đó là NullPointerException
+            WindowInsetsController c = getWindow().getDecorView().getWindowInsetsController();
+            if (c != null) c.setSystemBarsAppearance(lum > 0.6 ? both : 0, both);
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            int flags = getWindow().getDecorView().getSystemUiVisibility();
+            int light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) light |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            getWindow().getDecorView().setSystemUiVisibility(lum > 0.6 ? flags | light : flags & ~light);
+        }
+    }
 
     private TextView text(String s, int sp, int color, boolean bold) {
         TextView t = new TextView(this);

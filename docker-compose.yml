@@ -9,7 +9,10 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
     volumes:
-      - vsub-data:/data
+      # Dùng chung thư mục data trên máy (video, job, model đã tải) thay cho ổ riêng của Docker:
+      # không phải chép hàng chục GB, và bản chạy ngoài Docker vẫn thấy cùng dữ liệu.
+      # Muốn tách hẳn khỏi máy thì đổi lại thành:  - vsub-data:/data
+      - ./data:/data
     environment:
       - VSUB_DATA_DIR=/data
       # Docker's bridge is the TCP peer even when the host only publishes to loopback.

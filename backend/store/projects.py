@@ -23,7 +23,7 @@ from tempfile import NamedTemporaryFile
 from pathlib import Path
 
 from . import characters, films, series
-from ..config import JOB_DIR, UPLOAD_DIR
+from ..config import JOB_DIR, UPLOAD_DIR, localize_state
 from ..core.dub_takes import AuditionTakes
 from ..db import JobScope, UploadOwner, get_db
 
@@ -134,7 +134,7 @@ def _read_state(job_id: str) -> tuple[Path, dict] | None:
         return None
     if not isinstance(state, dict):
         return None
-    return folder, state
+    return folder, localize_state(state)
 
 
 def summary(job_id: str) -> dict | None:

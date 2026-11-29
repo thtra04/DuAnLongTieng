@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import FileResponse
 from starlette.concurrency import run_in_threadpool
 
-from ..config import JOB_DIR, UPLOAD_DIR
+from ..config import JOB_DIR, UPLOAD_DIR, localize_state
 from ..core import diarize, dub_review, pipeline, translate, workspaces
 from ..core.jobs import create_job, get_job, run_in_thread
 from ..core.subtitles import Cue
@@ -151,7 +151,7 @@ async def render(job_id: str, payload: dict, user=Depends(auth.member)) -> dict:
     state_path = JOB_DIR / job_id / "state.json" if job_id else None
 
     if state_path and state_path.exists():
-        state = json.loads(state_path.read_text(encoding="utf-8"))
+        state = localize_state(json.loads(state_path.read_text(encoding="utf-8")))
         # File video có thể đã bị xoá dù state.json còn.
         # Phải kiểm chuỗi rỗng riêng: Path("") ra "." mà "." thì luôn tồn tại.
         saved = state.get("video_path") or ""
@@ -273,7 +273,7 @@ async def retranslate(job_id: str, payload: dict, user=Depends(auth.member)) -> 
     state_path = JOB_DIR / job_id / "state.json" if job_id else None
     if not state_path or not state_path.exists():
         raise HTTPException(410, "Dự án không còn trên máy chủ. Hãy chạy lại từ bước 1.")
-    state = json.loads(state_path.read_text(encoding="utf-8"))
+    state = localize_state(json.loads(state_path.read_text(encoding="utf-8")))
     projects.check_revision(state.get("cues") or [], cfg.get("revision"))
     if not (cfg.get("target_lang") or state.get("target_lang")):
         raise HTTPException(400, "Chưa chọn ngôn ngữ đích.")

@@ -48,6 +48,35 @@ TOOLS_DIR = ROOT / "tools"
 for _d in (DATA_DIR, UPLOAD_DIR, JOB_DIR, MODEL_DIR):
     _d.mkdir(parents=True, exist_ok=True)
 
+
+def relocate(saved: str) -> str:
+    """Đường dẫn file đã ghi trong state.json, đổi về thư mục dữ liệu đang dùng nếu nó đã dời chỗ.
+
+    state.json lưu đường dẫn tuyệt đối lúc tạo. Cùng thư mục data mở bằng máy khác (vd. Docker gắn
+    D:/.../data vào /data) thì "D:/.../data/uploads/ab12/phim.mp4" (ghi kiểu Windows) không còn: lấy phần từ
+    uploads/ hoặc jobs/ trở đi, ghép vào thư mục hiện tại. Không thấy file thì trả nguyên chuỗi cũ.
+    """
+    if not saved or Path(saved).is_file():
+        return saved
+    parts = [p for p in saved.replace("\\", "/").split("/") if p]
+    for i in range(len(parts) - 1, -1, -1):
+        base = {"uploads": UPLOAD_DIR, "jobs": JOB_DIR}.get(parts[i])
+        if base is not None and i + 1 < len(parts):
+            moved = base.joinpath(*parts[i + 1:])
+            return str(moved) if moved.is_file() else saved
+    return saved
+
+
+def localize_state(state: dict) -> dict:
+    """Sửa các đường dẫn video trong state.json đọc từ đĩa (xem relocate)."""
+    if isinstance(state, dict):
+        if state.get("video_path"):
+            state["video_path"] = relocate(state["video_path"])
+        cfg = state.get("cfg")
+        if isinstance(cfg, dict) and cfg.get("video_path"):
+            cfg["video_path"] = relocate(cfg["video_path"])
+    return state
+
 # Kích thước file upload tối đa (bytes) — 4 GB
 MAX_UPLOAD_BYTES = int(os.environ.get("VSUB_MAX_UPLOAD", 4 * 1024**3))
 
