@@ -200,6 +200,8 @@ class Member(Base):
     active = Column(Boolean, nullable=False, server_default="1")
     password_hash = Column(String(200), nullable=False)
     created = Column(Float, nullable=False)
+    # Diện mạo, tuỳ chọn dịch, việc đang chạy dở — JSON, để điện thoại và máy tính dùng chung
+    settings = Column(Text, nullable=False, server_default="")
 
 
 class LoginSession(Base):
@@ -351,7 +353,8 @@ def _add_missing_columns(engine) -> None:
         "studio_members": {"display_name": "VARCHAR(80) NOT NULL DEFAULT ''",
                            "contact_email": "VARCHAR(254) NOT NULL DEFAULT ''",
                            "crew_role": "VARCHAR(80) NOT NULL DEFAULT ''", "bio": "TEXT NOT NULL DEFAULT ''",
-                           "role": "VARCHAR(12) NOT NULL DEFAULT 'member'", "active": "BOOLEAN NOT NULL DEFAULT {true}"},
+                           "role": "VARCHAR(12) NOT NULL DEFAULT 'member'", "active": "BOOLEAN NOT NULL DEFAULT {true}",
+                           "settings": "TEXT NOT NULL DEFAULT ''"},
         "films": {"owner_id": "INTEGER REFERENCES studio_members(id)", "team_id": "VARCHAR(16) REFERENCES teams(id)",
                   "cover_jpeg": "{blob}"},
         "episodes": {"cover_jpeg": "{blob}"},

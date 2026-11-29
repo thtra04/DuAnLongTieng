@@ -21,6 +21,7 @@
     applyAppearance();
     sync();
     try { localStorage.setItem(THEME_KEY, JSON.stringify(appearance)); } catch { /* session only */ }
+    pushSettings({ appearance });
   }
 
   theme.addEventListener('change', () => update({ theme: theme.value, accent: '' }));
@@ -36,5 +37,6 @@
     const r = panel.getBoundingClientRect();
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) panel.close();
   });
+  window.syncAppearanceUi = sync;
   sync();
 })();

@@ -170,3 +170,32 @@ def test_loopback_only_docker_publish_still_requires_membership(web, monkeypatch
     monkeypatch.setenv("VSUB_LOOPBACK_PUBLISHED", "1")
     assert web.get("http://127.0.0.1/api/films").status_code == 401
     assert web.get("http://studio.test/api/films").status_code == 403
+
+
+def test_cai_dat_di_theo_tai_khoan_giua_cac_thiet_bi(web):
+    """Đổi bảng màu trên máy tính thì điện thoại (phiên đăng nhập khác) thấy y hệt; mỗi phần ghép
+    riêng nên máy này lưu tuỳ chọn dịch không xoá bảng màu máy kia vừa đổi; API key không lưu."""
+    creds = {"username": "dong-bo", "password": "studio-test-password"}
+    assert web.get("/api/auth/settings").status_code == 401
+    assert web.post("/api/auth/register", json={**creds, "invite": auth.issue_invite()}).status_code == 201
+    fresh = web.get("/api/auth/settings").json()
+    assert fresh["updated"] == 0 and fresh["settings"] == {"appearance": None, "prefs": None, "active_job": None}
+
+    look = {"theme": "toi", "accent": "#ff8800", "depth": "flat", "motion": "system"}
+    assert web.put("/api/auth/settings", json={"appearance": look}).status_code == 200
+    with TestClient(app, base_url="https://studio.test") as phone:
+        assert phone.post("/api/auth/login", json=creds).status_code == 200
+        assert phone.get("/api/auth/settings").json()["settings"]["appearance"] == look
+        job = {"jobId": "abc123", "payload": {"source_type": "file", "api_key": "sk-bi-mat", "hf_token": "x"}}
+        r = phone.put("/api/auth/settings", json={"prefs": {"tgt": "en"}, "active_job": job})
+        assert r.status_code == 200
+    got = web.get("/api/auth/settings").json()
+    assert got["settings"]["appearance"] == look                    # không bị phần kia ghi đè
+    assert got["settings"]["prefs"] == {"tgt": "en"}
+    assert got["settings"]["active_job"] == {"jobId": "abc123", "payload": {"source_type": "file"}}
+    with db.get_db() as s:
+        assert "sk-bi-mat" not in s.query(db.Member).filter_by(username="dong-bo").one().settings
+    assert web.put("/api/auth/settings", json={"active_job": None}).json()["settings"]["active_job"] is None
+    assert web.put("/api/auth/settings", json={}).status_code == 400
+    assert web.put("/api/auth/settings", json={"prefs": "chuỗi"}).status_code == 400
+    assert web.put("/api/auth/settings", json={"prefs": {"glossary": "x" * 70_000}}).status_code == 413

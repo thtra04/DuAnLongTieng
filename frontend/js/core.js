@@ -48,12 +48,15 @@ function saveJobRecovery(payload) {
     // Bí mật không được nằm trong localStorage — nó sống qua cả lần đóng trình duyệt
     delete safe.api_key;
     delete safe.hf_token;
-    localStorage.setItem(accountKey(RECOVERY_KEY), JSON.stringify({ jobId: S.jobId, payload: safe }));
+    const active_job = { jobId: S.jobId, payload: safe };
+    localStorage.setItem(accountKey(RECOVERY_KEY), JSON.stringify(active_job));
+    pushSettings({ active_job });
   } catch { }
 }
 
 function clearJobRecovery() {
   try { localStorage.removeItem(accountKey(RECOVERY_KEY)); } catch { }
+  pushSettings({ active_job: null });
 }
 
 async function restoreJobRecovery() {

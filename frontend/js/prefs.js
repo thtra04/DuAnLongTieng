@@ -4,7 +4,7 @@
 const PREF_KEY = 'vsub.prefs.v1';
 function savePrefs() {
   try {
-    localStorage.setItem(accountKey(PREF_KEY), JSON.stringify({
+    const prefs = {
       engine: S.engine,
       tgt: $('#tgtLang').value,
       src: $('#srcLang').value,
@@ -16,7 +16,9 @@ function savePrefs() {
       translationMode: $('#translationMode').value,
       glossary: $('#glossary').value,
       budgetLoop: $('#budgetLoop').checked,
-    }));
+    };
+    localStorage.setItem(accountKey(PREF_KEY), JSON.stringify(prefs));
+    pushSettings({ prefs });
   } catch { }
 }
 function restorePrefs() {

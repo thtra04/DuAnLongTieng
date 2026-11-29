@@ -51,6 +51,7 @@ async function enterStudio(user) {
   if (user.role === 'admin' && !location.hash) history.replaceState(null, '', '#admin');
   if (user.role !== 'admin' && location.hash === '#admin') history.replaceState(null, '', '#studio');
   syncProfileView();
+  await pullSettings();   // cài đặt của tài khoản (máy khác vừa đổi) trước khi đổ vào form
   await boot();
   refreshMemoryInfo();
 }
@@ -78,7 +79,8 @@ accessForm.addEventListener('submit', async e => {
 $$('[data-sign-out]').forEach(b => b.addEventListener('click', async () => {
   try {
     await api('/api/auth/logout', {method:'POST'});
-    clearJobRecovery(); localStorage.removeItem(accountKey(PREF_KEY));
+    // Đăng xuất một máy chỉ dọn máy đó — việc đang chạy và tuỳ chọn trên tài khoản vẫn giữ
+    clearJobRecovery(); localStorage.removeItem(accountKey(PREF_KEY)); dropPendingSettings();
     history.replaceState(null, '', location.pathname + location.search);
     location.reload();
   } catch (err) { toast(err.message, 'err'); }

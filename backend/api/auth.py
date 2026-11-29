@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import json
 import os
 import re
 import secrets
@@ -222,3 +223,55 @@ def logout(request: Request, response: Response):
         db.query(LoginSession).filter_by(digest=digest(request.cookies.get(COOKIE, ""))).delete()
     response.delete_cookie(COOKIE, httponly=True, secure=request.url.scheme == "https", samesite="strict")
     return {"ok": True}
+
+
+# ------------------------------------------------------- cài đặt theo tài khoản
+# Mỗi phần lưu riêng và ghép ở máy chủ: điện thoại đổi bảng màu không xoá tuỳ chọn dịch máy tính vừa lưu.
+SETTING_PARTS = ("appearance", "prefs", "active_job")
+SETTING_LIMIT = 64_000                      # ký tự JSON mỗi phần (bảng thuật ngữ có thể dài)
+SECRET_KEYS = {"api_key", "hf_token", "password", "token"}
+
+
+def _scrub(value):
+    """Bí mật (API key, token) không bao giờ được lưu sang thiết bị khác."""
+    if isinstance(value, dict):
+        return {k: _scrub(v) for k, v in value.items() if k not in SECRET_KEYS}
+    if isinstance(value, list):
+        return [_scrub(v) for v in value]
+    return value
+
+
+def read_settings(user):
+    try:
+        data = json.loads(user.settings or "{}")
+    except ValueError:
+        data = {}
+    return data if isinstance(data, dict) else {}
+
+
+@router.get("/settings", dependencies=[Depends(transport)])
+def get_settings(request: Request, response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    with get_db() as db:
+        data = read_settings(session_member(request, db))
+        return {"settings": {k: data.get(k) for k in SETTING_PARTS}, "updated": data.get("updated", 0)}
+
+
+@router.put("/settings", dependencies=[Depends(transport)])
+def put_settings(payload: dict, request: Request):
+    parts = {k: payload[k] for k in SETTING_PARTS if k in payload}
+    if not parts:
+        raise HTTPException(400, "Không có cài đặt để lưu.")
+    for key, value in parts.items():
+        if value is not None and not isinstance(value, dict):
+            raise HTTPException(400, f"Cài đặt {key} phải là đối tượng JSON.")
+        parts[key] = _scrub(value)
+        if len(json.dumps(parts[key], ensure_ascii=False)) > SETTING_LIMIT:
+            raise HTTPException(413, f"Cài đặt {key} quá lớn.")
+    with get_db() as db:
+        user = session_member(request, db)
+        data = read_settings(user)
+        data.update(parts)
+        data["updated"] = time.time()
+        user.settings = json.dumps(data, ensure_ascii=False)
+        return {"settings": {k: data.get(k) for k in SETTING_PARTS}, "updated": data["updated"]}
