@@ -372,6 +372,9 @@ async function giveSource(f, ep) {
   S.target = { filmId: f.id, filmName: f.name, no: ep.no };
   renderTargetBar();
   goStep(1);
+  // Ô nguồn nằm dưới thư viện phim; goStep(1) cuộn lên đầu trang nên người
+  // dùng không thấy gì đổi. Cuộn tới thanh "Đang làm tập…" ngay trên ô nguồn.
+  $('#targetBar').scrollIntoView({ behavior: uiScrollBehavior(), block: 'start' });
 
   if (!f.url) {
     setSource('file');
@@ -382,17 +385,23 @@ async function giveSource(f, ep) {
   $('#urlInput').value = f.url;
   $('#urlInput').dispatchEvent(new Event('input', { bubbles: true }));
   const info = await inspectLink();
-  if (!info) return;
-  if (info.multi) {
-    const el = $(`.part[data-part="${ep.no}"]`);
-    if (el) {
-      el.click();
-      el.scrollIntoView({ behavior: uiScrollBehavior(), block: 'center' });
-      toast(`Đã chọn phần ${ep.no} — bấm "Tiếp tục →".`, 'ok', 6000);
-      return;
-    }
-    toast(`Link không có phần ${ep.no} — chọn phần khác trong danh sách.`, 'warn', 8000);
+  if (!info) {
+    toast(`Không đọc được link của bộ "${f.name}" — xem lỗi ngay dưới ô link, sửa link hoặc chọn file từ máy.`,
+      'err', 9000);
+    return;
   }
+  if (!info.multi) {
+    toast(`Đã dán link cho tập ${ep.no} — bấm "Tiếp tục →".`, 'ok', 6000);
+    return;
+  }
+  const el = $(`.part[data-part="${ep.no}"]`);
+  if (el) {
+    el.click();
+    el.scrollIntoView({ behavior: uiScrollBehavior(), block: 'center' });
+    toast(`Đã chọn phần ${ep.no} — bấm "Tiếp tục →".`, 'ok', 6000);
+    return;
+  }
+  toast(`Link không có phần ${ep.no} — chọn phần khác trong danh sách.`, 'warn', 8000);
 }
 
 function renderTargetBar() {

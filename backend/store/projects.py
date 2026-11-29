@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import shutil
 import threading
 from collections.abc import Iterator
@@ -33,7 +34,16 @@ _PICTURE_VIDEO_EXT = {".mp4", ".m4v", ".mov", ".mkv", ".webm", ".avi", ".flv", "
 _INTERNAL = {
     "state.json", "render.json", "burn.ass", "audio.wav", "dub.wav",
     "voice_ref.wav", "_soft.srt",
+    # tách giọng / lồng tiếng để lại trong thư mục job — không phải file người dùng xuất
+    "vocals.wav", "no_vocals.wav", "vocals.part.wav", "no_vocals.part.wav",
+    "mix44.wav", "preview.wav", "_energy.wav", "_pitch.wav", "kich_ban_long_tieng.txt",
 }
+# Mẫu giọng từng vai (voice_ref_S1.wav…) và file tạm khi cắt mẫu (.try.wav, .piece.wav)
+_INTERNAL_PATTERN = re.compile(r"^voice_ref_.+\.wav$|\.(try|piece)\.wav$", re.I)
+
+
+def _is_internal(name: str) -> bool:
+    return name in _INTERNAL or bool(_INTERNAL_PATTERN.search(name))
 _script_lock = threading.Lock()
 
 
@@ -92,7 +102,7 @@ def _output_paths(job_id: str) -> list[Path]:
         if not folder.is_dir():
             continue
         for path in sorted(folder.glob("*")):
-            if not path.is_file() or path.name in _INTERNAL:
+            if not path.is_file() or _is_internal(path.name):
                 continue
             if path.suffix.lower() not in _OUTPUT_EXT:
                 continue

@@ -42,6 +42,28 @@ def test_chu_khong_khop_thi_noi_suy_chu_khong_bo():
         assert b.start >= a.start
 
 
+def test_chu_thai_viet_lien_van_canh_dung_moc():
+    """Tiếng Thái không cách giữa các từ: mỗi câu người dùng là một "từ", Whisper trả từng mẩu vài
+    chữ. So theo từ thì không mẩu nào trùng và câu đầu bị kéo về 0 s (đo thật: lệch 29,7 s)."""
+    asr = words(("สค", 29.7, 30.1), ("รั", 30.1, 30.6),
+                ("ชอบ", 31.8, 32.1), ("กัน", 32.1, 32.3), ("ลูก", 32.3, 32.5),
+                ("สวัส", 33.3, 34.0), ("ดีครับ", 34.0, 37.1))
+    out = align_text("สครั\nชอบกันลูก\nสวัสดีครับ", asr, total_duration=105)
+
+    assert [c.text for c in out] == ["สครั", "ชอบกันลูก", "สวัสดีครับ"]
+    assert out[0].start == pytest.approx(29.7, abs=0.01)
+    assert out[1].start == pytest.approx(31.8, abs=0.01)
+    assert out[2].start == pytest.approx(33.3, abs=0.01)
+    assert out[2].end == pytest.approx(37.1, abs=0.01)
+
+
+def test_chu_han_canh_theo_ky_tu():
+    asr = words(("你好", 2.0, 2.6), ("世", 6.0, 6.3), ("界", 6.3, 6.8))
+    out = align_text("你好。\n世界。", asr, total_duration=10)
+    assert out[0].start == pytest.approx(2.0, abs=0.01)
+    assert out[1].start == pytest.approx(6.0, abs=0.01)
+
+
 def test_khong_co_timestamp_thi_chia_deu():
     out = align_text("Một. Hai. Ba. Bốn.", [], total_duration=8)
     assert len(out) == 4

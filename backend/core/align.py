@@ -24,6 +24,26 @@ def _tokenize(text: str) -> list[str]:
     return [t for t in re.split(r"\s+", text.strip()) if t]
 
 
+# Chữ viết liền không cách giữa các từ: Thái, Lào, Miến, Khmer, Hán / Nhật / Hàn
+_UNSPACED_RE = re.compile(r"[฀-໿က-႟ក-៿぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]")
+
+
+def _unspaced(text: str) -> bool:
+    letters = [c for c in text if not c.isspace()]
+    return bool(letters) and sum(1 for c in letters if _UNSPACED_RE.match(c)) / len(letters) > 0.3
+
+
+def _units(text: str, by_char: bool) -> list[str]:
+    """Đơn vị để so khớp: từng từ (cách nhau bằng dấu cách) hoặc từng ký tự.
+
+    Chữ Thái / Hán viết liền: cả câu là một "từ", còn Whisper trả từng mẩu vài chữ. So theo từ thì
+    gần như không mẩu nào trùng — đo thật (The Rules EP5 cắt 1m45, dán đúng lời tiếng Thái Whisper
+    nghe được) câu đầu bị đặt ở 0–9 s thay vì 29,7 s. So theo ký tự thì khớp.
+    """
+    raw = list(text) if by_char else _tokenize(text)
+    return [n for n in (_norm(t) for t in raw) if n]
+
+
 def align_text(
     user_text: str,
     asr_words: list[dict],
@@ -40,21 +60,20 @@ def align_text(
     if not asr_words:
         return _even_split(sentences, total_duration, max_chars, max_dur)
 
+    by_char = _unspaced(user_text)
+
     # Token của người dùng, kèm chỉ số câu
     user_tokens: list[str] = []
     token_sent: list[int] = []
     for si, sent in enumerate(sentences):
-        for tok in _tokenize(sent):
-            n = _norm(tok)
-            if n:
-                user_tokens.append(n)
-                token_sent.append(si)
+        for n in _units(sent, by_char):
+            user_tokens.append(n)
+            token_sent.append(si)
 
     asr_tokens: list[str] = []
     asr_index: list[int] = []
     for wi, w in enumerate(asr_words):
-        n = _norm(w.get("word", ""))
-        if n:
+        for n in _units(w.get("word", ""), by_char):
             asr_tokens.append(n)
             asr_index.append(wi)
 

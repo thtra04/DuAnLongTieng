@@ -217,6 +217,24 @@ def test_bo_qua_file_lam_viec_noi_bo(kho_tam):
     assert projects.summary("job1")["files"] == []
 
 
+def test_bo_qua_file_tach_giong_va_mau_giong_cua_lan_xuat(kho_tam):
+    """Lần xuất có lồng tiếng để lại giọng tách, mẫu giọng từng vai và kịch bản thô trong
+    thư mục render. Chúng không phải file người dùng chọn xuất nên không được lẫn vào
+    danh sách "Đã xuất" của thư viện."""
+    tao_job(kho_tam)
+    render = kho_tam / "jobs" / "render1"
+    render.mkdir()
+    (render / "render.json").write_text('{"source_job": "job1"}', encoding="utf-8")
+    for name in ("vocals.wav", "no_vocals.wav", "vocals.part.wav", "voice_ref_S1.wav", "voice_ref_S12.wav",
+                 "voice_ref_S2.try.wav", "r.piece.wav", "kich_ban_long_tieng.txt", "mix44.wav", "preview.wav"):
+        (render / name).write_bytes(b"x")
+    (render / "phim.longtieng.mp4").write_bytes(b"x" * 50)
+    (render / "phim.kichban.txt").write_text("[00:01] Nam: chào\n", encoding="utf-8")
+
+    assert [f["name"] for f in projects.summary("job1")["files"]] == ["phim.kichban.txt", "phim.longtieng.mp4"]
+    assert projects.output_file("job1", "vocals.wav") is None
+
+
 def test_gom_ca_file_o_thu_muc_job_render(kho_tam):
     """run_render ghi kết quả vào thư mục job render, không cùng chỗ state.json."""
     tao_job(kho_tam)

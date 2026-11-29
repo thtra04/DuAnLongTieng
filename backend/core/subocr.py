@@ -56,6 +56,12 @@ BAND_MIN_SHARE = 0.10       # dải phải có chữ ở >= 10 % số khung…
 BAND_SHARE_REL = 0.35       # hàng nối vào dải có chữ ở >= ngần này lần số khung của hàng đỉnh
                             # (dòng thứ hai của câu dài xuất hiện ít hơn dòng đầu nên không đòi ngang bằng)
 BAND_MIN_CHANGE = 0.55      # …và trong các cặp khung liền nhau cùng có chữ, >= 55 % cặp đổi chữ
+# Ghép một khung có chữ với khung có chữ kế tiếp cách nó tối đa ngần này bước (bỏ qua được một khung
+# rơi vào lúc không ai nói). Chỉ ghép hai khung sát nhau thì clip thoại thưa hụt cặp: đo thật (The Rules
+# EP5 cắt 1m45, 28 s có tiếng nói / 105 s) 20 % khung có phụ đề mà chỉ 2 cặp liền nhau -> báo "không
+# thấy phụ đề"; ghép cách 2 bước dò đúng dải 92–97 %. Bảy phim khác (Liêu Trai, 《奥德赛》, EP5 đủ tập,
+# clip bilibili) giữ nguyên kết quả và vị trí dải.
+BAND_PAIR_GAP = 2
 
 
 # ------------------------------------------------------------------ mô hình
@@ -235,16 +241,23 @@ def find_band(video: str | Path, info: dict | None = None, frames: int = BAND_FR
 def band_from_frames(frames: list[np.ndarray]) -> dict:
     h, w = frames[0].shape
     masks = [stroke_mask(f) for f in frames]
+    slid = [_slide(m, 2, np.logical_or, False) for m in masks]
     rows = np.stack([m.mean(axis=1) for m in masks])
     base = np.median(rows, axis=1, keepdims=True) + 0.002
     dense = (rows >= BAND_ROW_HIT) & (rows / base >= hardsub.ROW_REL)
     both = np.zeros(h); changed = np.zeros(h)
-    for a in range(len(masks) - 1):
-        inter = (masks[a] & _slide(masks[a + 1], 2, np.logical_or, False)).sum(axis=1)
-        union = (masks[a] | masks[a + 1]).sum(axis=1)
-        pair = dense[a] & dense[a + 1]
-        both += pair
-        changed += pair & (inter / np.maximum(union, 1) < hardsub.SAME_IOU)
+    n = len(masks)
+    for a in range(n - 1):
+        # từng hàng: khung có chữ gần nhất sau khung a, trong vòng BAND_PAIR_GAP bước
+        nxt = np.full(h, -1)
+        for b in range(min(n - 1, a + BAND_PAIR_GAP), a, -1):
+            nxt = np.where(dense[b], b, nxt)
+        for b in np.unique(nxt[nxt >= 0]):
+            pair = dense[a] & (nxt == b)
+            inter = (masks[a] & slid[b]).sum(axis=1)
+            union = (masks[a] | masks[b]).sum(axis=1)
+            both += pair
+            changed += pair & (inter / np.maximum(union, 1) < hardsub.SAME_IOU)
     share = dense.mean(axis=0)
     ratio = changed / np.maximum(both, 1)
     # hàng "là phụ đề": hay có chữ, và khi có chữ ở hai khung liền nhau thì chữ thường đã đổi

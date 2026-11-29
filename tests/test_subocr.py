@@ -53,6 +53,19 @@ def test_do_dai_khi_nhieu_khung_khong_co_chu():
     assert band["y0"] > 0.6                      # không lấy nhầm logo ở trên
 
 
+def test_thoai_thua_khung_co_chu_xen_khung_trong_van_do_ra():
+    """Đo thật (The Rules EP5 cắt 1m45: 28 s có tiếng nói / 105 s): phụ đề hiện ở 20 % khung nhưng hầu
+    như không có hai khung LIỀN NHAU cùng có chữ — câu ngắn hơn khoảng cách lấy mẫu. Ghép mỗi khung có chữ
+    với khung có chữ kế tiếp cách một khung trống thì vẫn dò ra dải."""
+    rng = np.random.default_rng(11)
+    # 70 khung: chữ ở khung 0, 2, 10, 12, 20, 22… (mỗi câu một nội dung), xen một khung trống
+    frames = [_frame(rng, text_seed=(i if i % 10 in (0, 2) else None), logo=True) for i in range(70)]
+    band = subocr.band_from_frames(frames)
+    assert band["found"], band
+    assert band["y0"] < 450 / H < 478 / H < band["y1"]
+    assert band["y0"] > 0.6
+
+
 def test_vat_sang_hiem_gap_sat_tren_phu_de_khong_keo_dai_dai():
     """Đo thật (clip dọc bilibili): lan can sáng trong cảnh, ngay trên phụ đề, chỉ "giống chữ" ở
     vài khung — lần nào có cũng "đổi" nên điểm cao; dải từng lan lên ôm cả nó, đọc mất nửa số câu."""
