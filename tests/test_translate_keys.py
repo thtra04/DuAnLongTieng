@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import sys
+import types
+
 import pytest
 
 from backend.core import translate
@@ -39,6 +42,10 @@ def test_bao_ro_endpoint_nao_can_khoa(env):
 
 
 def test_client_dung_chung_mot_luat(env):
+    # Thư viện openai thuộc nhóm tuỳ chọn `ai` (máy CI không cài) -> thế bằng bản giả để luật khoá vẫn
+    # được kiểm ở mọi nơi; nếu luật bị bỏ sót thì bản giả báo hỏng thay vì tạo client với khoá máy chủ.
+    env.setitem(sys.modules, "openai", types.SimpleNamespace(
+        OpenAI=lambda **kw: pytest.fail("không được tạo client khi khoá không hợp lệ")))
     env.setenv("OPENAI_API_KEY", "k")
     with pytest.raises(translate.TranslateError, match="api.vi-du.com"):
         translate._openai_client("", "https://api.vi-du.com/v1")
