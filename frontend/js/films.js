@@ -73,10 +73,12 @@ function filmCard(f) {
           ${f.url ? ' · có link cả bộ' : ''}
           · ${esc(crewRoles[f.role])}${f.team_id ? ' · Dự án nhóm' : f.legacy ? ' · Chưa phân công' : ''}
         </span>
+        ${f.description ? `<span class="sr-desc">${esc(f.description)}</span>` : ''}
       </div>
       <div class="sr-ops">
         <button class="btn sm ghost f-crew">${icon('users')} Cộng tác</button>
         ${f.role !== 'viewer' ? `<button class="btn sm f-addep">${icon('plus')} Thêm tập</button>` : ''}
+        ${f.role !== 'viewer' ? `<button class="btn sm ghost f-desc" title="Mô tả bộ phim">${icon('pencil')} Mô tả</button>` : ''}
         ${f.role === 'owner' ? `<button class="btn sm ghost f-rename">${icon('pencil')} Đổi tên</button>
         <button class="btn sm danger f-del">${icon('trash')} Xoá bộ</button>` : ''}
       </div>
@@ -133,10 +135,12 @@ function epDone(f, e) {
         ${out}
         ${p.video_ok ? '' : ' · <span class="warn">video gốc đã mất — chỉ xuất được file chữ</span>'}
       </div>
+      ${e.description ? `<div class="ep-desc">${esc(e.description)}</div>` : ''}
     </div>
     <div class="ep-ops">
       ${epWatch(p)}
       <button class="btn sm ep-open">${f.role === 'viewer' ? 'Xem kịch bản' : 'Mở ra sửa'}</button>
+      ${f.role !== 'viewer' ? `<button class="btn sm ghost ep-edit" title="Tên và mô tả tập" aria-label="Tên và mô tả tập ${e.no}">${icon('pencil')}</button>` : ''}
       ${f.role === 'owner' ? `<button class="btn sm danger ep-del">${icon('trash')} Xoá tập</button>` : ''}
     </div>
   </div>`;
@@ -155,9 +159,11 @@ function epTodo(f, e) {
           ? '<span class="warn">Phụ đề của tập này đã bị xoá</span>'
           : '<span style="color:var(--dim)">Chưa có video — cần dán link hoặc upload</span>'}
       </div>
+      ${e.description ? `<div class="ep-desc">${esc(e.description)}</div>` : ''}
     </div>
     <div class="ep-ops">
-      ${f.role !== 'viewer' ? `<button class="btn sm primary ep-src">${icon('import')} Đưa video vào</button>` : ''}
+      ${f.role !== 'viewer' ? `<button class="btn sm primary ep-src">${icon('import')} Đưa video vào</button>
+      <button class="btn sm ghost ep-edit" title="Tên và mô tả tập" aria-label="Tên và mô tả tập ${e.no}">${icon('pencil')}</button>` : ''}
       ${f.role === 'owner' ? `<button class="btn sm danger ep-rm" title="Bỏ tập này khỏi bộ" aria-label="Bỏ tập ${e.no} khỏi bộ">${icon('trash')}</button>` : ''}
     </div>
   </div>`;
@@ -206,6 +212,7 @@ function bindFilm(f, box) {
   $('.f-crew', card).addEventListener('click', () => openRoster('films', f.id));
   $('.f-addep', card)?.addEventListener('click', () => addEpisode(f));
   $('.f-rename', card)?.addEventListener('click', () => renameFilm(f));
+  $('.f-desc', card)?.addEventListener('click', () => describeFilm(f));
   $('.f-del', card)?.addEventListener('click', () => deleteFilm(f));
 
   $$('.ep', card).forEach(row => {
@@ -217,8 +224,10 @@ function bindFilm(f, box) {
       showVideo(`${API_BASE}/api/projects/${row.dataset.id}/files/${encodeURIComponent(b.dataset.name)}?download=0`,
         `Tập ${row.dataset.no} — ${b.dataset.what}`);
     });
+    $('.ep-edit', row)?.addEventListener('click', () => editEpisode(f, ep));
     $('.ep-del', row)?.addEventListener('click', () => removeEpisode(f, ep, true));
     $('.ep-rm', row)?.addEventListener('click', () => removeEpisode(f, ep, false));
+    if (!$('.ep-open', row)) $('.ep-edit', row)?.addEventListener('click', () => editEpisode(f, ep));
     $('.ep-src', row)?.addEventListener('click', () => giveSource(f, ep));
   });
 }
@@ -281,7 +290,7 @@ async function createFilm() {
     const r = await api('/api/films', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, url, team_id: $('#filmTeam').value || null }),
+      body: JSON.stringify({ name, url, team_id: $('#filmTeam').value || null, description: $('#filmDesc').value.trim() }),
     });
     const n = (r.film.episodes || []).length;
     toast(`Đã tạo bộ "${r.film.name}"${n ? ` với ${n} tập` : ''}.`, 'ok', 4000);
@@ -307,6 +316,38 @@ async function renameFilm(f) {
     });
   } catch (e) {
     return toast('Không đổi được tên: ' + e.message, 'err', 9000);
+  }
+  loadProjects();
+}
+
+async function describeFilm(f) {
+  const description = await askInput('Mô tả bộ phim (nội dung, thể loại, nguồn, ghi chú):', f.description || '', { multiline: true, ok: 'Lưu' });
+  if (description === null) return;
+  try {
+    await api(`/api/films/${f.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ description }),
+    });
+  } catch (e) {
+    return toast('Không lưu được mô tả: ' + e.message, 'err', 9000);
+  }
+  loadProjects();
+}
+
+async function editEpisode(f, ep) {
+  const title = await askInput(`Tên tập ${ep.no}:`, ep.title || '');
+  if (title === null) return;
+  const description = await askInput(`Mô tả tập ${ep.no} (nội dung, nhân vật, ghi chú):`, ep.description || '', { multiline: true, ok: 'Lưu' });
+  if (description === null) return;
+  try {
+    await api(`/api/films/${f.id}/episodes/${ep.no}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, description }),
+    });
+  } catch (e) {
+    return toast('Không lưu được: ' + e.message, 'err', 9000);
   }
   loadProjects();
 }

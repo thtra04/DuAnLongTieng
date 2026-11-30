@@ -1342,6 +1342,9 @@ video { width: 100%; display: block; aspect-ratio: 16/9; background: #000; }
   background: linear-gradient(180deg, rgba(255,255,255,.4), rgba(255,255,255,0) 60%), linear-gradient(90deg, var(--brand), var(--accent)); }
 .pbar.full i { background: linear-gradient(180deg, rgba(255,255,255,.4), rgba(255,255,255,0) 60%), linear-gradient(90deg, var(--accent), var(--accent-2)); }
 .sr-when { display: block; font-size: 13px; color: var(--muted); margin-top: 5px; }
+.sr-desc { display: block; font-size: 13.5px; color: var(--text); opacity: .85; margin-top: 6px; white-space: pre-line; line-height: 1.45; }
+.ep-info .ep-desc { font-size: 13px; color: var(--text); opacity: .8; margin-top: 4px; white-space: pre-line; line-height: 1.4; }
+.modal textarea.m-input { width: 100%; min-height: 96px; resize: vertical; font: inherit; }
 
 .sr-ops { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .sr-ops .btn { padding: 6px 12px; font-size: 13px; border-radius: 9px; }

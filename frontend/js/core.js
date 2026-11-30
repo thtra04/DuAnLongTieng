@@ -234,14 +234,14 @@ document.addEventListener('keydown', e => {
    của Claude, webview Electron...) chúng không hiện gì mà trả về false/null
    ngay lập tức, nên mọi nút xoá, đổi tên, thêm tập "bấm mà không làm gì".
    Hai hộp dưới đây vẽ trong trang và trả về Promise. */
-function _dialog({ message, input = null, ok = 'OK', cancel = 'Thôi', danger = false }) {
+function _dialog({ message, input = null, ok = 'OK', cancel = 'Thôi', danger = false, multiline = false }) {
   return new Promise(resolve => {
     const wrap = document.createElement('div');
     wrap.className = 'modal-wrap';
     wrap.innerHTML = `
       <div class="modal" role="dialog" aria-modal="true">
         <p class="modal-msg"></p>
-        ${input === null ? '' : '<input type="text" class="m-input">'}
+        ${input === null ? '' : multiline ? '<textarea class="m-input" rows="4"></textarea>' : '<input type="text" class="m-input">'}
         <div class="actions right">
           <button class="btn sm ghost m-cancel" type="button"></button>
           <button class="btn sm ${danger ? 'danger' : 'primary'} m-ok" type="button"></button>
@@ -257,7 +257,7 @@ function _dialog({ message, input = null, ok = 'OK', cancel = 'Thôi', danger = 
     const done = v => { document.removeEventListener('keydown', onKey); wrap.remove(); resolve(v); };
     const onKey = e => {
       if (e.key === 'Escape') done(null);
-      else if (e.key === 'Enter' && field && e.target === field) done(value());
+      else if (e.key === 'Enter' && field && e.target === field && !multiline) done(value());
     };
     $('.m-cancel', wrap).addEventListener('click', () => done(null));
     $('.m-ok', wrap).addEventListener('click', () => done(value()));
@@ -304,6 +304,6 @@ async function askConfirm(message, { ok = 'Xoá', cancel = 'Thôi', danger = tru
 }
 
 // Thay prompt(): chuỗi đã nhập, hoặc null khi huỷ (giống prompt để code gọi khỏi đổi).
-function askInput(message, def = '', { ok = 'OK', cancel = 'Thôi' } = {}) {
-  return _dialog({ message, input: def, ok, cancel });
+function askInput(message, def = '', { ok = 'OK', cancel = 'Thôi', multiline = false } = {}) {
+  return _dialog({ message, input: def, ok, cancel, multiline });
 }

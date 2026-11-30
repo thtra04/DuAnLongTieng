@@ -20,6 +20,7 @@ from sqlalchemy.exc import IntegrityError
 from ..db import Episode, Film, JobScope, TeamSeat, get_db, write_lock
 
 MAX_NAME = 160
+MAX_DESC = 2000   # mô tả bộ phim / tập
 MAX_EPISODES = 500
 
 
@@ -28,6 +29,12 @@ class FilmError(RuntimeError):
 
 
 # ------------------------------------------------------------------ helpers
+
+
+def _clean_desc(text: str | None) -> str:
+    """Mô tả: giữ xuống dòng, bỏ khoảng trắng thừa, cắt theo MAX_DESC."""
+    lines = [" ".join(ln.split()) for ln in str(text or "").replace("\r", "").split("\n")]
+    return "\n".join(lines).strip()[:MAX_DESC]
 
 
 def _clean_name(name: str) -> str:
@@ -48,7 +55,8 @@ def all_films(only_ids=None) -> list[dict]:
         return [f.to_dict() for f in films]
 
 
-def create(name: str, url: str = "", parts: list[dict] | None = None, *, owner_id=None, team_id=None) -> dict:
+def create(name: str, url: str = "", parts: list[dict] | None = None, *, owner_id=None, team_id=None,
+           description: str = "") -> dict:
     """Tạo bộ mới. `parts` (từ /api/link/inspect) thì tạo sẵn từng tập luôn."""
     with get_db() as db:
         if team_id and not db.get(TeamSeat, (team_id, owner_id)):
@@ -62,6 +70,7 @@ def create(name: str, url: str = "", parts: list[dict] | None = None, *, owner_i
             name=_clean_name(name),
             owner_id=owner_id, team_id=team_id,
             url=(url or "").strip(),
+            description=_clean_desc(description),
             created=max(time.time(), last + 1e-3),
         )
         seen = set()
@@ -83,12 +92,16 @@ def create(name: str, url: str = "", parts: list[dict] | None = None, *, owner_i
         return film.to_dict()
 
 
-def rename(film_id: str, name: str) -> dict:
+def rename(film_id: str, name: str | None, description: str | None = None) -> dict:
+    """Đổi tên và/hoặc mô tả bộ phim; truyền None thì giữ nguyên trường đó."""
     with get_db() as db:
         film = db.query(Film).filter_by(id=film_id).first()
         if not film:
             raise FilmError("Không tìm thấy bộ phim này.")
-        film.name = _clean_name(name)
+        if name is not None:
+            film.name = _clean_name(name)
+        if description is not None:
+            film.description = _clean_desc(description)
         db.flush()
         return film.to_dict()
 
@@ -120,7 +133,7 @@ def remove(film_id: str) -> dict:
 # --------------------------------------------------------------------- tập
 
 
-def add_episode(film_id: str, no: int | None = None, title: str = "") -> dict:
+def add_episode(film_id: str, no: int | None = None, title: str = "", description: str = "") -> dict:
     """Thêm một tập trống (chưa có video). Không truyền `no` thì lấy số kế tiếp."""
     with get_db() as db:
         film = db.query(Film).filter_by(id=film_id).first()
@@ -142,6 +155,7 @@ def add_episode(film_id: str, no: int | None = None, title: str = "") -> dict:
             film_id=film_id,
             no=no,
             title=" ".join(str(title or "").split())[:MAX_NAME],
+            description=_clean_desc(description),
             duration=0.0,
             job=None,
         )
@@ -150,6 +164,20 @@ def add_episode(film_id: str, no: int | None = None, title: str = "") -> dict:
             db.flush()
         except IntegrityError as exc:
             raise FilmError(f"Bộ này đã có tập {no}.") from exc
+        return episode.to_dict()
+
+
+def update_episode(film_id: str, no: int, title: str | None = None, description: str | None = None) -> dict:
+    """Sửa tên tập và/hoặc mô tả tập; truyền None thì giữ nguyên trường đó."""
+    with get_db() as db:
+        episode = db.query(Episode).filter_by(film_id=film_id, no=int(no)).first()
+        if not episode:
+            raise FilmError("Không tìm thấy tập này.")
+        if title is not None:
+            episode.title = " ".join(str(title or "").split())[:MAX_NAME]
+        if description is not None:
+            episode.description = _clean_desc(description)
+        db.flush()
         return episode.to_dict()
 
 

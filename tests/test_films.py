@@ -205,3 +205,37 @@ def test_go_job_khong_gan_o_dau_thi_khong_doi_gi():
 
 def test_db_rong_thi_kho_rong():
     assert films.all_films() == []
+
+
+# ------------------------------------------------------------ mô tả bộ phim và tập (30/11/2026)
+
+
+def test_mo_ta_bo_phim_luu_va_doc_lai():
+    film = films.create("Liêu Trai", description="  Hoạt hình cổ trang,\r\n  5 vai.  ")
+    assert film["description"] == "Hoạt hình cổ trang,\n5 vai."
+    assert films.all_films()[0]["description"] == "Hoạt hình cổ trang,\n5 vai."
+
+
+def test_doi_mo_ta_khong_dong_den_ten():
+    film = films.create("Liêu Trai")
+    out = films.rename(film["id"], None, "Phim mẫu tiếng Trung")
+    assert out["name"] == "Liêu Trai" and out["description"] == "Phim mẫu tiếng Trung"
+    out = films.rename(film["id"], "Liêu Trai chí dị")
+    assert out["name"] == "Liêu Trai chí dị" and out["description"] == "Phim mẫu tiếng Trung"
+
+
+def test_mo_ta_bi_cat_khi_qua_dai():
+    film = films.create("Dài", description="x" * 5000)
+    assert len(film["description"]) == films.MAX_DESC
+
+
+def test_mo_ta_tap_them_va_sua():
+    film = films.create("Bộ")
+    ep = films.add_episode(film["id"], title="Tập mở đầu", description="Chu Đại Thăng gặp Hoắc nương")
+    assert ep["description"] == "Chu Đại Thăng gặp Hoắc nương"
+    out = films.update_episode(film["id"], ep["no"], description="Sửa lại")
+    assert out["title"] == "Tập mở đầu" and out["description"] == "Sửa lại"
+    out = films.update_episode(film["id"], ep["no"], title="Tập 1")
+    assert out["title"] == "Tập 1" and out["description"] == "Sửa lại"
+    with pytest.raises(FilmError):
+        films.update_episode(film["id"], 99, title="không có")

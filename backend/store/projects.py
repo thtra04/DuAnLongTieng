@@ -214,6 +214,7 @@ def dashboard(film_roles=None, job_ids=None) -> dict:
                 {
                     "no": int(episode.get("no") or 0),
                     "title": episode.get("title") or "",
+                    "description": episode.get("description") or "",
                     "has_cover": bool(episode.get("has_cover")),
                     # tập chưa làm vẫn biết dài bao lâu nếu lấy được từ link
                     "duration": float(project["duration"] if project else (episode.get("duration") or 0.0)),
@@ -234,6 +235,7 @@ def dashboard(film_roles=None, job_ids=None) -> dict:
                 "role": film_roles[film["id"]] if film_roles is not None else "owner",
                 "name": film.get("name") or "(chưa đặt tên)",
                 "url": film.get("url") or "",
+                "description": film.get("description") or "",
                 "created": float(film.get("created") or 0.0),
                 "episodes": episodes,
                 "total": len(episodes),

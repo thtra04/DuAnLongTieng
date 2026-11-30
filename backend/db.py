@@ -88,6 +88,8 @@ class Film(CoverFields, Base):
     created = Column(Float, nullable=False)
     owner_id = Column(Integer, ForeignKey("studio_members.id"))
     team_id = Column(String(16), ForeignKey("teams.id"))
+    # 30/11/2026: mô tả tự do (nội dung, nguồn, ghi chú) cho bộ phim và từng tập
+    description = Column(Text, default="")
 
     episodes = relationship(
         "Episode",
@@ -101,6 +103,7 @@ class Film(CoverFields, Base):
             "id": self.id,
             "name": self.name,
             "url": self.url or "",
+            "description": self.description or "",
             "team_id": self.team_id,
             "legacy": self.owner_id is None,
             "created": self.created,
@@ -119,6 +122,7 @@ class Episode(CoverFields, Base):
     title = Column(String(160), default="")
     duration = Column(Float, default=0.0)
     job = Column(String(32), nullable=True)
+    description = Column(Text, default="")
 
     film = relationship("Film", back_populates="episodes")
 
@@ -126,6 +130,7 @@ class Episode(CoverFields, Base):
         return {
             "no": self.no,
             "title": self.title or "",
+            "description": self.description or "",
             "duration": self.duration or 0.0,
             "job": self.job,
             **({"has_cover": True} if self.has_cover else {}),
@@ -356,8 +361,8 @@ def _add_missing_columns(engine) -> None:
                            "role": "VARCHAR(12) NOT NULL DEFAULT 'member'", "active": "BOOLEAN NOT NULL DEFAULT {true}",
                            "settings": "TEXT NOT NULL DEFAULT ''"},
         "films": {"owner_id": "INTEGER REFERENCES studio_members(id)", "team_id": "VARCHAR(16) REFERENCES teams(id)",
-                  "cover_jpeg": "{blob}"},
-        "episodes": {"cover_jpeg": "{blob}"},
+                  "cover_jpeg": "{blob}", "description": "TEXT NOT NULL DEFAULT ''"},
+        "episodes": {"cover_jpeg": "{blob}", "description": "TEXT NOT NULL DEFAULT ''"},
         "job_scopes": {"cover_jpeg": "{blob}"},
         "translation_memory": {"scope": "VARCHAR(96) NOT NULL DEFAULT ''"},
     }

@@ -65,7 +65,8 @@ def film_create(payload: dict, user=Depends(auth.member)) -> dict:
             data["name"] = info.get("title") or url
 
     try:
-        film = films.create(data.get("name") or "", url=url, parts=parts, owner_id=user["id"], team_id=team_id)
+        film = films.create(data.get("name") or "", url=url, parts=parts, owner_id=user["id"], team_id=team_id,
+                            description=data.get("description") or "")
     except films.FilmError as exc:
         raise HTTPException(400, str(exc)) from exc
 
@@ -125,8 +126,13 @@ def set_film_cover(film_id: str, episode: int | None = Query(None, ge=1), jpeg=D
 
 @router.patch("/{film_id}")
 def film_rename(film_id: str, payload: dict) -> dict:
+    """Đổi tên và/hoặc mô tả: chỉ trường có trong payload mới đổi."""
+    data = payload or {}
+    if "name" not in data and "description" not in data:
+        raise HTTPException(400, "Cần tên hoặc mô tả mới.")
     try:
-        film = films.rename(film_id, (payload or {}).get("name") or "")
+        film = films.rename(film_id, data.get("name") if "name" in data else None,
+                            data.get("description") if "description" in data else None)
     except films.FilmError as exc:
         raise HTTPException(400, str(exc)) from exc
     return {"ok": True, "film": film}
@@ -162,7 +168,21 @@ def episode_add(film_id: str, payload: dict) -> dict:
     except (TypeError, ValueError):
         raise HTTPException(400, "Số tập không hợp lệ.") from None
     try:
-        episode = films.add_episode(film_id, no=no, title=data.get("title") or "")
+        episode = films.add_episode(film_id, no=no, title=data.get("title") or "", description=data.get("description") or "")
+    except films.FilmError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    return {"ok": True, "episode": episode}
+
+
+@router.patch("/{film_id}/episodes/{no}")
+def episode_update(film_id: str, no: int, payload: dict) -> dict:
+    """Sửa tên tập và/hoặc mô tả tập: chỉ trường có trong payload mới đổi."""
+    data = payload or {}
+    if "title" not in data and "description" not in data:
+        raise HTTPException(400, "Cần tên tập hoặc mô tả mới.")
+    try:
+        episode = films.update_episode(film_id, no, data.get("title") if "title" in data else None,
+                                       data.get("description") if "description" in data else None)
     except films.FilmError as exc:
         raise HTTPException(400, str(exc)) from exc
     return {"ok": True, "episode": episode}
