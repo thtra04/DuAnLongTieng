@@ -19,7 +19,7 @@ function accessMode(on) {
 }
 function setStudioMember(user) {
   S.member = user;
-  $('#adminOperator').textContent = `@${user.username} · Hồ sơ`;
+  $('#adminOperator').innerHTML = `${typeof admAvatar === 'function' ? admAvatar(user.display_name || user.username, user.username) : ''}<span>${esc(user.display_name || user.username)}<br><small class="muted">@${esc(user.username)} · Hồ sơ</small></span>`;
   $('#signOut').title = `${user.username} · Đăng xuất khỏi thiết bị này`;
   $$('[data-admin-link]').forEach(el => el.classList.toggle('hide', user.role !== 'admin'));
 }

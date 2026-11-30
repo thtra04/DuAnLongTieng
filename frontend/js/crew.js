@@ -15,6 +15,31 @@ async function refreshTeamChoices() {
 function crewRow(name, detail, ops) {
   return `<div class="crew-row"><div><b>${esc(name)}</b><small>${esc(detail)}</small></div><div class="crew-ops">${ops}</div></div>`;
 }
+// Trang quản trị (30/11/2026): hàng có avatar chữ cái, nhãn quyền / nhóm / trạng thái
+function admHue(seed) { let h = 0; for (const ch of String(seed)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; }
+function admAvatar(name, seed, icon) {
+  const words = String(name || '?').trim().split(/\s+/);
+  const ini = icon ? `<svg class="i" aria-hidden="true"><use href="#${icon}"/></svg>` : esc((words.length > 1 ? words[0][0] + words[words.length - 1][0] : words[0].slice(0, 2)).toLocaleUpperCase('vi'));
+  return `<span class="adm-avatar${icon ? ' film' : ''}" style="--h:${admHue(seed)}" aria-hidden="true">${ini}</span>`;
+}
+function admRow(avatar, name, sub, chips, ops, extra = '') {
+  return `<div class="crew-row adm-row${extra}">${avatar}<div class="adm-cell"><b>${esc(name)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}`
+    + (chips.length ? `<div class="adm-chips">${chips.join('')}</div>` : '') + `</div><div class="crew-ops">${ops}</div></div>`;
+}
+const admChip = (text, kind = '', dot = false) => `<span class="adm-chip ${kind}">${dot ? '<i></i>' : ''}${esc(text)}</span>`;
+function admStats(members, teams, films) {
+  const admins = members.filter(u => u.role === 'admin').length, locked = members.filter(u => !u.active).length;
+  const done = films.reduce((n, f) => n + (f.done || 0), 0), total = films.reduce((n, f) => n + (f.total || 0), 0);
+  const teamFilms = films.filter(f => f.team_id).length;
+  $('#adminStatMembers').textContent = members.length;
+  $('#adminStatMembersSub').textContent = locked ? `${members.length - locked} đang hoạt động · ${locked} đã khóa` : 'tất cả đang hoạt động';
+  $('#adminStatAdmins').textContent = admins;
+  $('#adminStatAdminsSub').textContent = `${members.length - admins} thành viên thường`;
+  $('#adminStatTeams').textContent = teams.length;
+  $('#adminStatTeamsSub').textContent = teamFilms ? `${teamFilms} dự án thuộc nhóm` : 'chưa có dự án nhóm';
+  $('#adminStatFilms').textContent = films.length;
+  $('#adminStatFilmsSub').textContent = total ? `${done}/${total} tập đã làm` : '';
+}
 function roleOptions(selected, roles) {
   return roles.map(r => `<option value="${r}"${selected === r ? ' selected' : ''}>${crewRoles[r]}</option>`).join('');
 }
@@ -22,11 +47,14 @@ function paintDirectory() {
   const term = $('#crewSearch').value.trim().toLocaleLowerCase('vi');
   const state = $('#adminMemberState').value;
   $('#memberDirectory').innerHTML = crewMembers.filter(u => (!state || u.active === (state === 'active')) &&
-    [u.username, u.display_name, ...u.teams].join(' ').toLocaleLowerCase('vi').includes(term)).map(u =>
-    crewRow(u.display_name || u.username, `@${u.username} · ${crewRoles[u.role]} · ${u.teams.join(', ') || 'Chưa vào nhóm'} · ${u.active ? 'Đang hoạt động' : 'Đã khóa'}`,
-      u.self ? 'Tài khoản của bạn' : `<select aria-label="Quyền của ${esc(u.username)}">${roleOptions(u.role, ['member','admin'])}</select>
+    [u.username, u.display_name, u.crew_role || '', ...u.teams].join(' ').toLocaleLowerCase('vi').includes(term)).map(u =>
+    admRow(admAvatar(u.display_name || u.username, u.username), u.display_name || u.username,
+      `@${u.username}${u.crew_role ? ' · ' + u.crew_role : ''}`,
+      [admChip(crewRoles[u.role], u.role), ...u.teams.map(t => admChip(t, 'team')), admChip(u.active ? 'Đang hoạt động' : 'Đã khóa', u.active ? 'ok' : 'off', true)],
+      u.self ? '<span class="adm-self">Tài khoản của bạn</span>' : `<select aria-label="Quyền của ${esc(u.username)}">${roleOptions(u.role, ['member','admin'])}</select>
       <button class="btn sm" data-role-user="${u.id}">Lưu quyền</button>
-      <button class="btn sm ghost" data-toggle-user="${u.id}">${u.active ? 'Khóa' : 'Mở khóa'}</button>`)).join('') || 'Không có tài khoản phù hợp.';
+      <button class="btn sm ${u.active ? 'danger' : 'ghost'}" data-toggle-user="${u.id}">${u.active ? 'Khóa' : 'Mở khóa'}</button>`,
+      u.active ? '' : ' is-locked')).join('') || '<p class="adm-empty">Không có tài khoản phù hợp.</p>';
 }
 function selectAdminSection(name) {
   $$('[data-admin-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.adminTab === name)));
@@ -36,7 +64,8 @@ function clearAdminDirectory() {
   ++crewSeq;
   crewMembers = [];
   for (const id of ['#memberDirectory', '#adminTeams', '#adminFilms']) $(id).replaceChildren();
-  for (const id of ['#adminMembersCount', '#adminTeamsCount', '#adminFilmsCount']) $(id).textContent = '—';
+  for (const id of ['#adminMembersCount', '#adminTeamsCount', '#adminFilmsCount', '#adminStatMembers', '#adminStatAdmins', '#adminStatTeams', '#adminStatFilms']) $(id).textContent = '—';
+  for (const id of ['#adminStatMembersSub', '#adminStatAdminsSub', '#adminStatTeamsSub', '#adminStatFilmsSub']) $(id).textContent = '';
   $('#crewSearch').value = $('#adminMemberState').value = '';
   selectAdminSection('members');
   if (crewDialog.open) crewDialog.close();
@@ -67,20 +96,33 @@ async function loadCrew(adminView, message = '') {
       $('#adminMembersCount').textContent = crewMembers.length;
       $('#adminTeamsCount').textContent = teams.teams.length;
       $('#adminFilmsCount').textContent = dash.films.length;
+      admStats(crewMembers, teams.teams, dash.films);
       paintDirectory();
     }
-    teamList.innerHTML = teams.teams.filter(t => adminView || t.joined).map(t => crewRow(t.name, t.manage ? 'Quản lý nhóm' : 'Thành viên',
-      `<button class="btn sm" data-team="${esc(t.id)}">${t.manage ? 'Quản lý nhóm' : 'Xem thành viên'}</button>` +
+    const teamSize = {};
+    if (adminView) for (const u of crewMembers) for (const name of u.teams) teamSize[name] = (teamSize[name] || 0) + 1;
+    const teamFilmCount = {};
+    for (const f of dash.films) if (f.team_id) teamFilmCount[f.team_id] = (teamFilmCount[f.team_id] || 0) + 1;
+    const teamOps = t => `<button class="btn sm" data-team="${esc(t.id)}">${t.manage ? 'Quản lý nhóm' : 'Xem thành viên'}</button>` +
       (t.manage ? ` <button class="btn sm ghost" data-rename="${esc(t.id)}">Đổi tên</button>
-        <button class="btn sm ghost" data-dissolve="${esc(t.id)}">Giải tán</button>` : ''))).join('') ||
-      (adminView ? 'Studio chưa có nhóm sản xuất.' : 'Chưa có nhóm. Tạo nhóm mới hoặc nhập mã TM của trưởng nhóm.');
+        <button class="btn sm ${adminView ? 'danger' : 'ghost'}" data-dissolve="${esc(t.id)}">Giải tán</button>` : '');
+    teamList.innerHTML = teams.teams.filter(t => adminView || t.joined).map(t => adminView
+      ? admRow(admAvatar(t.name, t.id, 'i-users'), t.name, `${teamSize[t.name] || 0} thành viên · ${teamFilmCount[t.id] || 0} dự án`,
+          [admChip(t.manage ? 'Bạn quản lý' : 'Thành viên', t.manage ? 'admin' : 'viewer')], teamOps(t))
+      : crewRow(t.name, t.manage ? 'Quản lý nhóm' : 'Thành viên', teamOps(t))).join('') ||
+      (adminView ? '<p class="adm-empty">Studio chưa có nhóm sản xuất.</p>' : 'Chưa có nhóm. Tạo nhóm mới hoặc nhập mã TM của trưởng nhóm.');
     const options = teams.teams.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
-    filmList.innerHTML = dash.films.map(f => crewRow(f.name,
-      `${teams.teams.find(t => t.id === f.team_id)?.name || (f.legacy ? 'Kho cũ chưa phân công' : 'Cá nhân')} · ${crewRoles[f.role]}`,
-      `<button class="btn sm" data-film-roster="${esc(f.id)}">Cộng tác</button>` +
+    const filmOps = f => `<button class="btn sm" data-film-roster="${esc(f.id)}">Cộng tác</button>` +
       (adminView && f.legacy && options ? `<select aria-label="Nhóm nhận dự án">${options}</select>
-        <button class="btn sm ghost" data-assign="${esc(f.id)}">Giao cho trưởng nhóm</button>` : ''))).join('') ||
-      (adminView ? 'Studio chưa có dự án phim.' : 'Chưa có dự án. Tạo bộ phim ở thư viện hoặc dùng mã PJ do chủ dự án gửi.');
+        <button class="btn sm ghost" data-assign="${esc(f.id)}">Giao cho trưởng nhóm</button>` : '');
+    filmList.innerHTML = dash.films.map(f => {
+      const space = teams.teams.find(t => t.id === f.team_id)?.name || (f.legacy ? 'Kho cũ chưa phân công' : 'Cá nhân');
+      return adminView
+        ? admRow(admAvatar(f.name, f.id, 'i-film'), f.name, `${f.done || 0}/${f.total || 0} tập đã làm${f.url ? ' · có link nguồn' : ''}`,
+            [admChip(crewRoles[f.role], f.role), admChip(space, f.legacy ? 'legacy' : f.team_id ? 'team' : '')], filmOps(f))
+        : crewRow(f.name, `${space} · ${crewRoles[f.role]}`, filmOps(f));
+    }).join('') ||
+      (adminView ? '<p class="adm-empty">Studio chưa có dự án phim.</p>' : 'Chưa có dự án. Tạo bộ phim ở thư viện hoặc dùng mã PJ do chủ dự án gửi.');
     profileFeedback(note, message);
   } catch (e) {
     if (seq === crewSeq && !page.classList.contains('hide')) {

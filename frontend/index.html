@@ -1023,43 +1023,62 @@
     <div id="crewFilms"></div></section>
 </main>
 <main id="adminPage" class="shell admin-page hide" aria-labelledby="adminTitle">
-  <nav class="admin-top" aria-label="Điều hướng quản trị">
-    <a href="#studio" class="btn sm ghost"><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg> Về thư viện</a>
-    <a href="#profile" class="btn sm ghost" id="adminOperator">Trang cá nhân</a>
-    <button type="button" class="btn sm ghost" data-sign-out>Đăng xuất</button>
-  </nav>
-  <header class="admin-mast">
-    <div><span class="edition-label">VSub Studio &nbsp;/&nbsp; Phòng điều hành</span>
-      <h1 id="adminTitle" tabindex="-1">Quản trị studio</h1>
-      <p>Quản lý người được vào studio, các ê-kíp và quyền cộng tác trên từng bộ phim.</p></div>
-    <button type="button" class="btn primary" id="registrationCode"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg> Tạo mã đăng ký</button>
-  </header>
-  <nav class="admin-register" aria-label="Danh mục quản trị">
-    <button type="button" data-admin-tab="members" aria-controls="adminMembersPanel" aria-pressed="true"><span>01 / Tài khoản</span><b id="adminMembersCount">—</b></button>
-    <button type="button" data-admin-tab="teams" aria-controls="adminTeamsPanel" aria-pressed="false"><span>02 / Nhóm sản xuất</span><b id="adminTeamsCount">—</b></button>
-    <button type="button" data-admin-tab="films" aria-controls="adminFilmsPanel" aria-pressed="false"><span>03 / Dự án phim</span><b id="adminFilmsCount">—</b></button>
-  </nav>
-  <div class="admin-status"><p id="adminNotice" class="profile-message" role="status"></p>
-    <button type="button" class="btn sm ghost" id="adminReload"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg> Làm mới</button></div>
-  <section id="adminMembersPanel" class="card" data-admin-section="members" aria-labelledby="adminMembersHeading">
-    <h2 id="adminMembersHeading">Danh bạ tài khoản</h2>
-    <p class="hint">Đổi quyền hoặc khóa tài khoản khác. Khóa tài khoản sẽ kết thúc các phiên đăng nhập của người đó.</p>
-    <div class="admin-filters">
-      <label class="field"><span>Tìm thành viên</span><input type="search" id="crewSearch" placeholder="Tên đăng nhập, tên hiển thị hoặc nhóm"></label>
-      <label class="field"><span>Trạng thái</span><select id="adminMemberState"><option value="">Tất cả</option><option value="active">Đang hoạt động</option><option value="locked">Đã khóa</option></select></label>
+  <div class="adm-shell">
+    <aside class="adm-side">
+      <div class="adm-brand"><span class="adm-logo"><svg class="i" aria-hidden="true"><use href="#i-clapper"/></svg></span>
+        <div><b>VSub Studio</b><small>Phòng điều hành</small></div></div>
+      <nav class="adm-nav" aria-label="Danh mục quản trị">
+        <button type="button" data-admin-tab="members" aria-controls="adminMembersPanel" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span>Tài khoản</span><b id="adminMembersCount">—</b></button>
+        <button type="button" data-admin-tab="teams" aria-controls="adminTeamsPanel" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span>Nhóm sản xuất</span><b id="adminTeamsCount">—</b></button>
+        <button type="button" data-admin-tab="films" aria-controls="adminFilmsPanel" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-film"/></svg><span>Dự án phim</span><b id="adminFilmsCount">—</b></button>
+      </nav>
+      <div class="adm-side-foot">
+        <a href="#profile" class="adm-operator" id="adminOperator">Trang cá nhân</a>
+        <a href="#studio" class="btn sm ghost"><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg> Về thư viện</a>
+        <button type="button" class="btn sm ghost" data-sign-out>Đăng xuất</button>
+      </div>
+    </aside>
+    <div class="adm-main">
+      <header class="adm-head">
+        <div><span class="edition-label">Quản trị</span>
+          <h1 id="adminTitle" tabindex="-1">Quản trị studio</h1>
+          <p>Quản lý người được vào studio, các ê-kíp và quyền cộng tác trên từng bộ phim.</p></div>
+        <div class="adm-head-ops">
+          <button type="button" class="btn sm ghost" id="adminReload"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg> Làm mới</button>
+          <button type="button" class="btn primary" id="registrationCode"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg> Tạo mã đăng ký</button>
+        </div>
+      </header>
+      <div class="adm-stats" aria-label="Số liệu studio">
+        <div class="adm-stat"><span>Tài khoản</span><b id="adminStatMembers">—</b><small id="adminStatMembersSub"></small></div>
+        <div class="adm-stat"><span>Quản trị viên</span><b id="adminStatAdmins">—</b><small id="adminStatAdminsSub"></small></div>
+        <div class="adm-stat"><span>Nhóm sản xuất</span><b id="adminStatTeams">—</b><small id="adminStatTeamsSub"></small></div>
+        <div class="adm-stat"><span>Dự án phim</span><b id="adminStatFilms">—</b><small id="adminStatFilmsSub"></small></div>
+      </div>
+      <p id="adminNotice" class="profile-message adm-notice" role="status"></p>
+      <section id="adminMembersPanel" class="adm-panel" data-admin-section="members" aria-labelledby="adminMembersHeading">
+        <div class="adm-panel-head">
+          <div><h2 id="adminMembersHeading">Danh bạ tài khoản</h2>
+            <p class="hint">Đổi quyền hoặc khóa tài khoản khác. Khóa tài khoản sẽ kết thúc các phiên đăng nhập của người đó.</p></div>
+          <div class="admin-filters">
+            <label class="adm-search"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+              <input type="search" id="crewSearch" placeholder="Tìm theo tên, tên đăng nhập hoặc nhóm" aria-label="Tìm thành viên"></label>
+            <select id="adminMemberState" aria-label="Trạng thái"><option value="">Mọi trạng thái</option><option value="active">Đang hoạt động</option><option value="locked">Đã khóa</option></select>
+          </div>
+        </div>
+        <div id="memberDirectory" class="adm-list"></div>
+      </section>
+      <section id="adminTeamsPanel" class="adm-panel hide" data-admin-section="teams" aria-labelledby="adminTeamsHeading">
+        <div class="adm-panel-head"><div><h2 id="adminTeamsHeading">Nhóm sản xuất</h2>
+          <p class="hint">Mở danh sách thành viên để mời hoặc gỡ người khỏi nhóm. Chỉ có thể giải tán nhóm không còn dự án.</p></div></div>
+        <div id="adminTeams" class="adm-list"></div>
+      </section>
+      <section id="adminFilmsPanel" class="adm-panel hide" data-admin-section="films" aria-labelledby="adminFilmsHeading">
+        <div class="adm-panel-head"><div><h2 id="adminFilmsHeading">Phân công dự án</h2>
+          <p class="hint">Quản lý cộng tác viên của từng bộ phim. Dự án cũ chưa có chủ có thể giao cho trưởng nhóm.</p></div></div>
+        <div id="adminFilms" class="adm-list"></div>
+      </section>
     </div>
-    <div id="memberDirectory"></div>
-  </section>
-  <section id="adminTeamsPanel" class="card hide" data-admin-section="teams" aria-labelledby="adminTeamsHeading">
-    <h2 id="adminTeamsHeading">Nhóm sản xuất</h2>
-    <p class="hint">Mở danh sách thành viên để mời hoặc gỡ người khỏi nhóm. Chỉ có thể giải tán nhóm không còn dự án.</p>
-    <div id="adminTeams"></div>
-  </section>
-  <section id="adminFilmsPanel" class="card hide" data-admin-section="films" aria-labelledby="adminFilmsHeading">
-    <h2 id="adminFilmsHeading">Phân công dự án</h2>
-    <p class="hint">Quản lý cộng tác viên của từng bộ phim. Dự án cũ chưa có chủ có thể giao cho trưởng nhóm.</p>
-    <div id="adminFilms"></div>
-  </section>
+  </div>
 </main>
 <dialog class="look-panel crew-dialog" id="crewDialog" aria-labelledby="crewDialogTitle">
   <header class="look-heading"><div><span class="edition-label" id="crewDialogLabel">Cộng tác</span><h2 id="crewDialogTitle"></h2></div>
