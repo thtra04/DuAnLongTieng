@@ -1,0 +1,18 @@
+# Render Blueprint: New → Blueprint → chọn repo này. Render dựng ảnh từ Dockerfile.
+# Bản free 512 MB RAM → dùng mô hình nghe "tiny". CSDL: PostgreSQL Neon qua VSUB_DATABASE_URL.
+services:
+  - type: web
+    name: vidub-studio
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: VSUB_DATABASE_URL
+        sync: false          # Render hỏi giá trị khi tạo: dán chuỗi postgresql+psycopg://... của Neon
+      - key: VSUB_ASR_MODEL
+        value: tiny
+      - key: VSUB_FORWARDED_ALLOW_IPS
+        value: "*"
