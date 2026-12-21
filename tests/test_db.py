@@ -45,7 +45,8 @@ def test_film_to_dict_kem_tap_sap_theo_so():
     assert data["id"] == "f1"
     assert data["url"] == "https://x"
     assert [e["no"] for e in data["episodes"]] == [1, 3]
-    assert data["episodes"][0] == {"no": 1, "title": "Một", "duration": 0.0, "job": None}
+    assert data["episodes"][0] == {"no": 1, "title": "Một", "duration": 0.0, "job": None,
+                                   "description": ""}
 
 
 def test_xoa_film_thi_tap_bi_xoa_theo():
