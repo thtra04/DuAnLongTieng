@@ -193,3 +193,22 @@ def test_bao_khi_chua_co_mo_hinh_that():
     stats = run_loop(cues, None, DurationModel(), on_log=log.append)
     assert stats["model_trained"] is False
     assert any("ước lượng thô" in ln for ln in log)
+
+
+def test_du_doan_theo_giong_cua_nhan_vat():
+    """Giọng gán cho nhân vật được truyền vào mô hình; nhân vật chưa gán dùng giọng chung."""
+    from backend.core.subtitles import Cue
+
+    seen = []
+
+    class GhiGiong:
+        trained = True
+
+        def predict(self, text, voice=""):
+            seen.append(voice)
+            return 0.5
+
+    cues = [Cue(0.0, 2.0, "a", "Xin chào", speaker="S1"),
+            Cue(5.0, 7.0, "b", "Tạm biệt", speaker="S2")]
+    budget.assess(cues, GhiGiong(), voice="Ngọc Linh", voice_map={"S1": "Minh Đức"})
+    assert seen == ["Minh Đức", "Ngọc Linh"]

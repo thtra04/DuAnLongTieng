@@ -156,7 +156,8 @@ def run_retranslate(job: Job, state: dict, state_path: Path, cfg: dict, cast: li
             base_url=cfg.get("ai_base_url", ""), target=target, on_log=job.log,
             source=source or "", with_source=True,
         )
-        stats = budget.run_loop(cues, tightener, on_log=job.log, on_progress=_progress_cb(job, "budget"))
+        stats = budget.run_loop(cues, tightener, on_log=job.log, on_progress=_progress_cb(job, "budget"),
+                                **_budget_voices(cfg))
         job.finish_step("budget", f"còn {stats['over_after']}/{stats['groups']} câu vượt (trước: {stats['over_before']})")
         job.check_cancel()
 
@@ -403,7 +404,8 @@ def run_analyze(job: Job, cfg: dict) -> None:
             source=detected_lang or "", with_source=True,
         )
         budget_stats = budget.run_loop(
-            cues, tightener, on_log=job.log, on_progress=_progress_cb(job, "budget")
+            cues, tightener, on_log=job.log, on_progress=_progress_cb(job, "budget"),
+            **_budget_voices(cfg),
         )
         job.finish_step(
             "budget",
@@ -728,7 +730,7 @@ def run_render(job: Job, state: dict, cfg: dict) -> None:
     spoken_cues = cues
     if outputs.get("dub") and not cfg.get("reviewed_units") and (cfg.get("dub") or {}).get("shorten", False):
         spoken_cues = [replace(c) for c in cues]
-        _shorten_for_dub(job, spoken_cues, tgt_lang)
+        _shorten_for_dub(job, spoken_cues, tgt_lang, cfg)
 
     job.start_step("files")
 
@@ -845,12 +847,25 @@ def run_render(job: Job, state: dict, cfg: dict) -> None:
     job.result["files"] = files
 
 
-def _shorten_for_dub(job, cues, tgt_lang) -> None:
+def _budget_voices(cfg: dict) -> dict:
+    """Giọng chung và bảng nhân vật → giọng của bước lồng tiếng, cho mô hình thời lượng.
+
+    Giọng nhân bản không có hệ số tốc độ riêng nên bỏ ra (mô hình dùng hệ số 1).
+    """
+    dcfg = cfg.get("dub") or {}
+    voice = str(dcfg.get("voice") or "")
+    voice_map = {str(k): str(v) for k, v in (dcfg.get("voices") or {}).items()
+                 if k and v and v != dubbing.CLONE_VOICE}
+    return {"voice": "" if voice == dubbing.CLONE_VOICE else voice, "voice_map": voice_map}
+
+
+def _shorten_for_dub(job, cues, tgt_lang, cfg: dict | None = None) -> None:
     """Only shorten the private working copy used for voice and the reading script."""
     if not any(c.text2.strip() for c in cues) or not (tgt_lang or "vi").lower().startswith("vi"):
         return
     job.start_step("budget")
-    stats = budget.run_loop(cues, translate.spoken_tightener(on_log=job.log), on_log=job.log)
+    stats = budget.run_loop(cues, translate.spoken_tightener(on_log=job.log), on_log=job.log,
+                            **_budget_voices(cfg or {}))
     job.finish_step(
         "budget",
         f"rút gọn {stats['tightened']} câu, còn {stats['over_after']}/{stats['groups']} dự đoán vượt "

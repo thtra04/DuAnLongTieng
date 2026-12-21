@@ -70,11 +70,29 @@ def reading_units(cues: list[Cue]) -> list[list[int]]:
     return [u["cues"] for u in speech_units(cues, use_translation=True)]
 
 
-def assess(cues: list[Cue], model: duration.DurationModel | None = None) -> list[dict]:
+def cue_voice(cue: Cue, voice: str = "", voice_map: dict | None = None) -> str:
+    """Giọng TTS sẽ đọc cue này: giọng gán cho nhân vật, không có thì giọng chung.
+
+    Mô hình HP-3 nhân hệ số tốc độ theo giọng (các giọng nhanh chậm khác nhau tới
+    ~15 %), nên đoán đúng giọng thì sai số thời lượng giảm từ ~250 ms xuống ~185 ms.
+    """
+    return str((voice_map or {}).get(cue.speaker) or voice or "")
+
+
+def _predict(model, text: str, voice: str) -> float:
+    """Chưa biết giọng thì gọi như cũ — mô hình nào chỉ nhận `predict(text)` vẫn dùng được."""
+    return model.predict(text, voice) if voice else model.predict(text)
+
+
+def assess(
+    cues: list[Cue], model: duration.DurationModel | None = None,
+    voice: str = "", voice_map: dict | None = None,
+) -> list[dict]:
     """Đánh giá từng đơn vị đọc: ngân sách, thời lượng dự đoán, vượt bao nhiêu.
 
     Đơn vị lấy đúng như lúc lồng tiếng (`reading_units`); bản dịch của cả đơn vị
-    được nối lại để dự đoán, rồi khi rút gọn thì chia lại vào từng cue.
+    được nối lại để dự đoán, rồi khi rút gọn thì chia lại vào từng cue. Một đơn vị
+    luôn của một người nói, nên giọng lấy theo cue đầu.
     """
     model = model or duration.default_model()
     out: list[dict] = []
@@ -83,7 +101,7 @@ def assess(cues: list[Cue], model: duration.DurationModel | None = None) -> list
         if not text.strip():
             continue
         budget = budget_seconds(cues, g)
-        predicted = model.predict(text)
+        predicted = _predict(model, text, cue_voice(cues[g[0]], voice, voice_map))
         over = predicted - budget
         out.append(
             {
@@ -158,14 +176,17 @@ def run_loop(
     tolerance: float = TOLERANCE,
     on_log: Callable[[str], None] | None = None,
     on_progress: Callable[[float], None] | None = None,
+    voice: str = "",
+    voice_map: dict | None = None,
 ) -> dict:
     """Chạy vòng lặp ngân sách. Sửa `cues[i].text2` tại chỗ. Trả về thống kê.
 
     Thống kê là thứ chương thực nghiệm cần: bao nhiêu câu vượt trước/sau, mấy
     lượt, và danh sách câu vẫn vượt để người dùng rút gọn tay ở bước 4.
+    `voice` / `voice_map` (nhân vật → giọng) giúp dự đoán theo đúng giọng sẽ đọc.
     """
     model = model or duration.default_model()
-    items = assess(cues, model)
+    items = assess(cues, model, voice, voice_map)
     before = over_budget(items, tolerance)
     stats = {
         "groups": len(items),
@@ -225,7 +246,7 @@ def run_loop(
                 changed_units.add(req["unit"])
         changed = len(changed_units)
         stats["tightened"] += changed
-        items = assess(cues, model)
+        items = assess(cues, model, voice, voice_map)
         pending = over_budget(items, tolerance)
         if on_log:
             on_log(f"  Lượt {n}: rút gọn {changed} câu, còn {len(pending)} câu vượt.")
@@ -253,7 +274,10 @@ def length_units(text: str) -> int:
     return max(1, len(text.split()))
 
 
-def line_target(cue: Cue, model: duration.DurationModel | None = None) -> int | None:
+def line_target(
+    cue: Cue, model: duration.DurationModel | None = None,
+    voice: str = "", voice_map: dict | None = None,
+) -> int | None:
     """Số âm tiết tối đa để dòng này hết bị gắn cờ, hoặc None nếu dòng không dài.
 
     Ba cờ, lấy mức chặt nhất: dài quá 125 % bản gốc ("Dài"), quá 22 ký tự/giây ("cps"),
@@ -273,7 +297,7 @@ def line_target(cue: Cue, model: duration.DurationModel | None = None) -> int | 
             caps.append(int(syl * allowed / units))
     if len(text) / span > CPS_MAX:
         caps.append(int(syl * CPS_MAX * span / len(text)))
-    predicted = model.predict(text)
+    predicted = _predict(model, text, cue_voice(cue, voice, voice_map))
     if predicted > span * (1.0 + TOLERANCE):
         caps.append(int(syl * span / predicted * 0.92))
     if not caps:
@@ -286,6 +310,8 @@ def fit_lines(
     indices: list[int] | None,
     tightener: Tightener,
     model: duration.DurationModel | None = None,
+    voice: str = "",
+    voice_map: dict | None = None,
 ) -> dict:
     """Dịch gọn lại các dòng bị gắn cờ dài. `indices` rỗng = mọi dòng đang dài.
 
@@ -297,7 +323,7 @@ def fit_lines(
     pool = range(len(cues)) if not indices else [i for i in indices if 0 <= i < len(cues)]
     requests = []
     for i in pool:
-        target = line_target(cues[i], model)
+        target = line_target(cues[i], model, voice, voice_map)
         if target is None:
             continue
         text = (cues[i].text2 or "").strip()
