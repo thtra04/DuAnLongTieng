@@ -46,7 +46,39 @@ async def _lifespan(_app: FastAPI):
             pass
 
     threading.Thread(target=warm, daemon=True, name="warmup").start()
+    _start_keepalive()
     yield
+
+
+def _start_keepalive() -> None:
+    """Gói free của Render cho máy ngủ sau 15 phút không có yêu cầu từ ngoài vào.
+
+    Trên Render (có biến RENDER_EXTERNAL_URL do Render tự đặt) hoặc khi đặt VSUB_KEEPALIVE_URL,
+    server tự gọi địa chỉ công khai của mình mỗi VSUB_KEEPALIVE_MINUTES phút (mặc định 14).
+    Đặt VSUB_KEEPALIVE_MINUTES=0 để tắt. Chạy trên máy cá nhân thì không làm gì.
+    """
+    base = (os.environ.get("VSUB_KEEPALIVE_URL") or os.environ.get("RENDER_EXTERNAL_URL") or "").rstrip("/")
+    try:
+        minutes = float(os.environ.get("VSUB_KEEPALIVE_MINUTES", "14"))
+    except ValueError:
+        minutes = 14.0
+    if not base or minutes <= 0:
+        return
+    url = f"{base}/config.js"
+
+    def loop() -> None:
+        import time
+        import urllib.request
+
+        while True:
+            time.sleep(minutes * 60)
+            try:
+                urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "vsub-keepalive"}),
+                                       timeout=30).read()
+            except Exception:
+                pass
+
+    threading.Thread(target=loop, daemon=True, name="keepalive").start()
 
 
 app = FastAPI(
