@@ -371,6 +371,81 @@ def mux_soft_subs(
 # ------------------------------------------------------------------ yt-dlp
 
 _BVID_RE = re.compile(r"/video/(BV[0-9A-Za-z]+)", re.I)
+_PROXY_LOCK = threading.Lock()
+_PROXY_INDEX = 0
+
+
+def _normalize_proxy(raw: str) -> str:
+    """Chuyển ``ip:port:user:pass`` hoặc ``ip:port`` thành URL proxy cho yt-dlp."""
+    s = (raw or "").strip()
+    if not s or s.startswith("#"):
+        return ""
+    if "://" in s:
+        return s
+    parts = s.split(":")
+    if len(parts) == 4:
+        host, port, user, pwd = parts
+        return f"http://{user}:{pwd}@{host}:{port}"
+    if len(parts) == 2:
+        host, port = parts
+        return f"http://{host}:{port}"
+    return s
+
+
+def _ytdlp_proxies() -> list[str]:
+    """Đọc danh sách proxy cho yt-dlp từ biến môi trường (không hardcode trong repo).
+
+    Hỗ trợ ``VSUB_YTDLP_PROXY`` (1 proxy), ``VSUB_YTDLP_PROXIES`` (nhiều proxy cách
+    nhau bằng xuống dòng, dấu phẩy hoặc chấm phẩy) và ``VSUB_YTDLP_PROXY_FILE``.
+    """
+    raw_items: list[str] = []
+    single = os.environ.get("VSUB_YTDLP_PROXY", "").strip()
+    if single:
+        raw_items.append(single)
+    multi = os.environ.get("VSUB_YTDLP_PROXIES", "").strip()
+    if multi:
+        raw_items.extend(re.split(r"[\r\n,;]+", multi))
+    proxy_file = os.environ.get("VSUB_YTDLP_PROXY_FILE", "").strip()
+    if proxy_file:
+        p = Path(proxy_file)
+        if p.is_file():
+            raw_items.extend(p.read_text(encoding="utf-8", errors="ignore").splitlines())
+    out: list[str] = []
+    seen: set[str] = set()
+    for item in raw_items:
+        norm = _normalize_proxy(item)
+        if norm and norm not in seen:
+            seen.add(norm)
+            out.append(norm)
+    return out
+
+
+def _proxy_candidates(max_tries: int | None = None) -> list[str | None]:
+    """Trả danh sách proxy xoay vòng (tối đa ``VSUB_YTDLP_PROXY_TRIES``, mặc định 5).
+
+    Không cấu hình proxy thì trả ``[None]`` để chạy thẳng như cũ.
+    """
+    proxies = _ytdlp_proxies()
+    if not proxies:
+        return [None]
+    if max_tries is None:
+        try:
+            max_tries = int(os.environ.get("VSUB_YTDLP_PROXY_TRIES", "5"))
+        except ValueError:
+            max_tries = 5
+    limit = max(1, min(max_tries, len(proxies)))
+    global _PROXY_INDEX
+    with _PROXY_LOCK:
+        start = _PROXY_INDEX % len(proxies)
+        _PROXY_INDEX = (start + 1) % len(proxies)
+    return [proxies[(start + i) % len(proxies)] for i in range(limit)]
+
+
+def _mask_proxy(proxy: str | None) -> str:
+    """Che user:pass khi ghi log."""
+    if not proxy:
+        return "direct"
+    return re.sub(r"://[^/@]+@", "://***@", proxy)
 
 
 def _ytdlp_message(exc: Exception) -> str:
@@ -394,25 +469,35 @@ def list_parts(url: str, limit: int = 500) -> dict:
     """
     import yt_dlp
 
-    opts = {
-        "quiet": True,
-        "no_warnings": True,
-        "noprogress": True,
-        "noplaylist": False,          # phải cho phép playlist mới thấy các phần
-        "extract_flat": "in_playlist",  # không giải từng phần -> nhanh
-        "skip_download": True,
-        "retries": 3,
-    }
-    try:
-        with yt_dlp.YoutubeDL(opts) as ydl:
-            info = ydl.extract_info(url, download=False)
-    except yt_dlp.utils.YoutubeDLError as exc:
-        if _bili_blocked(url, exc):
-            try:
-                return _bili_list_parts(url, limit)
-            except Exception:  # noqa: BLE001 — API cũng hỏng thì báo lỗi gốc, dễ hiểu hơn
-                pass
-        raise MediaError(_ytdlp_message(exc)) from exc
+    info = None
+    last_exc: Exception | None = None
+    for proxy in _proxy_candidates():
+        opts = {
+            "quiet": True,
+            "no_warnings": True,
+            "noprogress": True,
+            "noplaylist": False,          # phải cho phép playlist mới thấy các phần
+            "extract_flat": "in_playlist",  # không giải từng phần -> nhanh
+            "skip_download": True,
+            "retries": 2 if proxy else 3,
+        }
+        if proxy:
+            opts["proxy"] = proxy
+            opts["socket_timeout"] = 15
+        try:
+            with yt_dlp.YoutubeDL(opts) as ydl:
+                info = ydl.extract_info(url, download=False)
+            last_exc = None
+            break
+        except yt_dlp.utils.YoutubeDLError as exc:
+            last_exc = exc
+            if _bili_blocked(url, exc):
+                try:
+                    return _bili_list_parts(url, limit)
+                except Exception:  # noqa: BLE001 — API cũng hỏng thì báo lỗi gốc, dễ hiểu hơn
+                    pass
+    if last_exc is not None:
+        raise MediaError(_ytdlp_message(last_exc)) from last_exc
 
     if not info:
         raise MediaError("Không đọc được thông tin từ link này.")
@@ -896,33 +981,54 @@ def download_url(
     if part:
         opts["playlist_items"] = str(part)
 
-    with yt_dlp.YoutubeDL(opts) as ydl:
-        try:
-            info = ydl.extract_info(url, download=True)
-        except yt_dlp.utils.YoutubeDLError as exc:
-            if _bili_blocked(url, exc):
-                if on_log:
-                    on_log("bilibili chặn yt-dlp (HTTP 412 — hay gặp khi dùng VPN hoặc mạng bị bilibili "
-                           "đánh dấu). Tải thẳng qua API phát của bilibili…")
-                try:
-                    return _bili_download(url, outdir, part, on_progress, on_log)
-                except Exception as alt:  # noqa: BLE001
-                    raise MediaError(f"bilibili chặn tải (HTTP 412) và đường dự phòng cũng hỏng: {alt}. "
-                                     "Thử tắt VPN, đổi mạng, hoặc tải video về máy rồi chọn “Tải file lên”.") from exc
-            if not _looks_truncated(exc):
-                raise MediaError(_ytdlp_message(exc)) from exc
-            # CDN (đo thật: Akamai của bilibili) đóng kết nối sau vài trăm byte
-            # dù đã thử lại 5 lần — nhưng vẫn trả đúng dữ liệu nếu xin từng
-            # khúc nhỏ bằng Range. Tự tải từng khúc rồi ghép bằng ffmpeg.
-            if on_log:
-                on_log("Máy chủ ngắt kết nối giữa chừng — chuyển sang tải từng khúc nhỏ…")
-            return _download_in_ranges(ydl, url, part, on_progress, on_log)
-        if not info:
-            raise MediaError("yt-dlp không trả về thông tin video.")
-        info = _pick_entry(info, part)
-        result["title"] = info.get("title") or "video"
-        video_id = info.get("id")
-        path = Path(ydl.prepare_filename(info))
+    path: Path | None = None
+    last_exc: Exception | None = None
+    candidates = _proxy_candidates()
+    for idx, proxy in enumerate(candidates):
+        run_opts = dict(opts)
+        if proxy:
+            run_opts["proxy"] = proxy
+            run_opts["socket_timeout"] = 20
+            run_opts["retries"] = 3
+            if on_log and idx > 0:
+                on_log(f"Đổi sang proxy {_mask_proxy(proxy)} để thử tải lại…")
+        with yt_dlp.YoutubeDL(run_opts) as ydl:
+            try:
+                info = ydl.extract_info(url, download=True)
+            except yt_dlp.utils.YoutubeDLError as exc:
+                last_exc = exc
+                if _bili_blocked(url, exc):
+                    if on_log:
+                        on_log("bilibili chặn yt-dlp (HTTP 412 — hay gặp khi dùng VPN hoặc mạng bị bilibili "
+                               "đánh dấu). Tải thẳng qua API phát của bilibili…")
+                    try:
+                        return _bili_download(url, outdir, part, on_progress, on_log)
+                    except Exception as alt:  # noqa: BLE001
+                        raise MediaError(f"bilibili chặn tải (HTTP 412) và đường dự phòng cũng hỏng: {alt}. "
+                                         "Thử tắt VPN, đổi mạng, hoặc tải video về máy rồi chọn “Tải file lên”.") from exc
+                if _looks_truncated(exc):
+                    # CDN (đo thật: Akamai của bilibili) đóng kết nối sau vài trăm byte
+                    # dù đã thử lại 5 lần — nhưng vẫn trả đúng dữ liệu nếu xin từng
+                    # khúc nhỏ bằng Range. Tự tải từng khúc rồi ghép bằng ffmpeg.
+                    if on_log:
+                        on_log("Máy chủ ngắt kết nối giữa chừng — chuyển sang tải từng khúc nhỏ…")
+                    return _download_in_ranges(ydl, url, part, on_progress, on_log)
+                continue
+            if not info:
+                last_exc = MediaError("yt-dlp không trả về thông tin video.")
+                continue
+            info = _pick_entry(info, part)
+            result["title"] = info.get("title") or "video"
+            video_id = info.get("id")
+            path = Path(ydl.prepare_filename(info))
+            last_exc = None
+            break
+    if last_exc is not None or path is None:
+        if isinstance(last_exc, MediaError):
+            raise last_exc
+        if last_exc is not None:
+            raise MediaError(_ytdlp_message(last_exc)) from last_exc
+        raise MediaError("yt-dlp không trả về thông tin video.")
 
     if not path.exists():
         for cand in (path.with_suffix(".mp4"), path.with_suffix(".mkv"), path.with_suffix(".webm")):
