@@ -36,6 +36,8 @@ COPY pyproject.toml .
 
 # Dữ liệu lưu ở volume, không ghi vào image. Model tải về (Whisper, VieNeu-TTS,
 # pyannote) cũng để trong volume, để dựng lại container không phải tải lại.
+# Tạo sẵn /data quyền ghi cho non-root user (Hugging Face Spaces chạy bằng UID 1000).
+RUN mkdir -p /data/hf-cache && chmod -R 777 /data
 ENV VSUB_DATA_DIR=/data
 ENV HF_HOME=/data/hf-cache
 VOLUME /data

@@ -4,7 +4,7 @@ emoji: 🎬
 colorFrom: yellow
 colorTo: red
 sdk: docker
-app_port: 7860
+app_port: 8000
 pinned: false
 license: mit
 short_description: Lồng tiếng video tự động đa nhân vật, dịch máy đẳng thời
