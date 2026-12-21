@@ -1,0 +1,666 @@
+{
+ "video_path": "D:\\B-KIEMTIEN\\0002 FILM+VIDEO\\tool_video\\data\\jobs\\7df1fd49c2d7\\source\\Entrevista_de_trabajo_-_Humor_realidad.mp4",
+ "video_name": "Entrevista_de_trabajo_-_Humor_realidad.mp4",
+ "info": {
+  "duration": 115.534,
+  "width": 384,
+  "height": 216,
+  "has_audio": true,
+  "fps": 25.0
+ },
+ "source_lang": "es",
+ "target_lang": "vi",
+ "cues": [
+  {
+   "start": 1.28,
+   "end": 5.12,
+   "text": "Miguel, he de decirle que su currículum ha dejado impresionado al consejo.",
+   "text2": "Miguel, tôi phải nói rằng hồ sơ của anh đã khiến hội đồng rất ấn tượng.",
+   "speaker": "S1",
+   "segment": 0
+  },
+  {
+   "start": 6.624,
+   "end": 8.66,
+   "text": "Grado superior en la universidad más cara de España.",
+   "text2": "Bằng cao đẳng ở trường đại học đắt nhất Tây Ban Nha.",
+   "speaker": "S1",
+   "segment": 1
+  },
+  {
+   "start": 9.48,
+   "end": 11.44,
+   "text": "Máster en la segunda más cara de España.",
+   "text2": "Bằng thạc sĩ ở trường đắt thứ hai Tây Ban Nha.",
+   "speaker": "S1",
+   "segment": 2
+  },
+  {
+   "start": 12.2,
+   "end": 14.54,
+   "text": "Posgrado y doctorado en la más exclusiva.",
+   "text2": "Bằng sau đại học và tiến sĩ ở trường đắt đỏ nhất.",
+   "speaker": "S1",
+   "segment": 3
+  },
+  {
+   "start": 15.136,
+   "end": 16.12,
+   "text": "Está usted preparadísimo.",
+   "text2": "Anh được đào tạo rất kỹ.",
+   "speaker": "S1",
+   "segment": 4
+  },
+  {
+   "start": 16.96,
+   "end": 18.5,
+   "text": "Así que no me andaré con rodeos.",
+   "text2": "Vậy nên tôi sẽ không vòng vo.",
+   "speaker": "S1",
+   "segment": 5
+  },
+  {
+   "start": 18.848,
+   "end": 19.94,
+   "text": "Lo queremos en nuestra empresa.",
+   "text2": "Chúng tôi muốn anh về công ty.",
+   "speaker": "S1",
+   "segment": 6
+  },
+  {
+   "start": 21.696,
+   "end": 22.52,
+   "text": "Aquí tiene el contrato.",
+   "text2": "Hợp đồng của anh đây.",
+   "speaker": "S1",
+   "segment": 7
+  },
+  {
+   "start": 23.072,
+   "end": 23.772,
+   "text": "Qué bien.",
+   "text2": "Tốt quá.",
+   "speaker": "S1",
+   "segment": 8
+  },
+  {
+   "start": 26.016,
+   "end": 26.716,
+   "text": "Joder.",
+   "text2": "Mẹ kiếp.",
+   "speaker": "S1",
+   "segment": 9
+  },
+  {
+   "start": 28.256,
+   "end": 29.156,
+   "text": "Vaya condiciones, ¿no?",
+   "text2": "Điều kiện thế này cơ à?",
+   "speaker": "S1",
+   "segment": 10
+  },
+  {
+   "start": 29.824,
+   "end": 30.636,
+   "text": "Bueno, vamos a ver, Miguel.",
+   "text2": "Nào, nghe tôi nói này, Miguel.",
+   "speaker": "S1",
+   "segment": 11
+  },
+  {
+   "start": 30.716,
+   "end": 33.176,
+   "text": "Yo le ofrecería el doble, pero con la nueva reforma laboral...",
+   "text2": "Tôi sẽ trả anh gấp đôi, nhưng với cuộc cải cách lao động mới...",
+   "speaker": "S1",
+   "segment": 11
+  },
+  {
+   "start": 34.796,
+   "end": 36.776,
+   "text": "No se ha leído la nueva reforma laboral.",
+   "text2": "Anh chưa đọc bản cải cách lao động mới à?",
+   "speaker": "S1",
+   "segment": 12
+  },
+  {
+   "start": 37.44,
+   "end": 38.556,
+   "text": "Esto es lo mejor que va a conseguir.",
+   "text2": "Đây là mức tốt nhất anh có thể nhận được.",
+   "speaker": "S1",
+   "segment": 13
+  },
+  {
+   "start": 39.412,
+   "end": 40.412,
+   "text": "Gracias.",
+   "text2": "Cảm ơn.",
+   "speaker": "S1",
+   "segment": 14
+  },
+  {
+   "start": 46.668,
+   "end": 47.368,
+   "text": "En fin.",
+   "text2": "Thôi được.",
+   "speaker": "S1",
+   "segment": 15
+  },
+  {
+   "start": 50.336,
+   "end": 51.228,
+   "text": "Muy bien, Miguel.",
+   "text2": "Tốt lắm, Miguel.",
+   "speaker": "S1",
+   "segment": 16
+  },
+  {
+   "start": 51.988,
+   "end": 54.188,
+   "text": "Bienvenido a Transaxa S.A.",
+   "text2": "Chào mừng anh đến với Công ty cổ phần Transaxa.",
+   "speaker": "S1",
+   "segment": 16
+  },
+  {
+   "start": 55.2,
+   "end": 55.9,
+   "text": "Muchas gracias.",
+   "text2": "Cảm ơn rất nhiều.",
+   "speaker": "S1",
+   "segment": 17
+  },
+  {
+   "start": 56.308,
+   "end": 57.488,
+   "text": "¿Te puedo tutelar, verdad?",
+   "text2": "Tôi gọi cậu thân mật hơn được chứ?",
+   "speaker": "S1",
+   "segment": 18
+  },
+  {
+   "start": 59.104,
+   "end": 60.848,
+   "text": "Una pregunta, así en confianza.",
+   "text2": "Tôi hỏi riêng cậu một câu nhé.",
+   "speaker": "S1",
+   "segment": 19
+  },
+  {
+   "start": 61.12,
+   "end": 63.948,
+   "text": "Con estas universidades tan caras a las que has ido,",
+   "text2": "Cậu học những trường đại học đắt đỏ như thế,",
+   "speaker": "S1",
+   "segment": 20
+  },
+  {
+   "start": 64.028,
+   "end": 65.968,
+   "text": "a tus padres no les falta la pasta, ¿no?",
+   "text2": "chắc bố mẹ cậu không thiếu tiền nhỉ?",
+   "speaker": "S1",
+   "segment": 21
+  },
+  {
+   "start": 67.136,
+   "end": 67.832,
+   "text": "No, no.",
+   "text2": "Không, không.",
+   "speaker": "S1",
+   "segment": 22
+  },
+  {
+   "start": 67.872,
+   "end": 68.572,
+   "text": "No, no, no.",
+   "text2": "Không, không, không.",
+   "speaker": "S1",
+   "segment": 22
+  },
+  {
+   "start": 69.056,
+   "end": 73.028,
+   "text": "Además que en esa universidad estudiamos yo y mi hermano.",
+   "text2": "Với cả tôi với anh em tôi đều học trường đó.",
+   "speaker": "S1",
+   "segment": 23
+  },
+  {
+   "start": 73.856,
+   "end": 76.852,
+   "text": "Sin encambio, mi hermana sí que estudió en una pública,",
+   "text2": "Còn tuy nhiên thì chị em gái tôi lại học trường công,",
+   "speaker": "S1",
+   "segment": 24
+  },
+  {
+   "start": 77.032,
+   "end": 80.352,
+   "text": "que yo la dije, si habría estudiado en una de pago,",
+   "text2": "tôi có bảo nó, nếu như nó học trường tư,",
+   "speaker": "S1",
+   "segment": 24
+  },
+  {
+   "start": 80.392,
+   "end": 83.432,
+   "text": "como dijiste, te iría más mejor.",
+   "text2": "như nó nói ấy, thì sẽ tốt hơn hơn.",
+   "speaker": "S1",
+   "segment": 24
+  },
+  {
+   "start": 84.288,
+   "end": 89.252,
+   "text": "No por nada, sino porque pienso de que contra más estudios...",
+   "text2": "Không phải gì đâu, mà tại vì tôi nghĩ rằng là càng nhiều học vấn...",
+   "speaker": "S1",
+   "segment": 25
+  },
+  {
+   "start": 89.292,
+   "end": 91.872,
+   "text": "Pero, espera un momento, estás de coña, ¿no, Miguel?",
+   "text2": "Khoan đã, cậu đùa tôi đấy à, Miguel?",
+   "speaker": "S1",
+   "segment": 26
+  },
+  {
+   "start": 93.504,
+   "end": 94.204,
+   "text": "¿Lo cualo?",
+   "text2": "Cái chi cơ?",
+   "speaker": "S1",
+   "segment": 27
+  },
+  {
+   "start": 95.2,
+   "end": 98.952,
+   "text": "Me vas a perdonar, pero es que hablas como el puto culo.",
+   "text2": "Cậu thứ lỗi, nhưng cậu nói năng như cứt ấy.",
+   "speaker": "S1",
+   "segment": 28
+  },
+  {
+   "start": 100.064,
+   "end": 100.868,
+   "text": "¡Ah, eso!",
+   "text2": "À, chuyện đó!",
+   "speaker": "S1",
+   "segment": 29
+  },
+  {
+   "start": 101.508,
+   "end": 103.668,
+   "text": "Es que con la última reforma de la educación.",
+   "text2": "Tại cuộc cải cách giáo dục mới nhất ấy mà.",
+   "speaker": "S1",
+   "segment": 30
+  },
+  {
+   "start": 105.248,
+   "end": 107.888,
+   "text": "¿No te has leído la última reforma de la educación, verdad?",
+   "text2": "Ông chưa đọc bản cải cách giáo dục mới nhất, đúng không?",
+   "speaker": "S1",
+   "segment": 31
+  },
+  {
+   "start": 109.12,
+   "end": 110.708,
+   "text": "Pues esto es lo más mejor que vas a conseguir.",
+   "text2": "Thì đây là mức tốt hơn hơn nhất ông có thể nhận được.",
+   "speaker": "S1",
+   "segment": 32
+  },
+  {
+   "start": 111.348,
+   "end": 112.588,
+   "text": "Gracias.",
+   "text2": "Cảm ơn.",
+   "speaker": "S1",
+   "segment": 33
+  }
+ ],
+ "speakers": [
+  {
+   "id": "S1",
+   "lines": 39,
+   "seconds": 71.6,
+   "first_line": 1,
+   "sample": "Miguel, he de decirle que su currículum ha dejado impresionado al cons",
+   "gender": "M",
+   "f0": 181.1,
+   "age": "A",
+   "voice": "Thái Sơn",
+   "name": "Nam 1"
+  }
+ ],
+ "speech_gaps": [
+  [
+   23.782,
+   24.566
+  ]
+ ],
+ "budget": {
+  "groups": 36,
+  "over_before": 6,
+  "over_after": 3,
+  "passes": 2,
+  "tightened": 3,
+  "model_trained": true,
+  "unresolved": [
+   {
+    "lines": "12",
+    "over_s": 0.794,
+    "budget_s": 1.046,
+    "predicted_s": 1.841,
+    "text": "Nào, nghe tôi nói này, Miguel."
+   },
+   {
+    "lines": "15",
+    "over_s": 0.459,
+    "budget_s": 1.92,
+    "predicted_s": 2.379,
+    "text": "Đây là mức tốt nhất anh có thể nhận được."
+   },
+   {
+    "lines": "38",
+    "over_s": 0.51,
+    "budget_s": 2.554,
+    "predicted_s": 3.064,
+    "text": "Thì đây là mức tốt hơn hơn nhất ông có thể nhận được."
+   }
+  ]
+ },
+ "hardsub": {
+  "found": false,
+  "score": 0.0,
+  "reason": "Không thấy phụ đề nung sẵn trong hình.",
+  "frames": 36
+ },
+ "cfg": {
+  "source_type": "url",
+  "media_id": null,
+  "url": "https://www.youtube.com/watch?v=X8ZrFZAUUpE",
+  "part": null,
+  "film_id": "fcc1cb56",
+  "episode_no": 1,
+  "series_name": "Entrevista de trabajo - ¿Humor, realidad?",
+  "series_total": 1,
+  "sub_mode": "auto",
+  "source_lang": "es",
+  "target_lang": "vi",
+  "translate": true,
+  "engine": "openai",
+  "ai_model": "gpt-6.2-sol",
+  "ai_base_url": "https://api.xpiki.com/v1",
+  "context_note": "tiểu phẩm phỏng vấn xin việc tiếng Tây Ban Nha",
+  "translation_mode": "natural",
+  "glossary": "",
+  "auto_context": true,
+  "budget_loop": true,
+  "asr_model": "medium",
+  "device": "auto",
+  "vad": false,
+  "auto_fix": true,
+  "use_burned_subs": false,
+  "prompt": "",
+  "max_chars": 84,
+  "gender_split": true,
+  "separate_first": true,
+  "diarize": false
+ },
+ "dub_review": {
+  "revision": "ab80c081665652662248544d7ae6c4e01087b130bc2b9cc7eddfca59468fa611",
+  "shorten": true,
+  "units": [
+   {
+    "cues": [
+     0
+    ],
+    "text": "Miguel, tôi phải nói rằng hồ sơ của anh đã khiến hội đồng rất ấn tượng."
+   },
+   {
+    "cues": [
+     1
+    ],
+    "text": "Bằng cao đẳng ở trường đại học đắt nhất Tây Ban Nha."
+   },
+   {
+    "cues": [
+     2
+    ],
+    "text": "Bằng thạc sĩ ở trường đắt thứ hai Tây Ban Nha."
+   },
+   {
+    "cues": [
+     3
+    ],
+    "text": "Bằng sau đại học và tiến sĩ ở trường đắt đỏ nhất."
+   },
+   {
+    "cues": [
+     4
+    ],
+    "text": "Anh được đào tạo rất kỹ."
+   },
+   {
+    "cues": [
+     5
+    ],
+    "text": "Vậy nên tôi sẽ không vòng vo."
+   },
+   {
+    "cues": [
+     6
+    ],
+    "text": "Chúng tôi muốn anh về công ty."
+   },
+   {
+    "cues": [
+     7
+    ],
+    "text": "Hợp đồng của anh đây."
+   },
+   {
+    "cues": [
+     8
+    ],
+    "text": "Tốt quá."
+   },
+   {
+    "cues": [
+     9
+    ],
+    "text": "Mẹ kiếp."
+   },
+   {
+    "cues": [
+     10
+    ],
+    "text": "Điều kiện thế này cơ à?"
+   },
+   {
+    "cues": [
+     11
+    ],
+    "text": "Nào, nghe tôi nói này, Miguel."
+   },
+   {
+    "cues": [
+     12
+    ],
+    "text": "Tôi sẽ trả anh gấp đôi, nhưng với cuộc cải cách lao động mới..."
+   },
+   {
+    "cues": [
+     13
+    ],
+    "text": "Anh chưa đọc bản cải cách lao động mới à?"
+   },
+   {
+    "cues": [
+     14
+    ],
+    "text": "Đây là mức tốt nhất anh có thể nhận."
+   },
+   {
+    "cues": [
+     15
+    ],
+    "text": "Cảm ơn."
+   },
+   {
+    "cues": [
+     16
+    ],
+    "text": "Thôi được."
+   },
+   {
+    "cues": [
+     17
+    ],
+    "text": "Tốt lắm, Miguel."
+   },
+   {
+    "cues": [
+     18
+    ],
+    "text": "Chào mừng anh đến với Công ty cổ phần Transaxa."
+   },
+   {
+    "cues": [
+     19
+    ],
+    "text": "Cảm ơn rất nhiều."
+   },
+   {
+    "cues": [
+     20
+    ],
+    "text": "Tôi gọi cậu thân mật hơn được chứ?"
+   },
+   {
+    "cues": [
+     21
+    ],
+    "text": "Tôi hỏi riêng cậu một câu nhé."
+   },
+   {
+    "cues": [
+     22
+    ],
+    "text": "Cậu học những trường đại học đắt đỏ như thế,"
+   },
+   {
+    "cues": [
+     23
+    ],
+    "text": "Chắc bố mẹ cậu không thiếu tiền nhỉ?"
+   },
+   {
+    "cues": [
+     24
+    ],
+    "text": "Không, không."
+   },
+   {
+    "cues": [
+     25
+    ],
+    "text": "Không, không, không."
+   },
+   {
+    "cues": [
+     26
+    ],
+    "text": "Với cả tôi với anh em tôi đều học trường đó."
+   },
+   {
+    "cues": [
+     27
+    ],
+    "text": "Còn tuy nhiên thì chị em gái tôi lại học trường công,"
+   },
+   {
+    "cues": [
+     28
+    ],
+    "text": "Tôi có bảo nó, nếu như nó học trường tư,"
+   },
+   {
+    "cues": [
+     29
+    ],
+    "text": "Như nó nói ấy, thì sẽ tốt hơn hơn."
+   },
+   {
+    "cues": [
+     30
+    ],
+    "text": "Không phải gì đâu, mà tại vì tôi nghĩ rằng là càng nhiều học vấn..."
+   },
+   {
+    "cues": [
+     31
+    ],
+    "text": "Khoan đã, cậu đùa tôi đấy à, Miguel?"
+   },
+   {
+    "cues": [
+     32
+    ],
+    "text": "Cái chi cơ?"
+   },
+   {
+    "cues": [
+     33
+    ],
+    "text": "Cậu thứ lỗi, nhưng cậu nói năng như cứt ấy."
+   },
+   {
+    "cues": [
+     34
+    ],
+    "text": "À, chuyện đó!"
+   },
+   {
+    "cues": [
+     35
+    ],
+    "text": "Tại cuộc cải cách giáo dục mới nhất ấy mà."
+   },
+   {
+    "cues": [
+     36
+    ],
+    "text": "Ông chưa đọc bản cải cách giáo dục mới nhất, đúng không?"
+   },
+   {
+    "cues": [
+     37
+    ],
+    "text": "Thì đây là mức tốt hơn hơn nhất ông có thể nhận."
+   },
+   {
+    "cues": [
+     38
+    ],
+    "text": "Cảm ơn."
+   }
+  ],
+  "playback": {
+   "voice": "__clone__",
+   "style": "tu_nhien",
+   "voices": {
+    "S1": "__clone__"
+   },
+   "max_speed": 2.0,
+   "offset": 0.0
+  },
+  "token": "ec152b9c97aa90d36fe90156443928f6590bad6bed4f389fd6df43b83c46dca8"
+ }
+}

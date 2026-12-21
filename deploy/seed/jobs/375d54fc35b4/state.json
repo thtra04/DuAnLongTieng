@@ -1,0 +1,376 @@
+{
+ "video_path": "D:\\B-KIEMTIEN\\0002 FILM+VIDEO\\tool_video\\data\\jobs\\375d54fc35b4\\source\\How_to_Talk_About_Hometown_-_2_Minute_English_Mini_Podcast.mp4",
+ "video_name": "How_to_Talk_About_Hometown_-_2_Minute_English_Mini_Podcast.mp4",
+ "info": {
+  "duration": 106.454,
+  "width": 1920,
+  "height": 1080,
+  "has_audio": true,
+  "fps": 30.0
+ },
+ "source_lang": "en",
+ "target_lang": "vi",
+ "cues": [
+  {
+   "start": 1.248,
+   "end": 3.068,
+   "text": "How to talk about hometown.",
+   "text2": "Cách nói về quê hương.",
+   "speaker": "S1",
+   "segment": 0
+  },
+  {
+   "start": 7.456,
+   "end": 9.648,
+   "text": "I live in a city called London.",
+   "text2": "Tôi sống ở một thành phố tên là London.",
+   "speaker": "S1",
+   "segment": 1
+  },
+  {
+   "start": 10.784,
+   "end": 12.228,
+   "text": "This is not London, England.",
+   "text2": "Đây không phải London ở nước Anh.",
+   "speaker": "S1",
+   "segment": 2
+  },
+  {
+   "start": 13.088,
+   "end": 14.328,
+   "text": "It is a city in Canada.",
+   "text2": "Đây là một thành phố ở Canada.",
+   "speaker": "S1",
+   "segment": 3
+  },
+  {
+   "start": 15.456,
+   "end": 19.288,
+   "text": "Some of Canada's cities have the same names as English cities.",
+   "text2": "Một số thành phố ở Canada trùng tên với các thành phố ở Anh.",
+   "speaker": "S1",
+   "segment": 4
+  },
+  {
+   "start": 22.208,
+   "end": 24.868,
+   "text": "London, Canada has many restaurants and cafes.",
+   "text2": "London ở Canada có nhiều nhà hàng và quán cà phê.",
+   "speaker": "S1",
+   "segment": 5
+  },
+  {
+   "start": 26.112,
+   "end": 30.128,
+   "text": "For entertainment, you can go to the movie theater or art gallery.",
+   "text2": "Để giải trí, bạn có thể đi xem phim hoặc đến phòng trưng bày nghệ thuật.",
+   "speaker": "S1",
+   "segment": 6
+  },
+  {
+   "start": 33.408,
+   "end": 37.388,
+   "text": "There is a famous university in London called Western University.",
+   "text2": "Ở London có một trường đại học nổi tiếng tên là Đại học Western.",
+   "speaker": "S1",
+   "segment": 7
+  },
+  {
+   "start": 38.976,
+   "end": 42.468,
+   "text": "It is not close to the ocean or lake, so there are no beaches.",
+   "text2": "Thành phố không gần biển hay hồ nên không có bãi tắm.",
+   "speaker": "S1",
+   "segment": 8
+  },
+  {
+   "start": 45.664,
+   "end": 49.988,
+   "text": "It is a multicultural city, so there are churches, temples, and mosques.",
+   "text2": "Đây là một thành phố đa văn hóa nên có nhà thờ, đền chùa và thánh đường Hồi giáo.",
+   "speaker": "S1",
+   "segment": 9
+  },
+  {
+   "start": 50.656,
+   "end": 52.972,
+   "text": "I've been living in London for 10 years.",
+   "text2": "Tôi đã sống ở London được 10 năm.",
+   "speaker": "S1",
+   "segment": 10
+  },
+  {
+   "start": 57.056,
+   "end": 59.472,
+   "text": "My favourite part of this city is the nature.",
+   "text2": "Điều tôi thích nhất ở thành phố này là thiên nhiên.",
+   "speaker": "S1",
+   "segment": 11
+  },
+  {
+   "start": 60.192,
+   "end": 63.472,
+   "text": "There are many parks and forests where you can go for walks,",
+   "text2": "Có rất nhiều công viên và khu rừng để bạn đi dạo,",
+   "speaker": "S1",
+   "segment": 12
+  },
+  {
+   "start": 63.632,
+   "end": 65.752,
+   "text": "runs, or have picnics with",
+   "text2": "chạy bộ hoặc đi dã ngoại cùng",
+   "speaker": "S1",
+   "segment": 12
+  },
+  {
+   "start": 65.792,
+   "end": 66.492,
+   "text": "friends.",
+   "text2": "bạn bè.",
+   "speaker": "S1",
+   "segment": 13
+  },
+  {
+   "start": 69.692,
+   "end": 74.432,
+   "text": "The worst thing about London is that it is far away from other big cities in Canada.",
+   "text2": "Điều tôi không thích nhất ở London là nó nằm xa các thành phố lớn khác của Canada.",
+   "speaker": "S1",
+   "segment": 14
+  },
+  {
+   "start": 75.456,
+   "end": 79.304,
+   "text": "You need to drive for almost two hours to get to Toronto or Niagara Falls.",
+   "text2": "Bạn phải lái xe gần hai tiếng mới đến được Toronto hoặc thác Niagara.",
+   "speaker": "S1",
+   "segment": 15
+  },
+  {
+   "start": 84.0,
+   "end": 86.144,
+   "text": "This isolation isn't all bad, however.",
+   "text2": "Tuy nhiên, sự cách biệt này không hoàn toàn là điều xấu.",
+   "speaker": "S1",
+   "segment": 16
+  },
+  {
+   "start": 87.552,
+   "end": 92.644,
+   "text": "If you drive half an hour outside the city, you can find beautiful, quiet forests.",
+   "text2": "Nếu lái xe ra khỏi thành phố khoảng nửa tiếng, bạn có thể tìm thấy những khu rừng đẹp và yên tĩnh.",
+   "speaker": "S1",
+   "segment": 17
+  },
+  {
+   "start": 93.472,
+   "end": 95.884,
+   "text": "Overall, I enjoy living in London.",
+   "text2": "Nhìn chung, tôi thích sống ở London.",
+   "speaker": "S1",
+   "segment": 18
+  }
+ ],
+ "speakers": [
+  {
+   "id": "S1",
+   "lines": 20,
+   "seconds": 58.1,
+   "first_line": 1,
+   "sample": "How to talk about hometown.",
+   "gender": "M",
+   "f0": 120.8,
+   "age": "A",
+   "voice": "Thanh Bình",
+   "name": "Nam 1"
+  }
+ ],
+ "speech_gaps": [],
+ "budget": {
+  "groups": 18,
+  "over_before": 0,
+  "over_after": 0,
+  "passes": 0,
+  "tightened": 0,
+  "model_trained": true,
+  "unresolved": []
+ },
+ "hardsub": {
+  "found": true,
+  "score": 0.873,
+  "y0": 0.8319,
+  "y1": 1.0,
+  "x0": 0.0,
+  "x1": 1.0,
+  "frames": 22
+ },
+ "cfg": {
+  "source_type": "url",
+  "media_id": null,
+  "url": "https://www.youtube.com/watch?v=aO1-6X_f74M",
+  "part": null,
+  "film_id": "2a5bad78",
+  "episode_no": 1,
+  "series_name": "How to Talk About Hometown - 2 Minute English Mini Podcast",
+  "series_total": 1,
+  "sub_mode": "auto",
+  "source_lang": "en",
+  "target_lang": "vi",
+  "translate": true,
+  "engine": "openai",
+  "ai_model": "gpt-6.2-sol",
+  "ai_base_url": "https://api.xpiki.com/v1",
+  "context_note": "podcast hội thoại tiếng Anh dạy giao tiếp, hai người nói",
+  "translation_mode": "natural",
+  "glossary": "",
+  "auto_context": true,
+  "budget_loop": true,
+  "asr_model": "medium",
+  "device": "auto",
+  "vad": false,
+  "auto_fix": true,
+  "use_burned_subs": false,
+  "prompt": "",
+  "max_chars": 84,
+  "gender_split": true,
+  "separate_first": true,
+  "diarize": false
+ },
+ "dub_review": {
+  "revision": "e74f6c20e4a8110e7b0f4b1581d4cb4d9b9b93cc27a92fb8dd505f5769b8931f",
+  "shorten": true,
+  "units": [
+   {
+    "cues": [
+     0
+    ],
+    "text": "Cách nói về quê hương."
+   },
+   {
+    "cues": [
+     1
+    ],
+    "text": "Tôi sống ở một thành phố tên là London."
+   },
+   {
+    "cues": [
+     2
+    ],
+    "text": "Đây không phải London ở nước Anh."
+   },
+   {
+    "cues": [
+     3
+    ],
+    "text": "Đây là một thành phố ở Canada."
+   },
+   {
+    "cues": [
+     4
+    ],
+    "text": "Một số thành phố ở Canada trùng tên với các thành phố ở Anh."
+   },
+   {
+    "cues": [
+     5
+    ],
+    "text": "London ở Canada có nhiều nhà hàng và quán cà phê."
+   },
+   {
+    "cues": [
+     6
+    ],
+    "text": "Để giải trí, bạn có thể đi xem phim hoặc đến phòng trưng bày nghệ thuật."
+   },
+   {
+    "cues": [
+     7
+    ],
+    "text": "Ở London có một trường đại học nổi tiếng tên là Đại học Western."
+   },
+   {
+    "cues": [
+     8
+    ],
+    "text": "Thành phố không gần biển hay hồ nên không có bãi tắm."
+   },
+   {
+    "cues": [
+     9
+    ],
+    "text": "Đây là một thành phố đa văn hóa nên có nhà thờ, đền chùa và thánh đường Hồi giáo."
+   },
+   {
+    "cues": [
+     10
+    ],
+    "text": "Tôi đã sống ở London được 10 năm."
+   },
+   {
+    "cues": [
+     11
+    ],
+    "text": "Điều tôi thích nhất ở thành phố này là thiên nhiên."
+   },
+   {
+    "cues": [
+     12
+    ],
+    "text": "Có rất nhiều công viên và khu rừng để bạn đi dạo,"
+   },
+   {
+    "cues": [
+     13
+    ],
+    "text": "Chạy bộ hoặc đi dã ngoại cùng,"
+   },
+   {
+    "cues": [
+     14
+    ],
+    "text": "Bạn bè."
+   },
+   {
+    "cues": [
+     15
+    ],
+    "text": "Điều tôi không thích nhất ở London là nó nằm xa các thành phố lớn khác của Canada."
+   },
+   {
+    "cues": [
+     16
+    ],
+    "text": "Bạn phải lái xe gần hai tiếng mới đến được Toronto hoặc thác Niagara."
+   },
+   {
+    "cues": [
+     17
+    ],
+    "text": "Tuy nhiên, sự cách biệt này không hoàn toàn là điều xấu."
+   },
+   {
+    "cues": [
+     18
+    ],
+    "text": "Nếu lái xe ra khỏi thành phố khoảng nửa tiếng, bạn có thể tìm thấy những khu rừng đẹp và yên tĩnh."
+   },
+   {
+    "cues": [
+     19
+    ],
+    "text": "Nhìn chung, tôi thích sống ở London."
+   }
+  ],
+  "playback": {
+   "voice": "__clone__",
+   "style": "tu_nhien",
+   "voices": {
+    "S1": "__clone__"
+   },
+   "max_speed": 2.0,
+   "offset": 0.0
+  },
+  "token": "320400c6e32545da1b4ddc195d443bb998103eb7002e39efb3314ed84854cbb6"
+ }
+}

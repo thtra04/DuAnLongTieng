@@ -1,0 +1,622 @@
+{
+ "video_path": "D:\\B-KIEMTIEN\\0002 FILM+VIDEO\\tool_video\\data\\jobs\\0c4b6d94bc0f\\source\\2_..._SBS.mp4",
+ "video_name": "2_..._SBS.mp4",
+ "info": {
+  "duration": 118.634,
+  "width": 1920,
+  "height": 1080,
+  "has_audio": true,
+  "fps": 29.97
+ },
+ "source_lang": "ko",
+ "target_lang": "vi",
+ "cues": [
+  {
+   "start": 0.512,
+   "end": 3.972,
+   "text": "인적이 드문 새벽을 노린 강두일 땅이 2분도 안 되는",
+   "text2": "Lợi dụng lúc đường phố vắng người vào rạng sáng, một băng trộm",
+   "speaker": "S2",
+   "segment": 0
+  },
+  {
+   "start": 4.012,
+   "end": 7.472,
+   "text": "짧은 시간에 금은빵을 털고 달아나는 일이 있었습니다.",
+   "text2": "đã đột nhập tiệm vàng rồi bỏ trốn chỉ trong chưa đầy 2 phút.",
+   "speaker": "S2",
+   "segment": 0
+  },
+  {
+   "start": 7.992,
+   "end": 10.732,
+   "text": "범행 일주일 전에 예행 연습까지 하는 치밀함을",
+   "text2": "Các đối tượng còn tính toán kỹ lưỡng, diễn tập trước khi gây án một tuần,",
+   "speaker": "S2",
+   "segment": 1
+  },
+  {
+   "start": 10.772,
+   "end": 13.712,
+   "text": "보였는데 결국 어설픈 이유로 덜미가 잡혔습니다.",
+   "text2": "nhưng cuối cùng lại bị bắt vì một sơ suất.",
+   "speaker": "S2",
+   "segment": 1
+  },
+  {
+   "start": 14.016,
+   "end": 15.272,
+   "text": "KBC 박성호 기자입니다.",
+   "text2": "Phóng viên Park Seong-ho của KBC đưa tin.",
+   "speaker": "S2",
+   "segment": 2
+  },
+  {
+   "start": 18.24,
+   "end": 21.752,
+   "text": "도로를 배회하던 한 남성이 갑자기 커다란 망치를 꺼내듭니다.",
+   "text2": "Một người đàn ông đi quanh khu vực bất ngờ rút ra một chiếc búa lớn.",
+   "speaker": "S1",
+   "segment": 3
+  },
+  {
+   "start": 22.656,
+   "end": 26.152,
+   "text": "잠겨있던 상가의 유리문을 수차례 내려치자 문이 힘없이",
+   "text2": "Sau nhiều nhát búa giáng xuống cửa kính đang khóa của cửa tiệm,",
+   "speaker": "S1",
+   "segment": 4
+  },
+  {
+   "start": 26.192,
+   "end": 26.992,
+   "text": "떨어져 나갑니다.",
+   "text2": "cánh cửa dễ dàng vỡ rời ra.",
+   "speaker": "S1",
+   "segment": 4
+  },
+  {
+   "start": 27.872,
+   "end": 31.508,
+   "text": "곧장 진열대로 뛰어간 남성은 유리를 깨부순 뒤 진열된",
+   "text2": "Người đàn ông lập tức chạy đến quầy trưng bày, đập vỡ kính rồi",
+   "speaker": "S1",
+   "segment": 5
+  },
+  {
+   "start": 31.548,
+   "end": 33.068,
+   "text": "금품을 쓸어 담기 시작합니다.",
+   "text2": "bắt đầu vét sạch số vàng bạc bên trong.",
+   "speaker": "S1",
+   "segment": 5
+  },
+  {
+   "start": 34.198,
+   "end": 37.148,
+   "text": "서둘러 돌아서다 다시 뒤돌아 금품을 마저 챙기는",
+   "text2": "Khi vội quay đi, người này thậm chí còn bình thản ngoảnh lại",
+   "speaker": "S1",
+   "segment": 6
+  },
+  {
+   "start": 37.188,
+   "end": 38.248,
+   "text": "여유마저 보입니다.",
+   "text2": "để lấy nốt số vàng bạc còn sót.",
+   "speaker": "S1",
+   "segment": 6
+  },
+  {
+   "start": 39.258,
+   "end": 42.508,
+   "text": "물건을 다 훔치고 빠져나가기까지 걸린 시간은 불과",
+   "text2": "Toàn bộ vụ trộm, từ lúc lấy đồ đến khi bỏ đi, chỉ kéo dài",
+   "speaker": "S1",
+   "segment": 7
+  },
+  {
+   "start": 42.548,
+   "end": 43.628,
+   "text": "1분 47초.",
+   "text2": "1 phút 47 giây.",
+   "speaker": "S1",
+   "segment": 7
+  },
+  {
+   "start": 44.256,
+   "end": 47.448,
+   "text": "보안업체가 곧바로 출동했지만 이미 이들은 현장을",
+   "text2": "Nhân viên an ninh lập tức đến hiện trường nhưng các đối tượng",
+   "speaker": "S1",
+   "segment": 8
+  },
+  {
+   "start": 47.488,
+   "end": 48.328,
+   "text": "빠져나간 뒤였습니다.",
+   "text2": "đã bỏ đi từ trước.",
+   "speaker": "S1",
+   "segment": 8
+  },
+  {
+   "start": 49.696,
+   "end": 52.98,
+   "text": "경찰은 지난 17일 새벽 광주의 한 금음방에 침입해",
+   "text2": "Cảnh sát đã bắt giữ A, một người đàn ông ngoài 20 tuổi, cùng 4 người khác",
+   "speaker": "S1",
+   "segment": 9
+  },
+  {
+   "start": 53.02,
+   "end": 56.58,
+   "text": "2천만 원 상당의 금품을 훔치고 이를 방조한 혐의",
+   "text2": "với cáo buộc đột nhập một tiệm vàng ở Gwangju vào rạng sáng ngày 17,",
+   "speaker": "S1",
+   "segment": 9
+  },
+  {
+   "start": 56.62,
+   "end": 59.78,
+   "text": "등으로 20대 남성 A씨 등 5명을 붙잡았습니다.",
+   "text2": "trộm số vàng bạc trị giá 20 triệu won và tiếp tay cho vụ trộm.",
+   "speaker": "S1",
+   "segment": 9
+  },
+  {
+   "start": 60.896,
+   "end": 64.16,
+   "text": "이들은 범행 일주일 전에 현장을 찾아 실제로 망치로",
+   "text2": "Nhóm này đã đến hiện trường một tuần trước khi gây án,",
+   "speaker": "S1",
+   "segment": 10
+  },
+  {
+   "start": 64.2,
+   "end": 67.6,
+   "text": "문을 두드려보는 등 예행 연습까지 한 것으로 드러났습니다.",
+   "text2": "thậm chí diễn tập bằng cách dùng búa gõ thử vào cửa.",
+   "speaker": "S1",
+   "segment": 10
+  },
+  {
+   "start": 68.64,
+   "end": 71.76,
+   "text": "또 해당 금음방에 손님인 척 찾아가 비싼 물건이 어떤",
+   "text2": "Các đối tượng còn giả làm khách đến tiệm vàng",
+   "speaker": "S1",
+   "segment": 11
+  },
+  {
+   "start": 71.8,
+   "end": 74.38,
+   "text": "건지 미리 파악하는 치밀함까지 보였습니다.",
+   "text2": "để tìm hiểu trước những món đồ đắt tiền.",
+   "speaker": "S1",
+   "segment": 11
+  },
+  {
+   "start": 75.424,
+   "end": 78.504,
+   "text": "18금으로 천만원 값으로 하고 싶다는 거예요.",
+   "text2": "Họ nói muốn mua vàng 18K trị giá 10 triệu won.",
+   "speaker": "S3",
+   "segment": 12
+  },
+  {
+   "start": 78.644,
+   "end": 82.384,
+   "text": "그래서 상담하다가 전화도 없고 밖에 찾아오고",
+   "text2": "Trong lúc tư vấn, họ ra ngoài dù không có cuộc gọi nào,",
+   "speaker": "S3",
+   "segment": 12
+  },
+  {
+   "start": 82.424,
+   "end": 83.664,
+   "text": "불안해하는 거야.",
+   "text2": "trông có vẻ bất an.",
+   "speaker": "S3",
+   "segment": 12
+  },
+  {
+   "start": 83.864,
+   "end": 86.184,
+   "text": "불안하다고 하면 저희 직원한테도 조심해야",
+   "text2": "Nếu thấy bất an thì nhân viên chúng tôi cũng phải cẩn thận...",
+   "speaker": "S3",
+   "segment": 12
+  },
+  {
+   "start": 87.388,
+   "end": 91.108,
+   "text": "하지만 이들이 범행에 사용해 수배가 내려진 차량을",
+   "text2": "Tuy nhiên, một số đàn em khác đã mượn chiếc xe họ dùng gây án,",
+   "speaker": "S1",
+   "segment": 13
+  },
+  {
+   "start": 91.148,
+   "end": 94.708,
+   "text": "다른 후배들이 빌려 타다 경찰에 붙잡히면서 결국",
+   "text2": "vốn đang bị truy tìm, và bị cảnh sát bắt giữ,",
+   "speaker": "S1",
+   "segment": 13
+  },
+  {
+   "start": 94.748,
+   "end": 96.108,
+   "text": "덜미가 잡히게 됐습니다.",
+   "text2": "khiến nhóm gây án cuối cùng cũng sa lưới.",
+   "speaker": "S1",
+   "segment": 13
+  },
+  {
+   "start": 97.248,
+   "end": 100.86,
+   "text": "경찰은 이들이 숨긴 귀금속의 행방을 찾는 한편 정확한",
+   "text2": "Cảnh sát đang tìm kiếm số trang sức bị các đối tượng cất giấu, đồng thời",
+   "speaker": "S1",
+   "segment": 14
+  },
+  {
+   "start": 100.9,
+   "end": 102.02,
+   "text": "사건 경위를 파악해",
+   "text2": "làm rõ diễn biến vụ việc và dự kiến",
+   "speaker": "S1",
+   "segment": 14
+  },
+  {
+   "start": 102.06,
+   "end": 104.84,
+   "text": "가담자에 대한 구속영장을 신청할 예정입니다.",
+   "text2": "xin lệnh bắt giam những người tham gia vụ án.",
+   "speaker": "S1",
+   "segment": 15
+  },
+  {
+   "start": 105.984,
+   "end": 106.94,
+   "text": "KBC 박성호입니다.",
+   "text2": "Park Seong-ho, KBC.",
+   "speaker": "S1",
+   "segment": 16
+  },
+  {
+   "start": 107.008,
+   "end": 107.708,
+   "text": "박성호입니다.",
+   "text2": "Tôi là Park Seong-ho.",
+   "speaker": "S1",
+   "segment": 17
+  }
+ ],
+ "speakers": [
+  {
+   "id": "S1",
+   "lines": 26,
+   "seconds": 65.5,
+   "first_line": 6,
+   "sample": "도로를 배회하던 한 남성이 갑자기 커다란 망치를 꺼내듭니다.",
+   "gender": "M",
+   "f0": 181.5,
+   "age": "A",
+   "voice": "Minh Đức",
+   "name": "Nam 1"
+  },
+  {
+   "id": "S2",
+   "lines": 5,
+   "seconds": 13.9,
+   "first_line": 1,
+   "sample": "인적이 드문 새벽을 노린 강두일 땅이 2분도 안 되는",
+   "gender": "M",
+   "f0": 190.9,
+   "age": "A",
+   "voice": "Thanh Bình",
+   "name": "Nam 2"
+  },
+  {
+   "id": "S3",
+   "lines": 4,
+   "seconds": 10.4,
+   "first_line": 24,
+   "sample": "18금으로 천만원 값으로 하고 싶다는 거예요.",
+   "gender": "F",
+   "f0": 259.4,
+   "age": "A",
+   "voice": "Thục Đoan",
+   "name": "Nữ 1"
+  }
+ ],
+ "speech_gaps": [
+  [
+   86.434,
+   87.138
+  ]
+ ],
+ "budget": {
+  "groups": 19,
+  "over_before": 1,
+  "over_after": 1,
+  "passes": 1,
+  "tightened": 0,
+  "model_trained": true,
+  "unresolved": [
+   {
+    "lines": "5",
+    "over_s": 0.112,
+    "budget_s": 2.108,
+    "predicted_s": 2.22,
+    "text": "Phóng viên Park Seong-ho của KBC đưa tin."
+   }
+  ]
+ },
+ "hardsub": {
+  "found": false,
+  "score": 0.275,
+  "reason": "Không thấy phụ đề nung sẵn trong hình.",
+  "frames": 35
+ },
+ "cfg": {
+  "source_type": "url",
+  "media_id": null,
+  "url": "https://www.youtube.com/watch?v=s5sX1ZePKUQ",
+  "part": null,
+  "film_id": "58ff19a6",
+  "episode_no": 1,
+  "series_name": "터는 데 2분도 채 안 걸려…현장 찾아 예행연습까지 / SBS",
+  "series_total": 1,
+  "sub_mode": "auto",
+  "source_lang": "ko",
+  "target_lang": "vi",
+  "translate": true,
+  "engine": "openai",
+  "ai_model": "gpt-6.2-sol",
+  "ai_base_url": "https://api.xpiki.com/v1",
+  "context_note": "bản tin thời sự Hàn Quốc, giọng phát thanh viên và phóng viên",
+  "translation_mode": "natural",
+  "glossary": "",
+  "auto_context": true,
+  "budget_loop": true,
+  "asr_model": "medium",
+  "device": "auto",
+  "vad": false,
+  "auto_fix": true,
+  "use_burned_subs": false,
+  "prompt": "",
+  "max_chars": 84,
+  "gender_split": true,
+  "separate_first": true,
+  "diarize": false
+ },
+ "dub_review": {
+  "revision": "5815794ec0745f98086deebd4cc9ac5eb1b82ef7fad23c0234ef908ffb1e67a8",
+  "shorten": true,
+  "units": [
+   {
+    "cues": [
+     0
+    ],
+    "text": "Lợi dụng lúc đường phố vắng người vào rạng sáng, một băng trộm,"
+   },
+   {
+    "cues": [
+     1
+    ],
+    "text": "Đã đột nhập tiệm vàng rồi bỏ trốn chỉ trong chưa đầy 2 phút."
+   },
+   {
+    "cues": [
+     2
+    ],
+    "text": "Các đối tượng còn tính toán kỹ lưỡng, diễn tập trước khi gây án một tuần,"
+   },
+   {
+    "cues": [
+     3
+    ],
+    "text": "Nhưng cuối cùng lại bị bắt vì một sơ suất."
+   },
+   {
+    "cues": [
+     4
+    ],
+    "text": "Phóng viên Park Seong-ho của KBC đưa tin."
+   },
+   {
+    "cues": [
+     5
+    ],
+    "text": "Một người đàn ông đi quanh khu vực bất ngờ rút ra một chiếc búa lớn."
+   },
+   {
+    "cues": [
+     6
+    ],
+    "text": "Sau nhiều nhát búa giáng xuống cửa kính đang khóa của cửa tiệm,"
+   },
+   {
+    "cues": [
+     7
+    ],
+    "text": "Cánh cửa dễ dàng vỡ rời ra."
+   },
+   {
+    "cues": [
+     8
+    ],
+    "text": "Người đàn ông lập tức chạy đến quầy trưng bày, đập vỡ kính rồi,"
+   },
+   {
+    "cues": [
+     9
+    ],
+    "text": "Bắt đầu vét sạch số vàng bạc bên trong."
+   },
+   {
+    "cues": [
+     10
+    ],
+    "text": "Khi vội quay đi, người này thậm chí còn bình thản ngoảnh lại,"
+   },
+   {
+    "cues": [
+     11
+    ],
+    "text": "Để lấy nốt số vàng bạc còn sót."
+   },
+   {
+    "cues": [
+     12
+    ],
+    "text": "Toàn bộ vụ trộm, từ lúc lấy đồ đến khi bỏ đi, chỉ kéo dài,"
+   },
+   {
+    "cues": [
+     13
+    ],
+    "text": "1 Phút 47 giây."
+   },
+   {
+    "cues": [
+     14
+    ],
+    "text": "Nhân viên an ninh lập tức đến hiện trường nhưng các đối tượng,"
+   },
+   {
+    "cues": [
+     15
+    ],
+    "text": "Đã bỏ đi từ trước."
+   },
+   {
+    "cues": [
+     16
+    ],
+    "text": "Cảnh sát đã bắt giữ A, một người đàn ông ngoài 20 tuổi, cùng 4 người khác,"
+   },
+   {
+    "cues": [
+     17
+    ],
+    "text": "Với cáo buộc đột nhập một tiệm vàng ở Gwangju vào rạng sáng ngày 17,"
+   },
+   {
+    "cues": [
+     18
+    ],
+    "text": "Trộm số vàng bạc trị giá 20 triệu won và tiếp tay cho vụ trộm."
+   },
+   {
+    "cues": [
+     19
+    ],
+    "text": "Nhóm này đã đến hiện trường một tuần trước khi gây án,"
+   },
+   {
+    "cues": [
+     20
+    ],
+    "text": "Thậm chí diễn tập bằng cách dùng búa gõ thử vào cửa."
+   },
+   {
+    "cues": [
+     21
+    ],
+    "text": "Các đối tượng còn giả làm khách đến tiệm vàng,"
+   },
+   {
+    "cues": [
+     22
+    ],
+    "text": "Để tìm hiểu trước những món đồ đắt tiền."
+   },
+   {
+    "cues": [
+     23
+    ],
+    "text": "Họ nói muốn mua vàng 18K trị giá 10 triệu won."
+   },
+   {
+    "cues": [
+     24
+    ],
+    "text": "Trong lúc tư vấn, họ ra ngoài dù không có cuộc gọi nào,"
+   },
+   {
+    "cues": [
+     25
+    ],
+    "text": "Trông có vẻ bất an."
+   },
+   {
+    "cues": [
+     26
+    ],
+    "text": "Nếu thấy bất an thì nhân viên chúng tôi cũng phải cẩn thận..."
+   },
+   {
+    "cues": [
+     27
+    ],
+    "text": "Tuy nhiên, một số đàn em khác đã mượn chiếc xe họ dùng gây án,"
+   },
+   {
+    "cues": [
+     28
+    ],
+    "text": "Vốn đang bị truy tìm, và bị cảnh sát bắt giữ,"
+   },
+   {
+    "cues": [
+     29
+    ],
+    "text": "Khiến nhóm gây án cuối cùng cũng sa lưới."
+   },
+   {
+    "cues": [
+     30
+    ],
+    "text": "Cảnh sát đang tìm kiếm số trang sức bị các đối tượng cất giấu, đồng thời,"
+   },
+   {
+    "cues": [
+     31
+    ],
+    "text": "Làm rõ diễn biến vụ việc và dự kiến,"
+   },
+   {
+    "cues": [
+     32
+    ],
+    "text": "Xin lệnh bắt giam những người tham gia vụ án."
+   },
+   {
+    "cues": [
+     33
+    ],
+    "text": "Park Seong-ho, KBC."
+   },
+   {
+    "cues": [
+     34
+    ],
+    "text": "Tôi là Park Seong-ho."
+   }
+  ],
+  "playback": {
+   "voice": "__clone__",
+   "style": "tu_nhien",
+   "voices": {
+    "S1": "__clone__",
+    "S2": "__clone__",
+    "S3": "__clone__"
+   },
+   "max_speed": 2.0,
+   "offset": 0.0
+  },
+  "token": "a338ebddc091b9d365a733a9d410110bc8ef4144aec64b60d73d98a719908053"
+ }
+}

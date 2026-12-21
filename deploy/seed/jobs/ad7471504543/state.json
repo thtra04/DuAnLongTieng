@@ -1,0 +1,729 @@
+{
+ "video_path": "D:\\B-KIEMTIEN\\0002 FILM+VIDEO\\tool_video\\data\\jobs\\ad7471504543\\source\\7Cahz8N6u_g.mp4",
+ "video_name": "7Cahz8N6u_g.mp4",
+ "info": {
+  "duration": 158.814,
+  "width": 1280,
+  "height": 720,
+  "has_audio": true,
+  "fps": 25.0
+ },
+ "source_lang": "ru",
+ "target_lang": "vi",
+ "cues": [
+  {
+   "start": 5.728,
+   "end": 9.068,
+   "text": "Принц Феликс Юсупов, вы убили Роспутин.",
+   "text2": "Thân vương Felix Yusupov, ngài đã giết Rasputin.",
+   "speaker": "S2",
+   "segment": 0
+  },
+  {
+   "start": 11.552,
+   "end": 12.512,
+   "text": "Келая же выкупалась.",
+   "text2": "Khi ấy chuyện gì đã xảy ra?",
+   "speaker": "S2",
+   "segment": 1
+  },
+  {
+   "start": 13.984,
+   "end": 15.492,
+   "text": "Примерно 80-е годы.",
+   "text2": "Khoảng những năm 80.",
+   "speaker": "S2",
+   "segment": 2
+  },
+  {
+   "start": 15.776,
+   "end": 19.004,
+   "text": "Какой год вы были, когда вы убили Распутина?",
+   "text2": "Ngài bao nhiêu tuổi khi giết Rasputin?",
+   "speaker": "S1",
+   "segment": 3
+  },
+  {
+   "start": 19.044,
+   "end": 19.744,
+   "text": "29.",
+   "text2": "29 tuổi.",
+   "speaker": "S2",
+   "segment": 4
+  },
+  {
+   "start": 21.12,
+   "end": 25.09,
+   "text": "Князь, принадлежите ли вы к русской императорской фамилии?",
+   "text2": "Thưa thân vương, ngài có thuộc hoàng tộc Nga không?",
+   "speaker": "S1",
+   "segment": 5
+  },
+  {
+   "start": 26.024,
+   "end": 30.264,
+   "text": "Нет, но моя жена приходится племяннице императору Николая II.",
+   "text2": "Không, nhưng vợ tôi là cháu gái của hoàng đế Nikolai II.",
+   "speaker": "S1",
+   "segment": 7
+  },
+  {
+   "start": 31.284,
+   "end": 33.704,
+   "text": "Княгиня, знали ли вы о замысле вашего мужа?",
+   "text2": "Thưa công nương, bà có biết kế hoạch của chồng mình không?",
+   "speaker": "S1",
+   "segment": 8
+  },
+  {
+   "start": 33.904,
+   "end": 35.424,
+   "text": "Да, я все знала.",
+   "text2": "Có, tôi biết tất cả.",
+   "speaker": "S1",
+   "segment": 9
+  },
+  {
+   "start": 35.712,
+   "end": 37.024,
+   "text": "И вы одобряли его?",
+   "text2": "Và bà tán thành kế hoạch đó?",
+   "speaker": "S2",
+   "segment": 10
+  },
+  {
+   "start": 37.204,
+   "end": 37.824,
+   "text": "Да.",
+   "text2": "Vâng.",
+   "speaker": "S2",
+   "segment": 11
+  },
+  {
+   "start": 37.864,
+   "end": 42.044,
+   "text": "Княгиня, я неоднократно слышал о том, что вы, в некотором роде, являлись приманкой,",
+   "text2": "Thưa công nương, tôi đã nhiều lần nghe nói rằng, theo một nghĩa nào đó, bà là mồi nhử",
+   "speaker": "S1",
+   "segment": 12
+  },
+  {
+   "start": 42.184,
+   "end": 46.184,
+   "text": "которой воспользовался ваш муж для того, чтобы заманить Распутина в тот вечер к себе.",
+   "text2": "mà chồng bà dùng để dụ Rasputin đến nhà vào tối hôm đó.",
+   "speaker": "S1",
+   "segment": 13
+  },
+  {
+   "start": 46.564,
+   "end": 48.684,
+   "text": "Это совершенно неверно.",
+   "text2": "Điều đó hoàn toàn không đúng.",
+   "speaker": "S1",
+   "segment": 14
+  },
+  {
+   "start": 49.312,
+   "end": 54.324,
+   "text": "почему потому что меня даже не было долго меня не было и санкт-петербурге я",
+   "text2": "Tại sao ư? Vì lúc đó tôi thậm chí không có mặt ở Saint Petersburg, tôi đã đi vắng từ lâu.",
+   "speaker": "S1",
+   "segment": 15
+  },
+  {
+   "start": 54.364,
+   "end": 60.304,
+   "text": "была сейчас на склоне вашей жизни когда вы вспоминаете распутине какие",
+   "text2": "Giờ đây, khi đã ở tuổi xế chiều, mỗi khi nhớ đến Rasputin,",
+   "speaker": "S1",
+   "segment": 16
+  },
+  {
+   "start": 60.344,
+   "end": 60.684,
+   "text": "вы",
+   "text2": "ngài",
+   "speaker": "",
+   "segment": 16
+  },
+  {
+   "start": 60.724,
+   "end": 64.484,
+   "text": "испытываете чувство по отношению к нему людей отвращение",
+   "text2": "có cảm xúc gì đối với ông ta? Ghê tởm.",
+   "speaker": "S1",
+   "segment": 17
+  },
+  {
+   "start": 65.62,
+   "end": 68.06,
+   "text": "Были ли вы лично заинтересованы в убийстве Распутина?",
+   "text2": "Ngài có tư lợi gì trong việc giết Rasputin không?",
+   "speaker": "S1",
+   "segment": 18
+  },
+  {
+   "start": 68.11,
+   "end": 68.85,
+   "text": "Нет.",
+   "text2": "Không.",
+   "speaker": "",
+   "pinned": true,
+   "segment": 19
+  },
+  {
+   "start": 68.89,
+   "end": 70.51,
+   "text": "князь, если бы вы...",
+   "text2": "Thưa thân vương, nếu ngài...",
+   "speaker": "S2",
+   "segment": 20
+  },
+  {
+   "start": 70.82,
+   "end": 74.48,
+   "text": "Князь, если бы вы снова оказались в подобных обстоятельствах и должны были бы принять",
+   "text2": "Thưa thân vương, nếu một lần nữa rơi vào hoàn cảnh tương tự và phải",
+   "speaker": "S1",
+   "segment": 21
+  },
+  {
+   "start": 74.52,
+   "end": 76.22,
+   "text": "решение, совершили бы вы то же самое?",
+   "text2": "đưa ra quyết định, ngài có làm như vậy nữa không?",
+   "speaker": "S1",
+   "segment": 21
+  },
+  {
+   "start": 77.12,
+   "end": 77.82,
+   "text": "Совершили?",
+   "text2": "Ngài có làm không?",
+   "speaker": "S1",
+   "segment": 22
+  },
+  {
+   "start": 78.144,
+   "end": 78.844,
+   "text": "Да.",
+   "text2": "Có.",
+   "speaker": "S2",
+   "segment": 23
+  },
+  {
+   "start": 79.424,
+   "end": 83.796,
+   "text": "Всю вашу жизнь вы отказывались от участия создании фильма на эту тему.",
+   "text2": "Suốt cuộc đời mình, ngài đã từ chối tham gia làm phim về đề tài này.",
+   "speaker": "S1",
+   "segment": 24
+  },
+  {
+   "start": 84.128,
+   "end": 88.176,
+   "text": "Все предыдущие фильмы Распутине были сделаны без вашего согласия.",
+   "text2": "Mọi bộ phim trước đây về Rasputin đều được thực hiện mà không có sự đồng ý của ngài.",
+   "speaker": "S1",
+   "segment": 25
+  },
+  {
+   "start": 88.216,
+   "end": 91.936,
+   "text": "И вот в первый раз вы согласились на участие нашем фильме.",
+   "text2": "Vậy mà lần này ngài đã đồng ý tham gia bộ phim của chúng tôi.",
+   "speaker": "S1",
+   "segment": 26
+  },
+  {
+   "start": 91.976,
+   "end": 94.376,
+   "text": "В первый раз вы появились перед камерами.",
+   "text2": "Lần đầu tiên ngài xuất hiện trước ống kính.",
+   "speaker": "S1",
+   "segment": 27
+  },
+  {
+   "start": 95.416,
+   "end": 96.804,
+   "text": "Князь Юсупов, почему?",
+   "text2": "Thưa thân vương Yusupov, tại sao vậy?",
+   "speaker": "S1",
+   "segment": 28
+  },
+  {
+   "start": 97.888,
+   "end": 101.764,
+   "text": "Потому что в других фильмах не было рассказано правдивой истории.",
+   "text2": "Vì những bộ phim khác không kể lại câu chuyện đúng sự thật.",
+   "speaker": "S1",
+   "segment": 29
+  },
+  {
+   "start": 102.484,
+   "end": 104.864,
+   "text": "Человек, который только что говорил с вами, человек,",
+   "text2": "Người vừa nói chuyện với quý vị, người",
+   "speaker": "S1",
+   "segment": 30
+  },
+  {
+   "start": 104.924,
+   "end": 109.264,
+   "text": "который убил Распутина, будет сейчас вспоминать.",
+   "text2": "đã giết Rasputin, giờ đây sẽ hồi tưởng lại.",
+   "speaker": "S1",
+   "segment": 30
+  },
+  {
+   "start": 117.056,
+   "end": 119.076,
+   "text": "Морис Жакен представляет",
+   "text2": "Mô-rít Gia-canh giới thiệu",
+   "speaker": "S1",
+   "segment": 32
+  },
+  {
+   "start": 123.04,
+   "end": 123.74,
+   "text": "Грета Фрэбе",
+   "text2": "Gert Frô-bê",
+   "speaker": "S1",
+   "segment": 33
+  },
+  {
+   "start": 127.2,
+   "end": 128.316,
+   "text": "Питера МакКеннери",
+   "text2": "Peter Mắc-En-nơ-ri",
+   "speaker": "S1",
+   "segment": 34
+  },
+  {
+   "start": 129.248,
+   "end": 130.576,
+   "text": "Роберта Осейна",
+   "text2": "Robert Hốt-xanh",
+   "speaker": "S1",
+   "segment": 35
+  },
+  {
+   "start": 130.616,
+   "end": 131.78,
+   "text": "и",
+   "text2": "và",
+   "speaker": "S1",
+   "segment": 36
+  },
+  {
+   "start": 132.736,
+   "end": 134.136,
+   "text": "Джеральдину Чаплин",
+   "text2": "Giê-ran-đin Sáp-lin",
+   "speaker": "S1",
+   "segment": 36
+  },
+  {
+   "start": 134.176,
+   "end": 138.376,
+   "text": "в фильме «Я убил Распутина».",
+   "text2": "trong bộ phim “Tôi đã giết Rasputin”.",
+   "speaker": "S1",
+   "segment": 37
+  },
+  {
+   "start": 143.552,
+   "end": 145.472,
+   "text": "Режиссер Робер Ассейн.",
+   "text2": "Đạo diễn: Rô-be Hốt-xanh.",
+   "speaker": "S1",
+   "segment": 39
+  },
+  {
+   "start": 147.552,
+   "end": 151.732,
+   "text": "Сценарий Алена Деку, Клода Дезайя и Робера Осейна.",
+   "text2": "Kịch bản: A-lanh Đơ-cô, Clốt Đơ-xai-y và Rô-be Hốt-xanh.",
+   "speaker": "S1",
+   "segment": 40
+  },
+  {
+   "start": 152.608,
+   "end": 157.192,
+   "text": "По книге Феликс Юсупов «До изгнания», вышедшей в издательстве «План».",
+   "text2": "Dựa theo sách “Trước cuộc lưu đày” của Felix Yusupov, do nhà xuất bản Pờ-lông phát hành.",
+   "speaker": "S1",
+   "segment": 41
+  }
+ ],
+ "speakers": [
+  {
+   "id": "S1",
+   "lines": 36,
+   "seconds": 101.3,
+   "first_line": 4,
+   "sample": "Какой год вы были, когда вы убили Распутина?",
+   "gender": "M",
+   "f0": 114.5,
+   "age": "A",
+   "voice": "Xuân Vĩnh",
+   "name": "Nam 1"
+  },
+  {
+   "id": "S2",
+   "lines": 9,
+   "seconds": 12.3,
+   "first_line": 1,
+   "sample": "Принц Феликс Юсупов, вы убили Роспутин.",
+   "gender": "M",
+   "f0": 138.5,
+   "age": "A",
+   "voice": "Phạm Tuyên",
+   "name": "Nam 2"
+  }
+ ],
+ "speech_gaps": [
+  [
+   10.36,
+   11.062
+  ],
+  [
+   19.734,
+   20.682
+  ]
+ ],
+ "budget": {
+  "groups": 40,
+  "over_before": 1,
+  "over_after": 1,
+  "passes": 1,
+  "tightened": 0,
+  "model_trained": true,
+  "unresolved": [
+   {
+    "lines": "21",
+    "over_s": 0.162,
+    "budget_s": 0.18,
+    "predicted_s": 0.342,
+    "text": "Không."
+   }
+  ]
+ },
+ "hardsub": {
+  "found": true,
+  "score": 0.638,
+  "y0": 0.7844,
+  "y1": 0.9193,
+  "x0": 0.0,
+  "x1": 1.0,
+  "frames": 36
+ },
+ "cfg": {
+  "source_type": "url",
+  "media_id": null,
+  "url": "https://www.youtube.com/watch?v=7Cahz8N6u_g",
+  "part": null,
+  "film_id": "65d02d0e",
+  "episode_no": 1,
+  "series_name": "Русский перевод интервью Феликса Юсупова. Жалел ли князь об убийстве Распутина?",
+  "series_total": 1,
+  "sub_mode": "auto",
+  "source_lang": "ru",
+  "target_lang": "vi",
+  "translate": true,
+  "engine": "openai",
+  "ai_model": "gpt-6.2-sol",
+  "ai_base_url": "https://api.xpiki.com/v1",
+  "context_note": "phỏng vấn lịch sử tiếng Nga, lồng tiếng đọc chậm",
+  "translation_mode": "natural",
+  "glossary": "",
+  "auto_context": true,
+  "budget_loop": true,
+  "asr_model": "medium",
+  "device": "auto",
+  "vad": false,
+  "auto_fix": true,
+  "use_burned_subs": false,
+  "prompt": "",
+  "max_chars": 84,
+  "gender_split": true,
+  "separate_first": true,
+  "diarize": false
+ },
+ "dub_review": {
+  "revision": "10c085d3b43f104b9735351d62a5c081d20d7e55dea6120fedb0fc54c04cd56b",
+  "shorten": true,
+  "units": [
+   {
+    "cues": [
+     0
+    ],
+    "text": "Thân vương Felix Yusupov, ngài đã giết Rasputin."
+   },
+   {
+    "cues": [
+     1
+    ],
+    "text": "Khi ấy chuyện gì đã xảy ra?"
+   },
+   {
+    "cues": [
+     2
+    ],
+    "text": "Khoảng những năm 80."
+   },
+   {
+    "cues": [
+     3
+    ],
+    "text": "Ngài bao nhiêu tuổi khi giết Rasputin?"
+   },
+   {
+    "cues": [
+     4
+    ],
+    "text": "29 Tuổi."
+   },
+   {
+    "cues": [
+     5
+    ],
+    "text": "Thưa thân vương, ngài có thuộc hoàng tộc Nga không?"
+   },
+   {
+    "cues": [
+     6
+    ],
+    "text": "Không, nhưng vợ tôi là cháu gái của hoàng đế Nikolai II."
+   },
+   {
+    "cues": [
+     7
+    ],
+    "text": "Thưa công nương, bà có biết kế hoạch của chồng mình không?"
+   },
+   {
+    "cues": [
+     8
+    ],
+    "text": "Có, tôi biết tất cả."
+   },
+   {
+    "cues": [
+     9
+    ],
+    "text": "Và bà tán thành kế hoạch đó?"
+   },
+   {
+    "cues": [
+     10
+    ],
+    "text": "Vâng."
+   },
+   {
+    "cues": [
+     11
+    ],
+    "text": "Thưa công nương, tôi đã nhiều lần nghe nói rằng, theo một nghĩa nào đó, bà là mồi nhử,"
+   },
+   {
+    "cues": [
+     12
+    ],
+    "text": "Mà chồng bà dùng để dụ Rasputin đến nhà vào tối hôm đó."
+   },
+   {
+    "cues": [
+     13
+    ],
+    "text": "Điều đó hoàn toàn không đúng."
+   },
+   {
+    "cues": [
+     14
+    ],
+    "text": "Tại sao ư? Vì lúc đó tôi thậm chí không có mặt ở Saint Petersburg, tôi đã đi vắng từ lâu."
+   },
+   {
+    "cues": [
+     15
+    ],
+    "text": "Giờ đây, khi đã ở tuổi xế chiều, mỗi khi nhớ đến Rasputin."
+   },
+   {
+    "cues": [
+     16
+    ],
+    "text": "Ngài."
+   },
+   {
+    "cues": [
+     17
+    ],
+    "text": "Có cảm xúc gì đối với ông ta? Ghê tởm."
+   },
+   {
+    "cues": [
+     18
+    ],
+    "text": "Ngài có tư lợi gì trong việc giết Rasputin không?"
+   },
+   {
+    "cues": [
+     19
+    ],
+    "text": "Không."
+   },
+   {
+    "cues": [
+     20
+    ],
+    "text": "Thưa thân vương, nếu ngài..."
+   },
+   {
+    "cues": [
+     21
+    ],
+    "text": "Thưa thân vương, nếu một lần nữa rơi vào hoàn cảnh tương tự và phải,"
+   },
+   {
+    "cues": [
+     22
+    ],
+    "text": "Đưa ra quyết định, ngài có làm như vậy nữa không?"
+   },
+   {
+    "cues": [
+     23
+    ],
+    "text": "Ngài có làm không?"
+   },
+   {
+    "cues": [
+     24
+    ],
+    "text": "Có."
+   },
+   {
+    "cues": [
+     25
+    ],
+    "text": "Suốt cuộc đời mình, ngài đã từ chối tham gia làm phim về đề tài này."
+   },
+   {
+    "cues": [
+     26
+    ],
+    "text": "Mọi bộ phim trước đây về Rasputin đều được thực hiện mà không có sự đồng ý của ngài."
+   },
+   {
+    "cues": [
+     27
+    ],
+    "text": "Vậy mà lần này ngài đã đồng ý tham gia bộ phim của chúng tôi."
+   },
+   {
+    "cues": [
+     28
+    ],
+    "text": "Lần đầu tiên ngài xuất hiện trước ống kính."
+   },
+   {
+    "cues": [
+     29
+    ],
+    "text": "Thưa thân vương Yusupov, tại sao vậy?"
+   },
+   {
+    "cues": [
+     30
+    ],
+    "text": "Vì những bộ phim khác không kể lại câu chuyện đúng sự thật."
+   },
+   {
+    "cues": [
+     31
+    ],
+    "text": "Người vừa nói chuyện với quý vị, người,"
+   },
+   {
+    "cues": [
+     32
+    ],
+    "text": "Đã giết Rasputin, giờ đây sẽ hồi tưởng lại."
+   },
+   {
+    "cues": [
+     33
+    ],
+    "text": "Mô-rít Gia-canh giới thiệu."
+   },
+   {
+    "cues": [
+     34
+    ],
+    "text": "Gert Frô-bê."
+   },
+   {
+    "cues": [
+     35
+    ],
+    "text": "Peter Mắc-En-nơ-ri."
+   },
+   {
+    "cues": [
+     36
+    ],
+    "text": "Robert Hốt-xanh,"
+   },
+   {
+    "cues": [
+     37
+    ],
+    "text": "Và."
+   },
+   {
+    "cues": [
+     38
+    ],
+    "text": "Giê-ran-đin Sáp-lin,"
+   },
+   {
+    "cues": [
+     39
+    ],
+    "text": "Trong bộ phim “Tôi đã giết Rasputin”."
+   },
+   {
+    "cues": [
+     40
+    ],
+    "text": "Đạo diễn: Rô-be Hốt-xanh."
+   },
+   {
+    "cues": [
+     41
+    ],
+    "text": "Kịch bản: A-lanh Đơ-cô, Clốt Đơ-xai-y và Rô-be Hốt-xanh."
+   },
+   {
+    "cues": [
+     42
+    ],
+    "text": "Dựa theo sách “Trước cuộc lưu đày” của Felix Yusupov, do nhà xuất bản Pờ-lông phát hành."
+   }
+  ],
+  "playback": {
+   "voice": "__clone__",
+   "style": "tu_nhien",
+   "voices": {
+    "S1": "__clone__",
+    "S2": "__clone__"
+   },
+   "max_speed": 2.0,
+   "offset": 0.0
+  },
+  "token": "a2777a86f905e7c8203236c9a1fc281d7b9bc30042c1045211e6cdab5d46d9a5"
+ }
+}

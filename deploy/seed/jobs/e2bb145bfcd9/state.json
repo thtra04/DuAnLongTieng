@@ -1,0 +1,479 @@
+{
+ "video_path": "D:\\B-KIEMTIEN\\0002 FILM+VIDEO\\tool_video\\data\\jobs\\e2bb145bfcd9\\source\\Pineapple.mp4",
+ "video_name": "Pineapple.mp4",
+ "info": {
+  "duration": 180.114,
+  "width": 1920,
+  "height": 1080,
+  "has_audio": true,
+  "fps": 25.0
+ },
+ "source_lang": "th",
+ "target_lang": "vi",
+ "cues": [
+  {
+   "start": 0.16,
+   "end": 3.94,
+   "text": "นี่คือเรื่องราวระหว่างฉันกับลูก และแสบปะด",
+   "text2": "Đây là câu chuyện về tôi, con tôi và quả dứa.",
+   "speaker": "S1",
+   "segment": 0
+  },
+  {
+   "start": 10.416,
+   "end": 15.116,
+   "text": "ฉันไม่ได้เรีนหนัสือ ไม่รู้่า้องพูด ต้องสอนแบบไหน",
+   "text2": "Tôi không được đi học, không biết phải nói hay dạy con thế nào.",
+   "speaker": "S1",
+   "segment": 1
+  },
+  {
+   "start": 18.216,
+   "end": 22.376,
+   "text": "ฉันรู้แค่ว่าต้องําให้ดู ให้าเห็นเป็ตัวอย่าง",
+   "text2": "Tôi chỉ biết phải làm cho con xem, để con noi theo.",
+   "speaker": "S1",
+   "segment": 2
+  },
+  {
+   "start": 59.644,
+   "end": 62.044,
+   "text": "เป็นงล่ะ อรอยกว่าไอีมอีใช่หม",
+   "text2": "Thế nào, ngon hơn kem nữa phải không?",
+   "speaker": "S5",
+   "segment": 3
+  },
+  {
+   "start": 62.084,
+   "end": 64.704,
+   "text": "จ้แม่ น่าทำข่ายนะแม่เนาะ",
+   "text2": "Dạ mẹ, mình làm bán đi mẹ nhé.",
+   "speaker": "S4",
+   "segment": 4
+  },
+  {
+   "start": 79.96,
+   "end": 80.65,
+   "text": "สับปะดนะคะ",
+   "text2": "Dứa đây",
+   "speaker": "S4",
+   "segment": 5
+  },
+  {
+   "start": 80.69,
+   "end": 81.39,
+   "text": "อ",
+   "text2": "ạ.",
+   "speaker": "S4",
+   "segment": 6
+  },
+  {
+   "start": 82.69,
+   "end": 82.9,
+   "text": "อ",
+   "text2": "Ờ.",
+   "speaker": "S1",
+   "segment": 7
+  },
+  {
+   "start": 82.94,
+   "end": 84.28,
+   "text": "ไอวนขับรถไหมคะ",
+   "text2": "Mua kem dứa không ạ?",
+   "speaker": "S4",
+   "segment": 8
+  },
+  {
+   "start": 86.224,
+   "end": 87.524,
+   "text": "ไอติ้งสับปะดนะคะ",
+   "text2": "Kem dứa đây ạ.",
+   "speaker": "S4",
+   "segment": 9
+  },
+  {
+   "start": 88.564,
+   "end": 89.764,
+   "text": "ไอติงสับปะรดนะคะ",
+   "text2": "Kem dứa đây ạ.",
+   "speaker": "S4",
+   "segment": 10
+  },
+  {
+   "start": 92.9,
+   "end": 94.2,
+   "text": "ไมไม่มีใครซื้อเลย",
+   "text2": "Sao chẳng có ai mua hết vậy?",
+   "speaker": "S4",
+   "segment": 11
+  },
+  {
+   "start": 96.1,
+   "end": 99.2,
+   "text": "งั้ลองไปดูที่ตลาดว่าเขาขายกันยัไง",
+   "text2": "Vậy mình ra chợ xem người ta bán thế nào nhé.",
+   "speaker": "S5",
+   "segment": 12
+  },
+  {
+   "start": 104.908,
+   "end": 108.108,
+   "text": "พรกมจจา กองละ 5 สาม กอง 10 จ้า",
+   "text2": "Ớt đây, mỗi phần 5, ba phần 10.",
+   "speaker": "S3",
+   "segment": 13
+  },
+  {
+   "start": 109.148,
+   "end": 111.468,
+   "text": "หมูิงจอมทัพ หมูิงร่อย ๆ ครับ",
+   "text2": "Thịt heo nướng Chom Thap, thịt nướng ngon đây.",
+   "speaker": "S3",
+   "segment": 14
+  },
+  {
+   "start": 111.508,
+   "end": 113.108,
+   "text": "หมูปิ้งจอมทัพจ้า",
+   "text2": "Thịt heo nướng Chom Thap đây.",
+   "speaker": "S3",
+   "segment": 15
+  },
+  {
+   "start": 113.148,
+   "end": 115.688,
+   "text": "พรกกองละ 5 นะคะ สาม กอง 10 จ้า",
+   "text2": "Ớt mỗi phần 5, ba phần 10 đây.",
+   "speaker": "S3",
+   "segment": 16
+  },
+  {
+   "start": 151.212,
+   "end": 154.112,
+   "text": "พอเห็นเขาได้สังเกต ได้ลองทำเอง",
+   "text2": "Khi thấy con biết quan sát và tự mình thử làm,",
+   "speaker": "S1",
+   "segment": 17
+  },
+  {
+   "start": 154.812,
+   "end": 158.332,
+   "text": "วันนี้ฉันสบายใจแล้ว ที่เห็เขาทำได้แบบนี้",
+   "text2": "hôm nay tôi đã yên lòng khi thấy con làm được như vậy.",
+   "speaker": "S1",
+   "segment": 18
+  },
+  {
+   "start": 161.248,
+   "end": 164.552,
+   "text": "และมั่นใจว่า วันขางหน้าถ้าไม่มีฉัน",
+   "text2": "Tôi cũng tin rằng sau này nếu không còn tôi,",
+   "speaker": "S1",
+   "segment": 19
+  },
+  {
+   "start": 165.472,
+   "end": 167.052,
+   "text": "เขาจะยืนได้ด้วยตัวเขาเอง",
+   "text2": "con sẽ có thể tự đứng vững trên đôi chân mình.",
+   "speaker": "S1",
+   "segment": 20
+  },
+  {
+   "start": 168.392,
+   "end": 173.652,
+   "text": "อัชราภูมิสวัสด์ ได้รับทุนจากโครงการสารรักชนจบปรญญาตรี ปี 2556",
+   "text2": "Atcharaphumisawat nhận học bổng từ dự án San Rak cho đến khi tốt nghiệp đại học năm 2013.",
+   "speaker": "S2",
+   "segment": 21
+  },
+  {
+   "start": 174.392,
+   "end": 179.556,
+   "text": "แรงบนดาใจจากครอบครัว สร้างารเรียนรู้ที่ไม่รู้จบสารรักจาก AIS",
+   "text2": "Cảm hứng từ gia đình tạo nên sự học hỏi không ngừng. San Rak từ AIS.",
+   "speaker": "S2",
+   "segment": 22
+  }
+ ],
+ "speakers": [
+  {
+   "id": "S1",
+   "lines": 8,
+   "seconds": 24.2,
+   "first_line": 1,
+   "sample": "นี่คือเรื่องราวระหว่างฉันกับลูก และแสบปะด",
+   "gender": "F",
+   "f0": 177.8,
+   "age": "A",
+   "voice": "Ngọc Linh",
+   "name": "Nữ 1"
+  },
+  {
+   "id": "S2",
+   "lines": 2,
+   "seconds": 10.4,
+   "first_line": 22,
+   "sample": "อัชราภูมิสวัสด์ ได้รับทุนจากโครงการสารรักชนจบปรญญาตรี ปี 2556",
+   "gender": "M",
+   "f0": 108.6,
+   "age": "A",
+   "voice": "Thái Sơn",
+   "name": "Nam 1"
+  },
+  {
+   "id": "S3",
+   "lines": 4,
+   "seconds": 9.7,
+   "first_line": 14,
+   "sample": "พรกมจจา กองละ 5 สาม กอง 10 จ้า",
+   "gender": "F",
+   "f0": 367.5,
+   "age": "A",
+   "voice": "Thục Đoan",
+   "name": "Nữ 2"
+  },
+  {
+   "id": "S4",
+   "lines": 7,
+   "seconds": 9.1,
+   "first_line": 5,
+   "sample": "จ้แม่ น่าทำข่ายนะแม่เนาะ",
+   "gender": "F",
+   "f0": 324.3,
+   "age": "C",
+   "voice": "Ngọc Linh@tre",
+   "name": "Nữ 3"
+  },
+  {
+   "id": "S5",
+   "lines": 2,
+   "seconds": 5.5,
+   "first_line": 4,
+   "sample": "เป็นงล่ะ อรอยกว่าไอีมอีใช่หม",
+   "gender": "F",
+   "f0": 260.9,
+   "age": "A",
+   "voice": "Mai Anh",
+   "name": "Nữ 4"
+  }
+ ],
+ "speech_gaps": [
+  [
+   81.24,
+   82.44
+  ],
+  [
+   84.792,
+   85.464
+  ]
+ ],
+ "budget": {
+  "groups": 23,
+  "over_before": 0,
+  "over_after": 0,
+  "passes": 0,
+  "tightened": 0,
+  "model_trained": true,
+  "unresolved": []
+ },
+ "hardsub": {
+  "found": true,
+  "score": 0.857,
+  "y0": 0.8584,
+  "y1": 0.9268,
+  "x0": 0.0292,
+  "x1": 0.9708,
+  "frames": 22
+ },
+ "cfg": {
+  "source_type": "url",
+  "media_id": null,
+  "url": "https://www.youtube.com/watch?v=UIHPIESyIXM",
+  "part": null,
+  "film_id": "3ff88ef1",
+  "episode_no": 1,
+  "series_name": "“สับปะรด” (Pineapple) หนังสั้นสร้างแรงบันดาลใจ โครงการสานรัก",
+  "series_total": 1,
+  "sub_mode": "auto",
+  "source_lang": "th",
+  "target_lang": "vi",
+  "translate": true,
+  "engine": "openai",
+  "ai_model": "gpt-6.2-sol",
+  "ai_base_url": "https://api.xpiki.com/v1",
+  "context_note": "phim ngắn Thái Lan truyền cảm hứng, hội thoại mẹ con",
+  "translation_mode": "natural",
+  "glossary": "",
+  "auto_context": true,
+  "budget_loop": true,
+  "asr_model": "medium",
+  "device": "auto",
+  "vad": false,
+  "auto_fix": true,
+  "use_burned_subs": false,
+  "prompt": "",
+  "max_chars": 84,
+  "gender_split": true,
+  "separate_first": true,
+  "diarize": false
+ },
+ "dub_review": {
+  "revision": "4f43e588a512b13b06173fab613ead22a5e3303e78917c2cb3fa37d1a836fc20",
+  "shorten": true,
+  "units": [
+   {
+    "cues": [
+     0
+    ],
+    "text": "Đây là câu chuyện về tôi, con tôi và quả dứa."
+   },
+   {
+    "cues": [
+     1
+    ],
+    "text": "Tôi không được đi học, không biết phải nói hay dạy con thế nào."
+   },
+   {
+    "cues": [
+     2
+    ],
+    "text": "Tôi chỉ biết phải làm cho con xem, để con noi theo."
+   },
+   {
+    "cues": [
+     3
+    ],
+    "text": "Thế nào, ngon hơn kem nữa phải không?"
+   },
+   {
+    "cues": [
+     4
+    ],
+    "text": "Dạ mẹ, mình làm bán đi mẹ nhé."
+   },
+   {
+    "cues": [
+     5
+    ],
+    "text": "Dứa đây."
+   },
+   {
+    "cues": [
+     6
+    ],
+    "text": "Ạ."
+   },
+   {
+    "cues": [
+     7
+    ],
+    "text": "Ờ."
+   },
+   {
+    "cues": [
+     8
+    ],
+    "text": "Mua kem dứa không ạ?"
+   },
+   {
+    "cues": [
+     9
+    ],
+    "text": "Kem dứa đây ạ."
+   },
+   {
+    "cues": [
+     10
+    ],
+    "text": "Kem dứa đây ạ."
+   },
+   {
+    "cues": [
+     11
+    ],
+    "text": "Sao chẳng có ai mua hết vậy?"
+   },
+   {
+    "cues": [
+     12
+    ],
+    "text": "Vậy mình ra chợ xem người ta bán thế nào nhé."
+   },
+   {
+    "cues": [
+     13
+    ],
+    "text": "Ớt đây, mỗi phần 5, ba phần 10."
+   },
+   {
+    "cues": [
+     14
+    ],
+    "text": "Thịt heo nướng Chom Thap, thịt nướng ngon đây."
+   },
+   {
+    "cues": [
+     15
+    ],
+    "text": "Thịt heo nướng Chom Thap đây."
+   },
+   {
+    "cues": [
+     16
+    ],
+    "text": "Ớt mỗi phần 5, ba phần 10 đây."
+   },
+   {
+    "cues": [
+     17
+    ],
+    "text": "Khi thấy con biết quan sát và tự mình thử làm."
+   },
+   {
+    "cues": [
+     18
+    ],
+    "text": "Hôm nay tôi đã yên lòng khi thấy con làm được như vậy."
+   },
+   {
+    "cues": [
+     19
+    ],
+    "text": "Tôi cũng tin rằng sau này nếu không còn tôi."
+   },
+   {
+    "cues": [
+     20
+    ],
+    "text": "Con sẽ có thể tự đứng vững trên đôi chân mình."
+   },
+   {
+    "cues": [
+     21
+    ],
+    "text": "Atcharaphumisawat nhận học bổng từ dự án San Rak cho đến khi tốt nghiệp đại học năm 2013."
+   },
+   {
+    "cues": [
+     22
+    ],
+    "text": "Cảm hứng từ gia đình tạo nên sự học hỏi không ngừng. San Rak từ AIS."
+   }
+  ],
+  "playback": {
+   "voice": "__clone__",
+   "style": "tu_nhien",
+   "voices": {
+    "S1": "__clone__",
+    "S2": "__clone__",
+    "S3": "__clone__",
+    "S4": "__clone__",
+    "S5": "__clone__"
+   },
+   "max_speed": 2.0,
+   "offset": 0.0
+  },
+  "token": "f2b7c89668087907e01e7ee6996a279fc6a0d0d1d53bb675ff6eb188e2825d85"
+ }
+}

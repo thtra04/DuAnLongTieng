@@ -1,0 +1,20 @@
+{
+ "job": "fd99a09f0348",
+ "config": "C1",
+ "engine": "openai",
+ "diarize": false,
+ "source_lang": "ko",
+ "duration_s": 118.63,
+ "rtf": 0.489,
+ "time": "2026-11-30 01:58:09",
+ "units": 35,
+ "compress_count": 7,
+ "compress_ratio": 0.2,
+ "max_factor": 1.3884,
+ "overflow_count": 0,
+ "overflow_s": 0.0,
+ "failed": 0,
+ "skipped": 0,
+ "speakers": 3,
+ "voices": 1
+}

@@ -1,0 +1,24 @@
+Phút 0 · 00:00
+[00:00.000 → 00:01.420] Nam 1: Sau đây là thông tin về rung lắc địa chấn chu kỳ dài.
+[00:02.176 → 00:06.760] Nam 1: Đã ghi nhận rung lắc địa chấn chu kỳ dài cấp 2 tại khu vực Kumamoto và khu vực Amakusa, Ashikita thuộc tỉnh Kumamoto.
+[00:07.488 → 00:11.320] Nam 1: Rung lắc địa chấn chu kỳ dài cấp 1 được ghi nhận tại Kuma thuộc tỉnh Kumamoto,
+[00:11.400 → 00:13.500] Nam 1: Và vùng núi phía nam tỉnh Miyazaki.
+[00:15.840 → 00:18.680] Nam 1: Khoảng 2 giờ 22 phút sáng đã xảy ra một trận động đất.
+[00:19.040 → 00:22.940] Nam 1: Trận động đất được ghi nhận với cường độ địa chấn 5 yếu tại thành phố Minamata, thị trấn Ashikita, thị trấn Tsunami.
+[00:23.584 → 00:28.008] Nam 1: Làng Kuma và thị trấn Asagiri thuộc tỉnh Kumamoto.
+[00:28.608 → 00:31.228] Nam 1: Không có nguy cơ sóng thần do trận động đất này.
+[00:31.948 → 00:34.108] Nam 1: Về nguy cơ sóng thần do động đất...
+[00:34.288 → 00:37.028] Nam 1: Sau đây là thông tin về rung lắc địa chấn chu kỳ dài.
+[00:37.408 → 00:41.848] Nam 1: Các khu vực ghi nhận rung lắc địa chấn chu kỳ dài cấp 2 là khu vực Kumamoto,
+[00:42.148 → 00:44.388] Nam 1: Và khu vực Amakusa, Ashikita thuộc tỉnh Kumamoto.
+[00:45.088 → 00:49.020] Nam 1: Ở cấp 2, người trong nhà cảm thấy rung lắc mạnh,
+[00:49.180 → 00:51.480] Nam 1: Đến mức muốn bám vào đồ vật.
+[00:51.700 → 00:55.800] Nam 1: Rung lắc địa chấn chu kỳ dài cấp 2 gây trở ngại cho hoạt động,
+[00:55.840 → 00:58.940] Nam 1: Chẳng hạn khó đi lại nếu không bám vào đồ vật.
+Phút 1 · 01:00
+[01:00.128 → 01:02.500] Nam 1: Đồ vật có bánh xe có thể xê dịch nhẹ,
+[01:02.600 → 01:08.780] Nam 1: Bát đĩa trên kệ và sách trên giá cũng có thể rơi xuống.
+[01:10.272 → 01:15.812] Nam 1: Rung lắc địa chấn chu kỳ dài cấp 2 đã được ghi nhận tại khu vực Kumamoto,
+[01:15.852 → 01:16.552] Nam 1: Và khu vực Amakusa, Ashikita thuộc tỉnh Kumamoto.
+[01:17.280 → 01:20.832] Nam 1: Ngoài ra, rung lắc địa chấn chu kỳ dài cấp 1 được ghi nhận tại Kuma thuộc tỉnh Kumamoto,
+[01:20.912 → 01:23.772] Nam 1: Và vùng núi phía nam tỉnh Miyazaki.

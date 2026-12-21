@@ -1,0 +1,20 @@
+{
+ "job": "dd58439372ef",
+ "config": "C1",
+ "engine": "openai",
+ "diarize": false,
+ "source_lang": "ja",
+ "duration_s": 84.49,
+ "rtf": 0.711,
+ "time": "2026-11-30 02:05:24",
+ "units": 22,
+ "compress_count": 6,
+ "compress_ratio": 0.2727,
+ "max_factor": 2.0,
+ "overflow_count": 0,
+ "overflow_s": 0.0,
+ "failed": 0,
+ "skipped": 0,
+ "speakers": 1,
+ "voices": 1
+}

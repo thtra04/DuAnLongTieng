@@ -1,0 +1,653 @@
+{
+ "video_path": "D:\\B-KIEMTIEN\\0002 FILM+VIDEO\\tool_video\\data\\jobs\\db92b3d18427\\source\\In_the_streets_of_Berlin_Super_Easy_German_2.mp4",
+ "video_name": "In_the_streets_of_Berlin_Super_Easy_German_2.mp4",
+ "info": {
+  "duration": 190.734,
+  "width": 1920,
+  "height": 1080,
+  "has_audio": true,
+  "fps": 25.0
+ },
+ "source_lang": "de",
+ "target_lang": "vi",
+ "cues": [
+  {
+   "start": 1.792,
+   "end": 3.452,
+   "text": "Das ist Walt.",
+   "text2": "Đây là Walt.",
+   "speaker": "S1",
+   "segment": 0
+  },
+  {
+   "start": 3.912,
+   "end": 8.1,
+   "text": "Walt sucht eine Bank.",
+   "text2": "Walt đang tìm ngân hàng.",
+   "speaker": "S1",
+   "segment": 0
+  },
+  {
+   "start": 11.52,
+   "end": 14.432,
+   "text": "Walt geht über die Straße.",
+   "text2": "Walt băng qua đường.",
+   "speaker": "S1",
+   "segment": 1
+  },
+  {
+   "start": 17.408,
+   "end": 18.152,
+   "text": "Vorsicht, Walt!",
+   "text2": "Cẩn thận, Walt!",
+   "speaker": "S1",
+   "segment": 1
+  },
+  {
+   "start": 18.432,
+   "end": 19.352,
+   "text": "Ein Auto!",
+   "text2": "Có ô tô kìa!",
+   "speaker": "S1",
+   "segment": 1
+  },
+  {
+   "start": 22.456,
+   "end": 24.056,
+   "text": "Vielen Dank.",
+   "text2": "Cảm ơn nhiều.",
+   "speaker": "S3",
+   "segment": 2
+  },
+  {
+   "start": 24.416,
+   "end": 25.996,
+   "text": "Was macht Walt?",
+   "text2": "Walt đang làm gì vậy?",
+   "speaker": "S1",
+   "segment": 3
+  },
+  {
+   "start": 28.032,
+   "end": 31.136,
+   "text": "Walt sitzt auf einer Bank.",
+   "text2": "Walt đang ngồi trên một chiếc ghế dài.",
+   "speaker": "S1",
+   "segment": 3
+  },
+  {
+   "start": 31.396,
+   "end": 32.096,
+   "text": "Er",
+   "text2": "Anh ấy",
+   "speaker": "S2",
+   "segment": 3
+  },
+  {
+   "start": 32.608,
+   "end": 34.5,
+   "text": "macht ein Nickerchen.",
+   "text2": "đang chợp mắt.",
+   "speaker": "S1",
+   "segment": 3
+  },
+  {
+   "start": 38.016,
+   "end": 39.696,
+   "text": "Was macht Walt?",
+   "text2": "Walt đang làm gì vậy?",
+   "speaker": "S1",
+   "segment": 4
+  },
+  {
+   "start": 40.156,
+   "end": 43.996,
+   "text": "Walt guckt sich Postkarten an.",
+   "text2": "Walt đang xem bưu thiếp.",
+   "speaker": "S1",
+   "segment": 4
+  },
+  {
+   "start": 46.464,
+   "end": 48.116,
+   "text": "Das ist eine",
+   "text2": "Đây là một tấm",
+   "speaker": "S1",
+   "segment": 5
+  },
+  {
+   "start": 49.496,
+   "end": 50.496,
+   "text": "Geburtstagskarte.",
+   "text2": "thiệp sinh nhật.",
+   "speaker": "S1",
+   "segment": 5
+  },
+  {
+   "start": 54.784,
+   "end": 58.184,
+   "text": "Walt ruft seine Mama an.",
+   "text2": "Walt gọi điện cho mẹ.",
+   "speaker": "S1",
+   "segment": 6
+  },
+  {
+   "start": 59.936,
+   "end": 61.744,
+   "text": "Mama, ich bin in Berlin.",
+   "text2": "Mẹ ơi, con đang ở Berlin.",
+   "speaker": "S2",
+   "segment": 7
+  },
+  {
+   "start": 63.744,
+   "end": 69.732,
+   "text": "Walt fragt eine Frau nach dem Weg.",
+   "text2": "Walt hỏi đường một người phụ nữ.",
+   "speaker": "S1",
+   "segment": 8
+  },
+  {
+   "start": 71.712,
+   "end": 72.564,
+   "text": "Entschuldigung?",
+   "text2": "Xin lỗi chị?",
+   "speaker": "S2",
+   "segment": 9
+  },
+  {
+   "start": 72.604,
+   "end": 73.304,
+   "text": "Ja?",
+   "text2": "Vâng?",
+   "speaker": "S1",
+   "segment": 10
+  },
+  {
+   "start": 74.656,
+   "end": 77.06,
+   "text": "Ich suche eine Bank.",
+   "text2": "Tôi đang tìm ngân hàng.",
+   "speaker": "S2",
+   "segment": 11
+  },
+  {
+   "start": 78.624,
+   "end": 80.004,
+   "text": "Die Bank ist da.",
+   "text2": "Ngân hàng ở đằng kia.",
+   "speaker": "S1",
+   "segment": 12
+  },
+  {
+   "start": 82.316,
+   "end": 83.016,
+   "text": "Ach so.",
+   "text2": "À, ra thế.",
+   "speaker": "S1",
+   "segment": 13
+  },
+  {
+   "start": 84.448,
+   "end": 85.148,
+   "text": "Danke.",
+   "text2": "Cảm ơn chị.",
+   "speaker": "S2",
+   "segment": 13
+  },
+  {
+   "start": 86.4,
+   "end": 87.1,
+   "text": "Tschüss.",
+   "text2": "Chào chị.",
+   "speaker": "S2",
+   "segment": 13
+  },
+  {
+   "start": 89.888,
+   "end": 92.436,
+   "text": "Walt geht über die Straße.",
+   "text2": "Walt băng qua đường.",
+   "speaker": "S1",
+   "segment": 14
+  },
+  {
+   "start": 98.816,
+   "end": 101.38,
+   "text": "Walt hat die Bank gefunden.",
+   "text2": "Walt đã tìm thấy ngân hàng.",
+   "speaker": "S1",
+   "segment": 16
+  },
+  {
+   "start": 103.712,
+   "end": 105.356,
+   "text": "Walt geht in die Bank.",
+   "text2": "Walt đi vào ngân hàng.",
+   "speaker": "S1",
+   "segment": 17
+  },
+  {
+   "start": 109.248,
+   "end": 111.636,
+   "text": "Walter hat Geld abgehoben.",
+   "text2": "Walter đã rút tiền.",
+   "speaker": "S1",
+   "segment": 18
+  },
+  {
+   "start": 112.96,
+   "end": 116.484,
+   "text": "Er tut das Geld in sein Portemonnaie.",
+   "text2": "Anh ấy bỏ tiền vào ví.",
+   "speaker": "S1",
+   "segment": 19
+  },
+  {
+   "start": 120.608,
+   "end": 122.836,
+   "text": "Walt steht an der Ampel.",
+   "text2": "Walt đứng ở chỗ đèn giao thông.",
+   "speaker": "S1",
+   "segment": 20
+  },
+  {
+   "start": 125.504,
+   "end": 126.596,
+   "text": "Es ist rot.",
+   "text2": "Đèn đang đỏ.",
+   "speaker": "S1",
+   "segment": 21
+  },
+  {
+   "start": 129.312,
+   "end": 133.344,
+   "text": "Walt wartet, bis die Ampel grün wird.",
+   "text2": "Walt đợi đến khi đèn chuyển xanh.",
+   "speaker": "S1",
+   "segment": 22
+  },
+  {
+   "start": 139.616,
+   "end": 141.06,
+   "text": "Walt hat Hunger.",
+   "text2": "Walt đói bụng.",
+   "speaker": "S1",
+   "segment": 24
+  },
+  {
+   "start": 147.936,
+   "end": 150.816,
+   "text": "Walt holt sich eine Currywurst.",
+   "text2": "Walt đi mua xúc xích cà ri.",
+   "speaker": "S1",
+   "segment": 25
+  },
+  {
+   "start": 153.504,
+   "end": 155.536,
+   "text": "Walt steht in der Schlange.",
+   "text2": "Walt đang xếp hàng.",
+   "speaker": "S1",
+   "segment": 26
+  },
+  {
+   "start": 156.146,
+   "end": 158.416,
+   "text": "Die Schlange ist sehr lang.",
+   "text2": "Hàng người rất dài.",
+   "speaker": "S1",
+   "segment": 27
+  },
+  {
+   "start": 164.384,
+   "end": 170.704,
+   "text": "Walt hat sich eine Currywurst mit Pommes gekauft.",
+   "text2": "Walt đã mua xúc xích cà ri với khoai tây chiên.",
+   "speaker": "S1",
+   "segment": 29
+  }
+ ],
+ "speakers": [
+  {
+   "id": "S1",
+   "lines": 30,
+   "seconds": 72.3,
+   "first_line": 1,
+   "sample": "Das ist Walt.",
+   "gender": "F",
+   "f0": 220.5,
+   "age": "A",
+   "voice": "Ngọc Trân",
+   "name": "Nữ 1"
+  },
+  {
+   "id": "S2",
+   "lines": 7,
+   "seconds": 8.8,
+   "first_line": 9,
+   "sample": "Er",
+   "gender": "F",
+   "f0": 233.3,
+   "age": "A",
+   "voice": "Thục Đoan",
+   "name": "Nữ 2"
+  },
+  {
+   "id": "S3",
+   "lines": 4,
+   "seconds": 5.8,
+   "first_line": 6,
+   "sample": "Vielen Dank.",
+   "gender": "M",
+   "f0": 130.7,
+   "age": "A",
+   "voice": "Phạm Tuyên",
+   "name": "Nam 1"
+  }
+ ],
+ "speech_gaps": [
+  [
+   14.682,
+   15.29
+  ],
+  [
+   48.366,
+   49.246
+  ],
+  [
+   101.846,
+   102.582
+  ]
+ ],
+ "budget": {
+  "groups": 41,
+  "over_before": 0,
+  "over_after": 0,
+  "passes": 0,
+  "tightened": 0,
+  "model_trained": true,
+  "unresolved": []
+ },
+ "hardsub": {
+  "found": true,
+  "score": 0.943,
+  "y0": 0.8213,
+  "y1": 0.8787,
+  "x0": 0.0958,
+  "x1": 0.9042,
+  "frames": 36
+ },
+ "cfg": {
+  "source_type": "url",
+  "media_id": null,
+  "url": "https://www.youtube.com/watch?v=FR5pAGqYSnY",
+  "part": null,
+  "film_id": "31746bc2",
+  "episode_no": 1,
+  "series_name": "In the streets of Berlin | Super Easy German 2",
+  "series_total": 1,
+  "sub_mode": "auto",
+  "source_lang": "de",
+  "target_lang": "vi",
+  "translate": true,
+  "engine": "openai",
+  "ai_model": "gpt-6.2-sol",
+  "ai_base_url": "https://api.xpiki.com/v1",
+  "context_note": "phỏng vấn người đi đường ở Berlin, nhiều người nói",
+  "translation_mode": "natural",
+  "glossary": "",
+  "auto_context": true,
+  "budget_loop": true,
+  "asr_model": "medium",
+  "device": "auto",
+  "vad": false,
+  "auto_fix": true,
+  "use_burned_subs": false,
+  "prompt": "",
+  "max_chars": 84,
+  "gender_split": true,
+  "separate_first": true,
+  "diarize": false
+ },
+ "dub_review": {
+  "revision": "bc63fb10e384a647e917a9ee1214c61c75e493ae4d1256133f165cda8c2da96b",
+  "shorten": true,
+  "units": [
+   {
+    "cues": [
+     0
+    ],
+    "text": "Đây là Walt."
+   },
+   {
+    "cues": [
+     1
+    ],
+    "text": "Walt đang tìm ngân hàng."
+   },
+   {
+    "cues": [
+     2
+    ],
+    "text": "Walt băng qua đường."
+   },
+   {
+    "cues": [
+     3
+    ],
+    "text": "Cẩn thận, Walt!"
+   },
+   {
+    "cues": [
+     4
+    ],
+    "text": "Có ô tô kìa!"
+   },
+   {
+    "cues": [
+     5
+    ],
+    "text": "Cảm ơn nhiều."
+   },
+   {
+    "cues": [
+     6
+    ],
+    "text": "Walt đang làm gì vậy?"
+   },
+   {
+    "cues": [
+     7
+    ],
+    "text": "Walt đang ngồi trên một chiếc ghế dài."
+   },
+   {
+    "cues": [
+     8
+    ],
+    "text": "Anh ấy."
+   },
+   {
+    "cues": [
+     9
+    ],
+    "text": "Đang chợp mắt."
+   },
+   {
+    "cues": [
+     10
+    ],
+    "text": "Walt đang làm gì vậy?"
+   },
+   {
+    "cues": [
+     11
+    ],
+    "text": "Walt đang xem bưu thiếp."
+   },
+   {
+    "cues": [
+     12
+    ],
+    "text": "Đây là một tấm."
+   },
+   {
+    "cues": [
+     13
+    ],
+    "text": "Thiệp sinh nhật."
+   },
+   {
+    "cues": [
+     14
+    ],
+    "text": "Walt gọi điện cho mẹ."
+   },
+   {
+    "cues": [
+     15
+    ],
+    "text": "Mẹ ơi, con đang ở Berlin."
+   },
+   {
+    "cues": [
+     16
+    ],
+    "text": "Walt hỏi đường một người phụ nữ."
+   },
+   {
+    "cues": [
+     17
+    ],
+    "text": "Xin lỗi chị?"
+   },
+   {
+    "cues": [
+     18
+    ],
+    "text": "Vâng?"
+   },
+   {
+    "cues": [
+     19
+    ],
+    "text": "Tôi đang tìm ngân hàng."
+   },
+   {
+    "cues": [
+     20
+    ],
+    "text": "Ngân hàng ở đằng kia."
+   },
+   {
+    "cues": [
+     21
+    ],
+    "text": "À, ra thế."
+   },
+   {
+    "cues": [
+     22
+    ],
+    "text": "Cảm ơn chị."
+   },
+   {
+    "cues": [
+     23
+    ],
+    "text": "Chào chị."
+   },
+   {
+    "cues": [
+     24
+    ],
+    "text": "Walt băng qua đường."
+   },
+   {
+    "cues": [
+     25
+    ],
+    "text": "Walt đã tìm thấy ngân hàng."
+   },
+   {
+    "cues": [
+     26
+    ],
+    "text": "Walt đi vào ngân hàng."
+   },
+   {
+    "cues": [
+     27
+    ],
+    "text": "Walter đã rút tiền."
+   },
+   {
+    "cues": [
+     28
+    ],
+    "text": "Anh ấy bỏ tiền vào ví."
+   },
+   {
+    "cues": [
+     29
+    ],
+    "text": "Walt đứng ở chỗ đèn giao thông."
+   },
+   {
+    "cues": [
+     30
+    ],
+    "text": "Đèn đang đỏ."
+   },
+   {
+    "cues": [
+     31
+    ],
+    "text": "Walt đợi đến khi đèn chuyển xanh."
+   },
+   {
+    "cues": [
+     32
+    ],
+    "text": "Walt đói bụng."
+   },
+   {
+    "cues": [
+     33
+    ],
+    "text": "Walt đi mua xúc xích cà ri."
+   },
+   {
+    "cues": [
+     34
+    ],
+    "text": "Walt đang xếp hàng."
+   },
+   {
+    "cues": [
+     35
+    ],
+    "text": "Hàng người rất dài."
+   },
+   {
+    "cues": [
+     36
+    ],
+    "text": "Walt đã mua xúc xích cà ri với khoai tây chiên."
+   }
+  ],
+  "playback": {
+   "voice": "__clone__",
+   "style": "tu_nhien",
+   "voices": {
+    "S1": "__clone__",
+    "S2": "__clone__",
+    "S3": "__clone__"
+   },
+   "max_speed": 2.0,
+   "offset": 0.0
+  },
+  "token": "1e4aa8ce079bd5369e64dff7bf1178d0d3d43eccbab6e72dff30b4f9b86e6ae0"
+ }
+}

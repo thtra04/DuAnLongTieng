@@ -1,0 +1,338 @@
+Phút 0 · 00:00
+[00:04.212 → 00:05.212] Nam 1: Này!
+[00:05.728 → 00:06.428] Nam 1: Tiểu nương tử.
+[00:06.816 → 00:09.008] Nam 1: Một mình đi đêm không sợ gặp kẻ xấu sao?
+[00:09.828 → 00:10.548] Nữ 1: Kẻ xấu?
+[00:11.168 → 00:12.748] Nữ 1: Thiếp thấy lang quân mới giống kẻ xấu đấy.
+[00:13.056 → 00:14.868] Nam 1: Tại hạ Chu Đại Sinh biết thương người.
+[00:14.908 → 00:15.788] Nam 1: Nàng theo tại hạ về.
+[00:15.828 → 00:17.348] Nam 1: Bảo đảm nàng ăn ngon mặc đẹp.
+[00:17.388 → 00:18.368] Nam 1: Không lo chi tiêu.
+[00:19.040 → 00:20.128] Nữ 1: Ăn ngon mặc đẹp?
+[00:20.588 → 00:22.088] Nữ 1: Khẩu khí lớn thật!
+[00:22.816 → 00:25.838] Nữ 1: Đã vậy, thiếp sẽ theo lang quân về một chuyến.
+[00:25.878 → 00:29.558] Nữ 2: Đỡ được một chiêu.
+[00:29.648 → 00:32.688] Nam 1: Tiểu nương tử quả là đẹp tựa thiên tiên.
+[00:33.248 → 00:34.168] Nam 1: Xin hỏi nàng tên gì?
+[00:35.456 → 00:36.156] Nữ 1: Thiếp họ Hoắc.
+[00:36.704 → 00:37.468] Nam 1: Nàng là người ở đâu?
+[00:37.728 → 00:39.728] Nam 1: Sao lại đi một mình lúc đêm khuya, phải chăng nàng trốn ra ngoài?
+[00:40.160 → 00:44.244] Nữ 1: Lang quân đã cưu mang thiếp, hà tất cứ tra hỏi mãi? Nếu sợ bị liên lụy?
+[00:44.284 → 00:45.364] Nữ 1: Thiếp đi ngay là được.
+[00:45.404 → 00:45.964] Nam 2: Đừng, đừng!
+[00:46.004 → 00:46.724] Nam 1: Ta không hỏi nữa.
+[00:46.764 → 00:48.684] Nữ 1: Thế mới phải.
+[00:49.376 → 00:52.224] Nữ 1: Có những chuyện biết càng ít càng yên tâm.
+[00:52.512 → 00:53.212] Nữ 1: Lão gia.
+[00:53.376 → 00:53.784] Nữ 1: Ai đây?
+[00:53.824 → 00:54.844] Nam 1: Ai cho nàng vào đây?
+[00:55.040 → 00:55.740] Nam 2: Về phòng đi!
+[00:56.288 → 00:57.284] Nữ 1: Đêm hôm khuya khoắt.
+[00:57.324 → 00:59.204] Nữ 1: Lại đưa một người đàn bà không rõ lai lịch về.
+[00:59.520 → 01:00.504] Nữ 1: Lão gia định làm gì vậy?
+Phút 1 · 01:00
+[01:01.344 → 01:03.164] Nữ 1: Thì ra lang quân đã có phu nhân.
+[01:03.776 → 01:04.824] Nữ 1: Vậy thiếp đi là được.
+[01:05.984 → 01:06.684] Nam 1: Nàng làm loạn gì?
+[01:06.724 → 01:07.924] Nam 1: Đây là khách quý.
+[01:07.964 → 01:09.124] Nam 2: Đến lượt nàng lắm lời sao?
+[01:09.164 → 01:09.864] Nam 2: Về phòng đi!
+[01:14.892 → 01:16.512] Nữ 1: Lang quân oai phong thật đấy.
+[01:16.552 → 01:17.852] Nam 2: Nàng ta không hiểu chuyện.
+[01:17.892 → 01:18.972] Nam 2: Đừng để ý đến nàng ta.
+[01:22.048 → 01:23.132] Nữ 1: Những món đạm bạc này.
+[01:23.172 → 01:24.372] Nữ 1: Thiếp nuốt không trôi.
+[01:24.928 → 01:26.812] Nữ 1: Chẳng phải lang quân nói sẽ để thiếp không lo cái ăn cái mặc sao.
+[01:27.232 → 01:28.932] Nữ 1: Cớ sao mới một ngày đã đổi ý rồi?
+[01:28.972 → 01:30.192] Nam 2: Vậy nàng muốn ăn gì?
+[01:30.688 → 01:32.472] Nữ 1: Tổ yến, ốc tim gà.
+[01:32.512 → 01:33.232] Nữ 1: Canh bong bóng cá.
+[01:33.272 → 01:34.832] Nữ 1: Lang quân không nỡ chi tiền đấy chứ?
+[01:35.136 → 01:36.272] Nam 2: Mua, lập tức đi mua!
+[01:36.312 → 01:37.092] Nữ 1: Thế mới.
+[01:37.222 → 01:37.922] Nam 2: Mua!
+[01:38.772 → 01:40.072] Nữ 1: Phải chứ.
+[01:42.080 → 01:43.400] Nữ 1: Ngươi nói có phải không, tiểu bằng hữu?
+[01:53.824 → 01:55.264] Nam 2: Ừm, ừm.
+[01:58.084 → 01:59.564] Nữ 1: Lang quân sợ gì chứ?
+Phút 2 · 02:00
+[02:05.900 → 02:06.980] Nữ 1: Trong người thiếp khó chịu.
+[02:07.380 → 02:09.140] Nữ 1: Không uống canh sâm thì chẳng thể khá lên được.
+[02:09.536 → 02:10.800] Nam 1: Ngày nào cũng uống canh sâm.
+[02:10.840 → 02:11.960] Nam 1: Nhà nào chịu cho nổi?
+[02:12.032 → 02:13.460] Nữ 1: Lang quân thật muốn thiếp chịu khổ?
+[02:13.500 → 02:14.780] Nữ 1: Vậy cho thiếp dải lụa trắng.
+[02:14.820 → 02:15.520] Nữ 1: Đỡ tốn tiền.
+[02:15.560 → 02:15.780] Không được!
+[02:15.820 → 02:16.440] Nữ 3: Người đâu!
+[02:16.480 → 02:17.260] Nam 2: Mau mang canh sâm lên!
+[02:17.300 → 02:18.580] Nữ 1: Đại phu nói nàng ấy tâm hỏa vượng.
+[02:18.620 → 02:20.080] Nữ 1: Uống hai thang thuốc thanh nhiệt là khỏi.
+[02:20.120 → 02:21.360] Nam 1: Mau mang canh sâm lên đi!
+[02:24.240 → 02:26.500] Nữ 1: Canh sâm này khiến thiếp tỉnh táo hơn đôi chút.
+[02:27.200 → 02:27.900] Nữ 1: Chỉ là...
+[02:29.344 → 02:30.404] Nữ 1: Hoa văn bộ y phục này.
+[02:30.444 → 02:31.664] Nữ 1: Đã sớm lỗi mốt rồi.
+[02:32.000 → 02:33.104] Nữ 1: Nương tử nhà họ Trương ở phố trước.
+[02:33.144 → 02:34.684] Nữ 1: Chỉ mặc lụa hồng nhạt mới ra.
+[02:34.724 → 02:36.904] Nữ 1: Còn thiếp lại mặc kiểu cũ thế này ra ngoài.
+[02:36.944 → 02:37.984] Nữ 1: Người ta sẽ tưởng nhà họ Chu phá sản rồi.
+[02:38.024 → 02:39.004] Nam 1: Vậy thì may thêm mấy bộ mới.
+[02:39.392 → 02:40.044] Nữ 1: May đồ mới?
+[02:40.084 → 02:40.784] Nam 2: Người đâu!
+[02:41.120 → 02:41.804] Nam 1: Đi mời thợ may tới.
+[02:41.844 → 02:43.224] Nam 1: Đem vải thịnh hành năm nay.
+[02:43.264 → 02:44.364] Nam 1: Đến cho Hoắc nương chọn.
+[02:44.800 → 02:45.364] Nữ 1: Bộ y phục này.
+[02:45.404 → 02:46.704] Nữ 1: Tháng trước mới may.
+[02:46.744 → 02:47.844] Nữ 1: Tổng cộng mới mặc một lần.
+[02:48.096 → 02:49.004] Nữ 1: Lang quân không nỡ bỏ sao?
+[02:49.884 → 02:50.584] Nam 2: Nỡ chứ.
+[02:59.616 → 03:01.236] Nam 2: Lão gia bảo trọng.
+Phút 3 · 03:00
+[03:11.268 → 03:12.268] Nam 2: Họa.
+[03:13.164 → 03:14.524] Nam 2: Trong nhà thật sự túng thiếu.
+[03:15.104 → 03:16.824] Nam 2: Có thể giảm bớt chi tiêu không?
+[03:18.764 → 03:21.704] Nữ 1: Chính Chu lang nói sẽ cho thiếp ăn ngon mặc đẹp, không lo chi tiêu.
+[03:22.240 → 03:23.264] Nữ 1: Chu lang là bậc quân tử.
+[03:23.584 → 03:24.664] Nữ 1: Lẽ nào định thất hứa sao?
+[03:26.400 → 03:27.100] Nữ 1: Lão gia.
+[03:27.264 → 03:29.584] Nữ 1: Số bạc bán ruộng đất đã cạn từ đầu tháng.
+[03:29.624 → 03:30.604] Nữ 1: Cứ thế này.
+[03:30.644 → 03:32.084] Nữ 1: E rằng phải bán cả nhà mất.
+[03:33.120 → 03:35.676] Nữ 1: Hôm qua thiếp thấy một món trang sức đính ngọc trai ở tiệm.
+[03:35.716 → 03:36.816] Nữ 1: Rất hợp với thiếp.
+[03:37.600 → 03:38.716] Nữ 1: Lang quân mua luôn cho thiếp đi.
+[03:39.536 → 03:41.496] Nữ 1: Nhà này sắp không còn gì để ăn.
+[03:41.856 → 03:42.536] Nữ 1: Lão gia hay.
+[03:42.576 → 03:44.316] Nữ 1: Vì một ả đàn bà không rõ lai lịch.
+[03:44.356 → 03:46.536] Nữ 1: Mà định khiến cả nhà già trẻ chết theo sao?
+[03:48.800 → 03:49.256] Nữ 1: Lang quân.
+[03:49.296 → 03:51.036] Nữ 1: Phu nhân nói phải đấy.
+[03:51.656 → 03:53.596] Nữ 1: Thiếp vốn là đàn bà không rõ lai lịch.
+[03:53.636 → 03:55.316] Nữ 1: Không xứng ở trong nhà này.
+[03:55.356 → 03:56.336] Nữ 1: Thiếp đi đây.
+[03:56.916 → 03:59.668] Nam 1: Ngươi câm miệng! Có chết cũng phải là ngươi chết trước!
+Phút 4 · 04:00
+[04:19.904 → 04:21.124] Nam 2: Nguyên khí tổn hại nặng.
+[04:21.408 → 04:22.604] Nam 2: Thuốc thang, ăn uống khó bồi bổ.
+[04:22.976 → 04:24.484] Nam 2: Không thể tiếp tục lao tâm nữa.
+[04:25.444 → 04:26.264] Nữ 1: Là ngươi!
+[04:27.136 → 04:28.584] Nữ 1: Đêm qua ta đã thấy hết rồi.
+[04:28.624 → 04:30.244] Nữ 1: Phu nhân thấy gì cơ?
+[04:30.688 → 04:31.804] Nữ 1: Ngươi hút sinh khí lão gia.
+[04:31.844 → 04:32.964] Nữ 1: Cứ tiếp tục thế này.
+[04:33.004 → 04:34.004] Nữ 1: Lão gia sẽ chết mất.
+[04:34.044 → 04:35.904] Nữ 1: Chàng cam tâm tình nguyện nuôi ta.
+[04:35.944 → 04:37.604] Nữ 1: Ắt phải lấy gì đó để đổi.
+[04:37.644 → 04:39.424] Nữ 1: Nếu phu nhân đau lòng.
+[04:39.936 → 04:41.584] Nữ 1: Chi bằng đi khuyên lang quân buông tay.
+[04:42.400 → 04:44.900] Nữ 1: Nếu ta khuyên được thì đâu đến nỗi này.
+[04:45.856 → 04:46.420] Nữ 1: Hoắc cô nương.
+[04:46.460 → 04:47.420] Nữ 1: Coi như ta cầu xin cô nương.
+[04:47.904 → 04:48.280] Nữ 1: Cô nương đi đi.
+[04:48.320 → 04:49.940] Nữ 1: Gia sản này ta không cần nữa.
+[04:49.980 → 04:51.560] Nữ 1: Chỉ cầu cô nương tha cho lão gia một mạng.
+[04:53.500 → 04:55.100] Nữ 1: Phu nhân cầu xin ta như vậy.
+[04:55.140 → 04:56.560] Nữ 1: Lẽ ra ta nên mềm lòng.
+[04:57.536 → 04:58.236] Nữ 1: Nhưng.
+[04:58.624 → 04:59.320] Nữ 1: Nếu ta đi.
+[04:59.360 → 05:00.980] Nữ 1: Chàng vẫn sẽ tìm đến ta.
+Phút 5 · 05:00
+[05:01.216 → 05:01.900] Nữ 1: Phu nhân có tin không?
+[05:01.940 → 05:02.960] Nữ 1: Rốt cuộc ngươi muốn gì?
+[05:03.616 → 05:04.316] Nữ 1: Muốn mạng ta sao?
+[05:04.544 → 05:05.244] Nữ 1: Ngươi lấy đi.
+[05:12.932 → 05:14.532] Nữ 1: Đừng sợ.
+[05:14.984 → 05:15.964] Nữ 1: Không đau đâu.
+[05:47.924 → 05:48.784] Nam 1: Cô đứng dậy được không?
+[05:50.668 → 05:51.108] Nữ 1: Đây là đâu?
+[05:51.148 → 05:52.008] Nam 1: Nhà ta.
+[05:52.416 → 05:53.408] Nam 1: Cô ngất trước cửa nhà ta.
+[05:53.920 → 05:54.620] Nam 1: Cô tên là gì?
+[05:54.816 → 05:55.168] Nữ 1: Nhà cô đâu?
+[05:55.208 → 05:56.008] Nam 1: Ta đưa cô về.
+[05:59.168 → 06:00.388] Nam 1: Không nhớ ra thì thôi.
+Phút 6 · 06:00
+[06:01.024 → 06:01.724] Nam 1: Cứ ở lại đây trước.
+[06:01.792 → 06:02.568] Nam 1: Đợi khỏe rồi hãy tính.
+[06:03.284 → 06:06.144] Nữ 2: Em làm được.
+[06:06.184 → 06:08.104] Nữ 2: Em làm được.
+[06:08.144 → 06:09.684] Nữ 2: Em làm được.
+[06:21.024 → 06:22.024] Nữ 2: Được mà.
+[06:32.220 → 06:33.800] Nam 1: Không biết làm thì đừng cố nữa.
+[06:34.484 → 06:36.524] Nữ 2: Bay lên lưng chừng trời.
+[06:36.564 → 06:38.924] Nữ 3: Hôm nay ngươi...
+[06:39.276 → 06:39.976] Nữ 1: Em phải học.
+[06:40.376 → 06:41.636] Nữ 1: Không thể cứ ăn không của anh được.
+[06:43.008 → 06:44.016] Nam 1: Ăn không với chẳng ăn không?
+[06:44.416 → 06:45.136] Nam 1: Chỉ thêm một đôi đũa.
+[06:45.616 → 06:46.396] Nam 1: Đi rửa mặt.
+[06:46.436 → 06:47.456] Nam 1: Mặt muội như mèo mướp ấy.
+[06:51.072 → 06:52.092] Nữ 3: Ăn cơm thôi.
+[06:55.500 → 06:56.920] Nam 1: Bộ y phục muội sửa vừa vặn thật.
+[06:57.376 → 06:58.200] Nam 1: Tay nghề khéo quá.
+[06:58.656 → 06:59.340] Nữ 1: Trước kia em biết chút ít.
+[06:59.380 → 07:00.600] Nữ 1: Giờ thì đã vụng về rồi.
+Phút 7 · 07:00
+[07:00.864 → 07:01.260] Nam 1: Tốt rồi?
+[07:01.300 → 07:02.980] Nam 1: Còn giỏi hơn bà Vương ở đầu thôn phía đông nhiều.
+[07:05.280 → 07:06.460] Nam 1: Huynh mua ở chỗ người bán hàng rong.
+[07:08.540 → 07:09.680] Nữ 1: Anh mua thứ này làm gì?
+[07:10.368 → 07:11.068] Nữ 1: Phí tiền quá.
+[07:11.520 → 07:12.220] Nam 1: Không đắt đâu.
+[07:13.120 → 07:14.080] Nam 1: Bông hoa này rất hợp với muội.
+[07:14.848 → 07:16.160] Nam 1: Vài hôm nữa đi chợ trấn với huynh nhé.
+[07:17.700 → 07:18.400] Nữ 1: Được.
+[07:19.820 → 07:20.700] Nam 1: Bán xong mấy tấm da.
+[07:20.740 → 07:21.540] Nam 1: Huynh sẽ mua cho muội một tấm vải.
+[07:21.696 → 07:24.000] Nữ 1: May một bộ y phục mới. Y phục em đủ mặc rồi.
+[07:24.128 → 07:25.020] Nữ 1: Để em may cho anh.
+[07:25.060 → 07:26.360] Nữ 1: Áo anh vá ba lần rồi.
+[07:26.400 → 07:27.060] Nam 1: Huynh là một người nhà nông.
+[07:27.100 → 07:28.020] Nam 1: Mặc gì chẳng được.
+[07:28.060 → 07:28.960] Nữ 1: Không mặc cũng được?
+[07:29.000 → 07:30.060] Nam 1: Thế sao được?
+[07:30.972 → 07:31.302] Nữ 1: Mau lên.
+[07:31.342 → 07:31.742] Nữ 1: Đi.
+[07:31.782 → 07:32.682] Nữ 1: Đi đi đi.
+[07:36.000 → 07:37.400] Nữ 2: Dừng lại!
+[07:40.684 → 07:41.384] Nam 1: Các ngươi làm gì vậy?
+[07:43.264 → 07:45.764] Nam 1: Nơi thôn hoang xó vắng này lại có một mỹ nhân như vậy.
+[07:46.496 → 07:48.424] Nam 1: Phủ ta đang thiếu một người mài mực.
+[07:48.960 → 07:50.744] Nam 1: Nha đầu này bổn thiếu gia muốn có.
+[07:50.784 → 07:51.804] Nam 1: Đây là muội muội của ta!
+[07:52.416 → 07:53.116] Nam 1: Tự ngươi nói đi.
+[07:53.728 → 07:54.428] Nam 1: Theo ta thì được.
+[07:54.624 → 07:55.364] Nam 1: Ăn ngon mặc đẹp.
+[07:55.404 → 07:57.344] Nam 1: Theo hắn thì cả đời ăn rau dại, củ hoang.
+[07:57.632 → 07:58.332] Nam 1: Ngươi chọn đi.
+[07:58.432 → 07:59.544] Nữ 1: Nếu thiếp không chọn thì sao?
+Phút 8 · 08:00
+[08:00.384 → 08:01.244] Nữ 2: Đừng đụng nàng!
+[08:01.284 → 08:03.484] Nữ 2: Đừng đụng vào nàng!
+[08:05.344 → 08:06.044] Nam 1: Hoắc nương!
+[08:14.316 → 08:15.216] Nam 2: Không khóc không náo.
+[08:15.712 → 08:16.736] Nam 1: Ngươi quả thật rất bình tĩnh.
+[08:17.536 → 08:18.236] Nữ 1: Đã đến rồi.
+[08:18.304 → 08:19.236] Nữ 1: Khóc lóc làm loạn ích gì?
+[08:20.896 → 08:21.596] Nam 1: Hay!
+[08:21.760 → 08:22.460] Nam 2: Biết điều đấy.
+[08:23.008 → 08:23.708] Nam 2: Ta thích.
+[08:24.704 → 08:25.516] Nữ 1: Thích là tốt rồi.
+[08:26.432 → 08:28.236] Nữ 1: Chỉ sợ lang quân mới được mấy ngày đã chán.
+[08:30.036 → 08:31.116] Nam 1: Thú vị.
+[08:32.064 → 08:32.896] Nam 2: Thú vị!
+[08:37.772 → 08:39.432] Nữ 1: Cơm nước này cũng tạm được.
+[08:39.904 → 08:40.932] Nữ 1: Chỉ là thanh đạm quá.
+[08:41.472 → 08:43.452] Nữ 1: Trước đây thiếp vẫn lấy tổ yến súc miệng.
+[08:43.492 → 08:44.792] Nữ 1: Uống canh sâm nhuận họng.
+[08:45.504 → 08:46.452] Nữ 1: Đến chỗ lang quân.
+[08:47.008 → 08:48.152] Nữ 1: Lại như vào chùa hòa thượng vậy.
+[08:48.512 → 08:49.212] Nam 2: Ha ha ha ha!
+[08:49.352 → 08:50.372] Nam 1: Lấy tổ yến súc miệng.
+[08:50.688 → 08:51.612] Nam 1: Thật phô trương quá đấy!
+[08:52.032 → 08:52.600] Nam 1: Người đâu.
+[08:52.640 → 08:53.292] Nam 1: Đến Xuân Phong lâu.
+[08:53.332 → 08:54.692] Nam 1: Chọn món trứ danh ngon nhất.
+[08:54.732 → 08:55.952] Nam 1: Mỗi món gói một phần mang về.
+[08:57.088 → 08:58.468] Nữ 1: Lang quân quả nhiên chu đáo.
+[08:58.656 → 09:00.648] Nữ 1: Thiếp đang nhàn rỗi, muốn làm chút nữ công.
+Phút 9 · 09:00
+[09:01.152 → 09:03.328] Nữ 1: Lang quân đã bảo thiếp muốn gì cứ việc lên tiếng?
+[09:03.872 → 09:05.808] Nữ 1: Chuẩn bị gấm Vân, lụa mềm thượng hạng cho thiếp.
+[09:05.848 → 09:06.928] Nữ 1: Cùng chỉ vàng, chỉ bạc.
+[09:07.688 → 09:08.608] Nam 1: Làm nữ công?
+[09:08.864 → 09:09.788] Nam 1: Nàng thật nhàn nhã.
+[09:09.828 → 09:10.520] Nam 1: Được.
+[09:10.560 → 09:11.260] Nam 1: Đều theo nàng.
+[09:11.328 → 09:12.288] Nam 1: Lát nữa ta sẽ sai người mang đến cho nàng.
+[09:12.640 → 09:13.340] Nữ 1: Phải là thứ tốt nhất.
+[09:13.824 → 09:15.328] Nữ 1: Đừng lấy hàng thứ phẩm đến qua mặt thiếp.
+[09:16.800 → 09:18.508] Nam 1: Trong phủ chỉ có thứ ta chọn còn thừa.
+[09:18.752 → 09:19.808] Nam 1: Không có thứ ta không dám cho.
+[09:23.200 → 09:23.984] Nam 1: Nàng về phòng trước đi.
+[09:24.960 → 09:26.684] Nữ 1: Vậy công tử đừng quên điều đã hứa với thiếp.
+[09:27.072 → 09:27.772] Nam 1: Không quên được đâu.
+[09:31.680 → 09:33.164] Nam 1: Huyện lệnh đang điều tra vụ dân nữ ở chợ.
+[09:33.504 → 09:34.164] Nam 1: Huyện úy đã nhắn lời.
+[09:34.204 → 09:35.884] Nam 1: Hỏi phủ chúng ta có phải đã cướp một dân nữ không.
+[09:35.924 → 09:38.404] Nam 1: Một tên quan thất phẩm bé tí mà cũng dám vuốt râu hùm!
+[09:38.912 → 09:40.504] Nam 1: Ngươi bảo Vương sư gia gửi lời đến tri phủ.
+[09:40.924 → 09:43.604] Nam 1: Bao năm qua nữ nhân và bạc ta dâng lên đâu phải cho không.
+[09:43.904 → 09:45.104] Nam 1: Lại phái người đến Hắc Phong trại.
+[09:45.376 → 09:46.924] Nam 1: Bảo bọn chúng dạo này hãy cảnh giác.
+[09:47.264 → 09:49.672] Nam 1: Mau xử lý con nha đầu đó. Bọn chúng muốn tìm người.
+[09:49.712 → 09:50.892] Nam 1: Vậy thì đừng để chúng tìm thấy.
+Phút 10 · 10:00
+[10:00.556 → 10:01.508] Nữ 2: Ưm, ưm!
+[10:02.304 → 10:03.796] Nữ 2: Ưm, ưm, ưm!
+[10:31.704 → 10:32.564] Nữ 1: Liễu Kim Hổ!
+[10:32.604 → 10:33.624] Nữ 1: Ngươi xông vào nhà dân.
+[10:33.664 → 10:33.892] Cưỡng.
+[10:33.932 → 10:34.412] Nữ 1: Bắt cô gái họ Lương.
+[10:34.452 → 10:35.432] Nữ 1: Trong mắt còn có vương pháp không?
+[10:35.680 → 10:36.612] Nữ 1: Cha ta có công danh.
+[10:36.652 → 10:37.592] Nữ 1: Nếu hôm nay ngươi không thả ta.
+[10:37.632 → 10:39.352] Nữ 1: Ngày mai cha sẽ đến nha môn đánh trống kêu oan!
+[10:39.872 → 10:40.572] Nam 1: Cha ngươi?
+[10:40.864 → 10:41.992] Nam 1: Cha ngươi là tú tài thì đã sao?
+[10:42.496 → 10:43.892] Nam 1: Tỷ tỷ ta còn là thiếp của tri phủ.
+[10:44.292 → 10:45.872] Nam 1: Thiếu nợ trả tiền là lẽ trời.
+[10:46.272 → 10:47.112] Nam 1: Lão nợ ta năm mươi lượng.
+[10:47.328 → 10:48.312] Nam 1: Đã sớm cầm cố ngươi cho ta.
+[10:49.120 → 10:50.792] Nữ 1: Nếu không phải ngươi ép cha ta đến sòng bạc đánh cược.
+[10:50.832 → 10:52.072] Nữ 1: Sao cha ta lại nợ tiền ngươi được?
+[10:54.312 → 10:55.592] Nam 1: Miệng lưỡi sắc bén lắm!
+[10:56.352 → 10:59.644] Nam 1: Mới đọc được vài ngày sách tưởng mình ghê gớm rồi. Lôi vào phòng củi.
+[10:59.684 → 11:00.444] Nam 1: Cứ chống cự đi.
+Phút 11 · 11:00
+[11:04.960 → 11:05.584] Nữ 1: Hoắc nhi!
+[11:05.624 → 11:06.884] Nam 1: Trò vui này có hay không?
+[11:07.552 → 11:08.252] Nữ 1: Hay.
+[11:08.980 → 11:11.880] Nữ 2: Ngươi có thể đi theo.
+[11:11.920 → 11:12.620] Nữ 2: Ta không?
+[11:14.900 → 11:16.420] Nữ 3: Được thôi, ngươi.
+[11:16.460 → 11:18.300] Nữ 3: Có thể đi theo ta không?
+[11:18.340 → 11:19.040] Nữ 2: Ta...
+[11:20.780 → 11:22.120] Nữ 3: Được thôi.
+[11:23.436 → 11:24.136] Nữ 1: Vội gì chứ?
+[11:24.436 → 11:25.556] Nữ 1: Chiêng còn chưa.
+[11:25.596 → 11:26.296] Nữ 1: Đánh mà.
+[11:27.836 → 11:29.156] Nam 1: Đêm hôm không ngủ.
+[11:29.196 → 11:29.876] Nam 1: Thêu gì nữa?
+[11:29.916 → 11:30.616] Nam 1: Lại đây.
+[11:31.008 → 11:32.516] Nữ 1: Hôm nay lang quân uy phong thật đấy.
+[11:32.704 → 11:34.316] Nam 1: Con nhóc miệng còn hôi sữa dám giục ta.
+[11:34.356 → 11:35.736] Nam 1: Nếu ta không lột áo ả.
+[11:35.776 → 11:36.776] Nam 1: Thì chữ Liễu ta viết ngược lại.
+[11:36.992 → 11:38.316] Nữ 1: Lang quân không sợ cha ả đến tìm sao?
+[11:38.356 → 11:40.276] Nữ 1: Thiếp nghe nói cha ả là tú tài đấy.
+[11:40.316 → 11:42.056] Nam 1: Cha ả là tú tài thì đã sao?
+[11:42.560 → 11:44.236] Nam 1: Nợ tiền ta thì phải đem con gái gán nợ.
+[11:44.512 → 11:46.876] Nữ 1: Cha nàng chết rồi.
+[11:48.128 → 11:52.380] Nữ 1: Lang quân có biết mấy đêm nay trong sân nhà chàng luôn có người khóc không?
+[11:53.620 → 11:55.588] Nam 1: Ai dám khóc trước mặt ta?
+[11:56.672 → 11:57.372] Nữ 1: Cũng phải.
+[11:57.860 → 12:01.180] Nữ 1: Những kẻ dám khóc chẳng biết đã bị hại đi đâu rồi.
+Phút 12 · 12:00
+[12:02.360 → 12:03.620] Nam 1: Nàng muốn nói gì?
+[12:04.320 → 12:09.964] Nữ 1: Đời này hai chữ công đạo đã sớm bị vứt cho chó ăn rồi. Lang quân chẳng qua nhờ tỷ tỷ được tri phủ sủng ái.
+[12:10.004 → 12:12.264] Nữ 1: Mà dám tác oai tác phúc trong huyện thành này.
+[12:12.512 → 12:14.064] Nữ 1: Cô gái nhà họ Lương nói cướp là cướp.
+[12:14.104 → 12:16.204] Nữ 1: Tú tài có công danh nói giết là giết.
+[12:16.244 → 12:17.724] Nam 1: Ngươi cũng dám...
+[12:18.304 → 12:20.664] Nữ 1: Trong Liễu phủ này chôn bao nhiêu hài cốt oan khuất?
+[12:21.088 → 12:23.004] Nữ 1: Lang quân đêm đêm ngủ trên đầu họ.
+[12:23.044 → 12:26.004] Nữ 1: Mà không thấy lạnh sống lưng sao?
+[12:27.264 → 12:28.724] Nam 1: Ngươi là thứ gì?
+[12:31.424 → 12:32.324] Nữ 1: Liễu Kim Hổ.
+[12:33.120 → 12:34.732] Nữ 1: Hãy nhìn cho kỹ.
+[12:35.792 → 12:40.392] Nữ 1: Trong phòng này ai là người, ai là quỷ?
+[12:48.020 → 12:48.740] Nữ 2: Đừng lại đây!
+[12:49.100 → 12:50.120] Nam 1: Ta đã giết được các ngươi một lần.
+[12:50.160 → 12:51.800] Nam 1: Thì cũng có thể giết các ngươi lần thứ hai.
+Phút 13 · 13:00
+[13:09.804 → 13:14.684] Nữ 3: Ta mơ xuyên qua màn xanh mịt mùng rực rỡ.
+[13:16.268 → 13:20.260] Nữ 3: Tình cười cuồng dại, sương giăng, ngóng trông mãi.
+[13:21.188 → 13:22.660] Nữ 3: Tinh thần giữa mùa đông giá lạnh.

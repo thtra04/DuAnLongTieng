@@ -1,0 +1,586 @@
+{
+ "video_path": "D:\\B-KIEMTIEN\\0002 FILM+VIDEO\\tool_video\\data\\jobs\\11d829685715\\source\\Investir_dans_les_diamants_de_couleur_Reportage_France_2.mp4",
+ "video_name": "Investir_dans_les_diamants_de_couleur_Reportage_France_2.mp4",
+ "info": {
+  "duration": 119.594,
+  "width": 852,
+  "height": 480,
+  "has_audio": true,
+  "fps": 21.878
+ },
+ "source_lang": "fr",
+ "target_lang": "vi",
+ "cues": [
+  {
+   "start": 0.0,
+   "end": 1.74,
+   "text": "Mais d'abord, coup de projecteur sur deux pierres,",
+   "text2": "Nhưng trước hết, hãy cùng tìm hiểu về hai viên đá,",
+   "speaker": "S2",
+   "segment": 0
+  },
+  {
+   "start": 1.78,
+   "end": 5.84,
+   "text": "deux diamants qui vont être prochainement mis aux enchères.",
+   "text2": "hai viên kim cương sắp được đem ra đấu giá.",
+   "speaker": "S2",
+   "segment": 0
+  },
+  {
+   "start": 5.98,
+   "end": 9.02,
+   "text": "Leurs spécificités, l'un est rose, l'autre orange.",
+   "text2": "Điểm đặc biệt là một viên màu hồng, viên kia màu cam.",
+   "speaker": "S2",
+   "segment": 1
+  },
+  {
+   "start": 9.32,
+   "end": 12.32,
+   "text": "Et ils sont dans leur catégorie les plus gros au monde,",
+   "text2": "Cả hai đều là những viên lớn nhất thế giới trong loại của mình,",
+   "speaker": "S2",
+   "segment": 2
+  },
+  {
+   "start": 12.44,
+   "end": 14.42,
+   "text": "rares donc, et chers, très chers.",
+   "text2": "vì thế rất hiếm và cũng rất, rất đắt.",
+   "speaker": "S2",
+   "segment": 2
+  },
+  {
+   "start": 14.46,
+   "end": 15.96,
+   "text": "Ils devraient atteindre des records.",
+   "text2": "Chúng sẽ đạt mức kỷ lục.",
+   "speaker": "S2",
+   "segment": 3
+  },
+  {
+   "start": 16.02,
+   "end": 19.4,
+   "text": "Reste à savoir qui seront les acquéreurs, qui cherchent de tels joyaux.",
+   "text2": "Còn phải chờ xem ai sẽ mua những báu vật này.",
+   "speaker": "S2",
+   "segment": 4
+  },
+  {
+   "start": 20.06,
+   "end": 22.06,
+   "text": "Justine Veil et Marie Cazot.",
+   "text2": "Phóng sự của Justine Veil và Marie Cazot.",
+   "speaker": "S2",
+   "segment": 5
+  },
+  {
+   "start": 24.0,
+   "end": 26.92,
+   "text": "La taille d'une amande, une couleur de feu.",
+   "text2": "Kích thước bằng một hạt hạnh nhân, màu rực như lửa.",
+   "speaker": "S1",
+   "segment": 6
+  },
+  {
+   "start": 27.48,
+   "end": 30.1,
+   "text": "Voici le plus gros diamant orange du monde.",
+   "text2": "Đây là viên kim cương cam lớn nhất thế giới.",
+   "speaker": "S1",
+   "segment": 7
+  },
+  {
+   "start": 30.72,
+   "end": 35.3,
+   "text": "Pourtant on est encore loin de la taille de ce diamant rose de presque 60 carats.",
+   "text2": "Thế nhưng nó vẫn còn nhỏ hơn nhiều so với viên kim cương hồng gần 60 carat này.",
+   "speaker": "S1",
+   "segment": 8
+  },
+  {
+   "start": 36.404,
+   "end": 40.164,
+   "text": "Ces deux pierres seront vendues aux enchères mi-novembre à Genève",
+   "text2": "Hai viên đá sẽ được đem đấu giá vào giữa tháng 11 tại Genève",
+   "speaker": "S1",
+   "segment": 9
+  },
+  {
+   "start": 40.204,
+   "end": 42.404,
+   "text": "et les prix devraient battre tous les records",
+   "text2": "và giá bán dự kiến sẽ phá mọi kỷ lục,",
+   "speaker": "S1",
+   "segment": 10
+  },
+  {
+   "start": 43.072,
+   "end": 47.884,
+   "text": "car les diamants de couleur extrêmement rares s'arrachent à prix d'or et même plus encore.",
+   "text2": "bởi kim cương màu cực hiếm, được săn lùng với giá còn hơn cả vàng.",
+   "speaker": "S1",
+   "segment": 11
+  },
+  {
+   "start": 48.304,
+   "end": 51.284,
+   "text": "Il y a des gens qui ont vraiment cette passion de j'ai l'introuvable.",
+   "text2": "Có những người thực sự đam mê sở hữu thứ không thể tìm thấy ở nơi khác.",
+   "speaker": "S3",
+   "segment": 12
+  },
+  {
+   "start": 52.352,
+   "end": 53.544,
+   "text": "et qui sont prêts à mettre le prix.",
+   "text2": "Và họ sẵn sàng trả giá cao.",
+   "speaker": "S3",
+   "segment": 13
+  },
+  {
+   "start": 53.824,
+   "end": 55.504,
+   "text": "C'est forcément des gens qui ont des gros moyens.",
+   "text2": "Tất nhiên, đó phải là những người rất giàu có.",
+   "speaker": "S3",
+   "segment": 14
+  },
+  {
+   "start": 56.084,
+   "end": 61.144,
+   "text": "Ça peut être des investisseurs aussi qui se disent, tiens, j'achète ça aujourd'hui",
+   "text2": "Cũng có thể là các nhà đầu tư, họ nghĩ rằng mua nó hôm nay",
+   "speaker": "S3",
+   "segment": 15
+  },
+  {
+   "start": 61.184,
+   "end": 65.244,
+   "text": "et j'aurai peut-être sur une revente dans 10 ans une plus-value importante.",
+   "text2": "thì 10 năm nữa bán lại có thể thu được khoản lãi lớn.",
+   "speaker": "S3",
+   "segment": 16
+  },
+  {
+   "start": 66.336,
+   "end": 70.544,
+   "text": "Prix de vente estimé entre 14 et 16 millions d'euros pour ce diamant orange.",
+   "text2": "Viên kim cương cam này có giá bán ước tính từ 14 đến 16 triệu euro.",
+   "speaker": "S1",
+   "segment": 17
+  },
+  {
+   "start": 71.544,
+   "end": 73.804,
+   "text": "Presque 50 millions pour le Pink Star.",
+   "text2": "Còn Pink Star có giá gần 50 triệu euro.",
+   "speaker": "S1",
+   "segment": 18
+  },
+  {
+   "start": 74.624,
+   "end": 77.472,
+   "text": "Pourtant, les diamants de couleur n'ont pas toujours eu la cote.",
+   "text2": "Thế nhưng kim cương màu không phải lúc nào cũng được ưa chuộng.",
+   "speaker": "S1",
+   "segment": 19
+  },
+  {
+   "start": 77.824,
+   "end": 82.352,
+   "text": "C'est seulement depuis les années 90 qu'on les préfère à leurs homologues transparents.",
+   "text2": "Chỉ từ những năm 90, người ta mới chuộng chúng hơn kim cương trong suốt.",
+   "speaker": "S1",
+   "segment": 20
+  },
+  {
+   "start": 82.572,
+   "end": 84.932,
+   "text": "Une mode née d'une erreur de la nature.",
+   "text2": "Một xu hướng bắt nguồn từ sai sót của tự nhiên.",
+   "speaker": "S1",
+   "segment": 21
+  },
+  {
+   "start": 86.112,
+   "end": 91.684,
+   "text": "Cette particularité est due à un défaut dans les atomes avec",
+   "text2": "Đặc điểm này là do một khiếm khuyết ở cấp độ nguyên tử,",
+   "speaker": "S1",
+   "segment": 22
+  },
+  {
+   "start": 91.724,
+   "end": 97.564,
+   "text": "des atomes d'azote qui sont perturbés et",
+   "text2": "với các nguyên tử nitơ bị xáo trộn",
+   "speaker": "S1",
+   "segment": 22
+  },
+  {
+   "start": 97.604,
+   "end": 99.724,
+   "text": "qui donnent cette coloration qui peut être orange,",
+   "text2": "và tạo ra màu sắc, có thể là màu cam,",
+   "speaker": "S1",
+   "segment": 22
+  },
+  {
+   "start": 99.944,
+   "end": 103.284,
+   "text": "elle peut être aussi rose, elle peut être verte ou bleue.",
+   "text2": "cũng có thể là hồng, xanh lá hoặc xanh dương.",
+   "speaker": "S1",
+   "segment": 23
+  },
+  {
+   "start": 103.424,
+   "end": 104.444,
+   "text": "C'est une anomalie en fait.",
+   "text2": "Thật ra là bất thường.",
+   "speaker": "S1",
+   "segment": 24
+  },
+  {
+   "start": 104.584,
+   "end": 106.404,
+   "text": "C'est une anomalie du diamant, tout à fait.",
+   "text2": "Đúng vậy, đó là một sự bất thường của kim cương.",
+   "speaker": "S1",
+   "segment": 25
+  },
+  {
+   "start": 107.328,
+   "end": 110.544,
+   "text": "Une anomalie qui touche seulement deux diamants sur cent.",
+   "text2": "Sự bất thường này chỉ xuất hiện ở hai trong số một trăm viên kim cương.",
+   "speaker": "S1",
+   "segment": 26
+  },
+  {
+   "start": 111.168,
+   "end": 115.072,
+   "text": "La folie de la couleur n'est pas près de s'arrêter car le marché du diamant est en",
+   "text2": "Cơn sốt kim cương màu chưa có dấu hiệu hạ nhiệt vì thị trường kim cương đang",
+   "speaker": "S1",
+   "segment": 27
+  },
+  {
+   "start": 115.112,
+   "end": 117.492,
+   "text": "hausse, plus 6% chaque année.",
+   "text2": "tăng trưởng 6% mỗi năm.",
+   "speaker": "S1",
+   "segment": 27
+  }
+ ],
+ "speakers": [
+  {
+   "id": "S1",
+   "lines": 20,
+   "seconds": 66.3,
+   "first_line": 9,
+   "sample": "La taille d'une amande, une couleur de feu.",
+   "gender": "F",
+   "f0": 209.0,
+   "age": "A",
+   "voice": "Thục Đoan",
+   "name": "Nữ 1"
+  },
+  {
+   "id": "S2",
+   "lines": 8,
+   "seconds": 20.7,
+   "first_line": 1,
+   "sample": "Mais d'abord, coup de projecteur sur deux pierres,",
+   "gender": "M",
+   "f0": 111.2,
+   "age": "A",
+   "voice": "Xuân Vĩnh",
+   "name": "Nam 1"
+  },
+  {
+   "id": "S3",
+   "lines": 5,
+   "seconds": 15.0,
+   "first_line": 15,
+   "sample": "Il y a des gens qui ont vraiment cette passion de j'ai l'introuvable.",
+   "gender": "F",
+   "f0": 173.6,
+   "age": "A",
+   "voice": "Ngọc Trân",
+   "name": "Nữ 2"
+  }
+ ],
+ "speech_gaps": [
+  [
+   117.896,
+   118.504
+  ]
+ ],
+ "budget": {
+  "groups": 25,
+  "over_before": 3,
+  "over_after": 0,
+  "passes": 2,
+  "tightened": 4,
+  "model_trained": true,
+  "unresolved": []
+ },
+ "hardsub": {
+  "found": false,
+  "score": 0.273,
+  "reason": "Không thấy phụ đề nung sẵn trong hình.",
+  "frames": 34
+ },
+ "cfg": {
+  "source_type": "url",
+  "media_id": null,
+  "url": "https://www.youtube.com/watch?v=rzhwc7fEP8c",
+  "part": null,
+  "film_id": "7476a93a",
+  "episode_no": 1,
+  "series_name": "Investir dans les diamants de couleur [Reportage France 2]",
+  "series_total": 1,
+  "sub_mode": "auto",
+  "source_lang": "fr",
+  "target_lang": "vi",
+  "translate": true,
+  "engine": "openai",
+  "ai_model": "gpt-6.2-sol",
+  "ai_base_url": "https://api.xpiki.com/v1",
+  "context_note": "phóng sự truyền hình Pháp về kim cương màu",
+  "translation_mode": "natural",
+  "glossary": "",
+  "auto_context": true,
+  "budget_loop": true,
+  "asr_model": "medium",
+  "device": "auto",
+  "vad": false,
+  "auto_fix": true,
+  "use_burned_subs": false,
+  "prompt": "",
+  "max_chars": 84,
+  "gender_split": true,
+  "separate_first": true,
+  "diarize": false
+ },
+ "dub_review": {
+  "revision": "aff99a5c61cf1f30e7b77ee5f0d88242439eee3f7f7691f8c445a6d063cdfbb1",
+  "shorten": true,
+  "units": [
+   {
+    "cues": [
+     0
+    ],
+    "text": "Nhưng trước hết, cùng tìm hiểu về hai viên đá,"
+   },
+   {
+    "cues": [
+     1
+    ],
+    "text": "Hai viên kim cương sắp được đem ra đấu giá."
+   },
+   {
+    "cues": [
+     2
+    ],
+    "text": "Điểm đặc biệt là một viên màu hồng, viên kia màu cam."
+   },
+   {
+    "cues": [
+     3
+    ],
+    "text": "Cả hai đều là những viên lớn nhất thế giới trong loại của mình,"
+   },
+   {
+    "cues": [
+     4
+    ],
+    "text": "Vì thế rất hiếm và cũng rất, rất đắt."
+   },
+   {
+    "cues": [
+     5
+    ],
+    "text": "Chúng sẽ đạt mức kỷ lục."
+   },
+   {
+    "cues": [
+     6
+    ],
+    "text": "Còn phải chờ xem ai sẽ mua những báu vật này."
+   },
+   {
+    "cues": [
+     7
+    ],
+    "text": "Phóng sự của Justine Veil và Marie Cazot."
+   },
+   {
+    "cues": [
+     8
+    ],
+    "text": "Kích thước bằng một hạt hạnh nhân, màu rực như lửa."
+   },
+   {
+    "cues": [
+     9
+    ],
+    "text": "Đây là viên kim cương cam lớn nhất thế giới."
+   },
+   {
+    "cues": [
+     10
+    ],
+    "text": "Thế nhưng nó vẫn còn nhỏ hơn nhiều so với viên kim cương hồng gần 60 carat này."
+   },
+   {
+    "cues": [
+     11
+    ],
+    "text": "Hai viên đá sẽ được đem đấu giá vào giữa tháng 11 tại Genève,"
+   },
+   {
+    "cues": [
+     12
+    ],
+    "text": "Và giá bán dự kiến sẽ phá mọi kỷ lục."
+   },
+   {
+    "cues": [
+     13
+    ],
+    "text": "Bởi kim cương màu cực hiếm, được săn lùng với giá còn hơn cả vàng."
+   },
+   {
+    "cues": [
+     14
+    ],
+    "text": "Có những người thực sự đam mê sở hữu thứ không thể tìm thấy ở nơi khác."
+   },
+   {
+    "cues": [
+     15
+    ],
+    "text": "Và họ sẵn sàng trả giá cao."
+   },
+   {
+    "cues": [
+     16
+    ],
+    "text": "Tất nhiên, đó phải là những người rất giàu có."
+   },
+   {
+    "cues": [
+     17
+    ],
+    "text": "Cũng có thể là các nhà đầu tư, họ nghĩ rằng mua nó hôm nay,"
+   },
+   {
+    "cues": [
+     18
+    ],
+    "text": "Thì 10 năm nữa bán lại có thể thu được khoản lãi lớn."
+   },
+   {
+    "cues": [
+     19
+    ],
+    "text": "Viên kim cương cam này có giá bán ước tính từ 14 đến 16 triệu euro."
+   },
+   {
+    "cues": [
+     20
+    ],
+    "text": "Còn Pink Star có giá gần 50 triệu euro."
+   },
+   {
+    "cues": [
+     21
+    ],
+    "text": "Thế nhưng kim cương màu không phải lúc nào cũng được ưa chuộng."
+   },
+   {
+    "cues": [
+     22
+    ],
+    "text": "Chỉ từ những năm 90, người ta mới chuộng chúng hơn kim cương trong suốt."
+   },
+   {
+    "cues": [
+     23
+    ],
+    "text": "Một xu hướng bắt nguồn từ sai sót của tự nhiên."
+   },
+   {
+    "cues": [
+     24
+    ],
+    "text": "Đặc điểm này là do một khiếm khuyết ở cấp độ nguyên tử,"
+   },
+   {
+    "cues": [
+     25
+    ],
+    "text": "Với các nguyên tử nitơ bị xáo trộn,"
+   },
+   {
+    "cues": [
+     26
+    ],
+    "text": "Và tạo ra màu sắc, có thể là màu cam,"
+   },
+   {
+    "cues": [
+     27
+    ],
+    "text": "Cũng có thể là hồng, xanh lá hoặc xanh dương."
+   },
+   {
+    "cues": [
+     28
+    ],
+    "text": "Thật ra là bất thường."
+   },
+   {
+    "cues": [
+     29
+    ],
+    "text": "Đúng vậy, đó là một sự bất thường của kim cương."
+   },
+   {
+    "cues": [
+     30
+    ],
+    "text": "Sự bất thường này chỉ xuất hiện ở hai trong số một trăm viên kim cương."
+   },
+   {
+    "cues": [
+     31
+    ],
+    "text": "Cơn sốt kim cương màu chưa có dấu hiệu hạ nhiệt vì thị trường kim cương đang,"
+   },
+   {
+    "cues": [
+     32
+    ],
+    "text": "Tăng trưởng 6% mỗi năm."
+   }
+  ],
+  "playback": {
+   "voice": "__clone__",
+   "style": "tu_nhien",
+   "voices": {
+    "S1": "__clone__",
+    "S2": "__clone__",
+    "S3": "__clone__"
+   },
+   "max_speed": 2.0,
+   "offset": 0.0
+  },
+  "token": "6289f5da1b003ff787f82f9658a30bd42e45e30d4ee5feef54b5a2b0a457311e"
+ }
+}

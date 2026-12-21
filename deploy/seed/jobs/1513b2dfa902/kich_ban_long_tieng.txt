@@ -1,0 +1,41 @@
+Phút 0 · 00:00
+[00:01.280 → 00:05.120] S1: Miguel, tôi phải nói rằng hồ sơ của anh đã khiến hội đồng rất ấn tượng.
+[00:06.624 → 00:08.660] S1: Bằng cao đẳng ở trường đại học đắt nhất Tây Ban Nha.
+[00:09.480 → 00:11.440] S1: Bằng thạc sĩ ở trường đắt thứ hai Tây Ban Nha.
+[00:12.200 → 00:14.540] S1: Bằng sau đại học và tiến sĩ ở trường đắt đỏ nhất.
+[00:15.136 → 00:16.120] S1: Anh được đào tạo rất kỹ.
+[00:16.960 → 00:18.500] S1: Vậy nên tôi sẽ không vòng vo.
+[00:18.848 → 00:19.940] S1: Chúng tôi muốn anh về công ty.
+[00:21.696 → 00:22.520] S1: Hợp đồng của anh đây.
+[00:23.072 → 00:23.772] S1: Tốt quá.
+[00:26.016 → 00:26.716] S1: Mẹ kiếp.
+[00:28.256 → 00:29.156] S1: Điều kiện thế này cơ à?
+[00:29.824 → 00:30.636] S1: Nào, nghe tôi nói này, Miguel.
+[00:30.716 → 00:33.176] S1: Tôi sẽ trả anh gấp đôi, nhưng với cuộc cải cách lao động mới...
+[00:34.796 → 00:36.776] S1: Anh chưa đọc bản cải cách lao động mới à?
+[00:37.440 → 00:38.556] S1: Đây là mức tốt nhất anh có thể nhận.
+[00:39.412 → 00:40.412] S1: Cảm ơn.
+[00:46.668 → 00:47.368] S1: Thôi được.
+[00:50.336 → 00:51.228] S1: Tốt lắm, Miguel.
+[00:51.988 → 00:54.188] S1: Chào mừng anh đến với Công ty cổ phần Transaxa.
+[00:55.200 → 00:55.900] S1: Cảm ơn rất nhiều.
+[00:56.308 → 00:57.488] S1: Tôi gọi cậu thân mật hơn được chứ?
+[00:59.104 → 01:00.848] S1: Tôi hỏi riêng cậu một câu nhé.
+Phút 1 · 01:00
+[01:01.120 → 01:03.948] S1: Cậu học những trường đại học đắt đỏ như thế,
+[01:04.028 → 01:05.968] S1: Chắc bố mẹ cậu không thiếu tiền nhỉ?
+[01:07.136 → 01:07.832] S1: Không, không.
+[01:07.872 → 01:08.572] S1: Không, không, không.
+[01:09.056 → 01:13.028] S1: Với cả tôi với anh em tôi đều học trường đó.
+[01:13.856 → 01:16.852] S1: Còn tuy nhiên thì chị em gái tôi lại học trường công,
+[01:17.032 → 01:20.352] S1: Tôi có bảo nó, nếu như nó học trường tư,
+[01:20.392 → 01:23.432] S1: Như nó nói ấy, thì sẽ tốt hơn hơn.
+[01:24.288 → 01:29.252] S1: Không phải gì đâu, mà tại vì tôi nghĩ rằng là càng nhiều học vấn...
+[01:29.292 → 01:31.872] S1: Khoan đã, cậu đùa tôi đấy à, Miguel?
+[01:33.504 → 01:34.204] S1: Cái chi cơ?
+[01:35.200 → 01:38.952] S1: Cậu thứ lỗi, nhưng cậu nói năng như cứt ấy.
+[01:40.064 → 01:40.868] S1: À, chuyện đó!
+[01:41.508 → 01:43.668] S1: Tại cuộc cải cách giáo dục mới nhất ấy mà.
+[01:45.248 → 01:47.888] S1: Ông chưa đọc bản cải cách giáo dục mới nhất, đúng không?
+[01:49.120 → 01:50.708] S1: Thì đây là mức tốt hơn hơn nhất ông có thể nhận.
+[01:51.348 → 01:52.588] S1: Cảm ơn.

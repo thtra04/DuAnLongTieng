@@ -1,0 +1,52 @@
+[Script Info]
+ScriptType: v4.00+
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+YCbCr Matrix: TV.601
+PlayResX: 1920
+PlayResY: 1080
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Times New Roman,46,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,2.5,0.6,2,60,60,140,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+
+Dialogue: 0,0:00:01.79,0:00:03.45,Default,,0,0,0,,Đây là Walt.
+Dialogue: 0,0:00:03.91,0:00:08.10,Default,,0,0,0,,Walt đang tìm ngân hàng.
+Dialogue: 0,0:00:11.52,0:00:14.43,Default,,0,0,0,,Walt băng qua đường.
+Dialogue: 0,0:00:17.41,0:00:18.15,Default,,0,0,0,,Cẩn thận, Walt!
+Dialogue: 0,0:00:18.43,0:00:19.35,Default,,0,0,0,,Có ô tô kìa!
+Dialogue: 0,0:00:22.46,0:00:24.06,Default,,0,0,0,,Cảm ơn nhiều.
+Dialogue: 0,0:00:24.42,0:00:26.00,Default,,0,0,0,,Walt đang làm gì vậy?
+Dialogue: 0,0:00:28.03,0:00:31.14,Default,,0,0,0,,Walt đang ngồi trên một chiếc ghế dài.
+Dialogue: 0,0:00:31.40,0:00:32.10,Default,,0,0,0,,Anh ấy
+Dialogue: 0,0:00:32.61,0:00:34.50,Default,,0,0,0,,đang chợp mắt.
+Dialogue: 0,0:00:38.02,0:00:39.70,Default,,0,0,0,,Walt đang làm gì vậy?
+Dialogue: 0,0:00:40.16,0:00:44.00,Default,,0,0,0,,Walt đang xem bưu thiếp.
+Dialogue: 0,0:00:46.46,0:00:48.12,Default,,0,0,0,,Đây là một tấm
+Dialogue: 0,0:00:49.50,0:00:50.50,Default,,0,0,0,,thiệp sinh nhật.
+Dialogue: 0,0:00:54.78,0:00:58.18,Default,,0,0,0,,Walt gọi điện cho mẹ.
+Dialogue: 0,0:00:59.94,0:01:01.74,Default,,0,0,0,,Mẹ ơi, con đang ở Berlin.
+Dialogue: 0,0:01:03.74,0:01:09.73,Default,,0,0,0,,Walt hỏi đường một người phụ nữ.
+Dialogue: 0,0:01:11.71,0:01:12.56,Default,,0,0,0,,Xin lỗi chị?
+Dialogue: 0,0:01:12.60,0:01:13.30,Default,,0,0,0,,Vâng?
+Dialogue: 0,0:01:14.66,0:01:17.06,Default,,0,0,0,,Tôi đang tìm ngân hàng.
+Dialogue: 0,0:01:18.62,0:01:20.00,Default,,0,0,0,,Ngân hàng ở đằng kia.
+Dialogue: 0,0:01:22.32,0:01:23.02,Default,,0,0,0,,À, ra thế.
+Dialogue: 0,0:01:24.45,0:01:25.15,Default,,0,0,0,,Cảm ơn chị.
+Dialogue: 0,0:01:26.40,0:01:27.10,Default,,0,0,0,,Chào chị.
+Dialogue: 0,0:01:29.89,0:01:32.44,Default,,0,0,0,,Walt băng qua đường.
+Dialogue: 0,0:01:38.82,0:01:41.38,Default,,0,0,0,,Walt đã tìm thấy ngân hàng.
+Dialogue: 0,0:01:43.71,0:01:45.36,Default,,0,0,0,,Walt đi vào ngân hàng.
+Dialogue: 0,0:01:49.25,0:01:51.64,Default,,0,0,0,,Walter đã rút tiền.
+Dialogue: 0,0:01:52.96,0:01:56.48,Default,,0,0,0,,Anh ấy bỏ tiền vào ví.
+Dialogue: 0,0:02:00.61,0:02:02.84,Default,,0,0,0,,Walt đứng ở chỗ đèn giao thông.
+Dialogue: 0,0:02:05.50,0:02:06.60,Default,,0,0,0,,Đèn đang đỏ.
+Dialogue: 0,0:02:09.31,0:02:13.34,Default,,0,0,0,,Walt đợi đến khi đèn chuyển xanh.
+Dialogue: 0,0:02:19.62,0:02:21.06,Default,,0,0,0,,Walt đói bụng.
+Dialogue: 0,0:02:27.94,0:02:30.82,Default,,0,0,0,,Walt đi mua xúc xích cà ri.
+Dialogue: 0,0:02:33.50,0:02:35.54,Default,,0,0,0,,Walt đang xếp hàng.
+Dialogue: 0,0:02:36.15,0:02:38.42,Default,,0,0,0,,Hàng người rất dài.
+Dialogue: 0,0:02:44.38,0:02:50.70,Default,,0,0,0,,Walt đã mua xúc xích cà ri với khoai tây chiên.

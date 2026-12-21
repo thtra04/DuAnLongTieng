@@ -1,0 +1,48 @@
+[Script Info]
+ScriptType: v4.00+
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+YCbCr Matrix: TV.601
+PlayResX: 852
+PlayResY: 480
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Times New Roman,20,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,1.1,0.3,2,27,27,21,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+
+Dialogue: 0,0:00:00.00,0:00:01.74,Default,,0,0,0,,Nhưng trước hết, hãy cùng tìm hiểu về hai viên đá,
+Dialogue: 0,0:00:01.78,0:00:05.84,Default,,0,0,0,,hai viên kim cương sắp được đem ra đấu giá.
+Dialogue: 0,0:00:05.98,0:00:09.02,Default,,0,0,0,,Điểm đặc biệt là một viên\Nmàu hồng, viên kia màu cam.
+Dialogue: 0,0:00:09.32,0:00:12.32,Default,,0,0,0,,Cả hai đều là những viên lớn nhất\Nthế giới trong loại của mình,
+Dialogue: 0,0:00:12.44,0:00:14.42,Default,,0,0,0,,vì thế rất hiếm và cũng rất, rất đắt.
+Dialogue: 0,0:00:14.46,0:00:15.96,Default,,0,0,0,,Chúng sẽ đạt mức kỷ lục.
+Dialogue: 0,0:00:16.02,0:00:19.40,Default,,0,0,0,,Còn phải chờ xem ai sẽ mua những báu vật này.
+Dialogue: 0,0:00:20.06,0:00:22.06,Default,,0,0,0,,Phóng sự của Justine Veil và Marie Cazot.
+Dialogue: 0,0:00:24.00,0:00:26.92,Default,,0,0,0,,Kích thước bằng một hạt hạnh nhân, màu rực như lửa.
+Dialogue: 0,0:00:27.48,0:00:30.10,Default,,0,0,0,,Đây là viên kim cương cam lớn nhất thế giới.
+Dialogue: 0,0:00:30.72,0:00:35.30,Default,,0,0,0,,Thế nhưng nó vẫn còn nhỏ hơn nhiều so\Nvới viên kim cương hồng gần 60 carat này.
+Dialogue: 0,0:00:36.40,0:00:40.16,Default,,0,0,0,,Hai viên đá sẽ được đem đấu giá\Nvào giữa tháng 11 tại Genève
+Dialogue: 0,0:00:40.20,0:00:42.40,Default,,0,0,0,,và giá bán dự kiến sẽ phá mọi kỷ lục,
+Dialogue: 0,0:00:43.07,0:00:47.88,Default,,0,0,0,,bởi kim cương màu cực hiếm,\Nđược săn lùng với giá còn hơn cả vàng.
+Dialogue: 0,0:00:48.30,0:00:51.28,Default,,0,0,0,,Có những người thực sự đam mê sở hữu\Nthứ không thể tìm thấy ở nơi khác.
+Dialogue: 0,0:00:52.35,0:00:53.54,Default,,0,0,0,,Và họ sẵn sàng trả giá cao.
+Dialogue: 0,0:00:53.82,0:00:55.50,Default,,0,0,0,,Tất nhiên, đó phải là những người rất giàu có.
+Dialogue: 0,0:00:56.08,0:01:01.14,Default,,0,0,0,,Cũng có thể là các nhà đầu tư,\Nhọ nghĩ rằng mua nó hôm nay
+Dialogue: 0,0:01:01.18,0:01:05.24,Default,,0,0,0,,thì 10 năm nữa bán lại có\Nthể thu được khoản lãi lớn.
+Dialogue: 0,0:01:06.34,0:01:10.54,Default,,0,0,0,,Viên kim cương cam này có giá bán\Nước tính từ 14 đến 16 triệu euro.
+Dialogue: 0,0:01:11.54,0:01:13.80,Default,,0,0,0,,Còn Pink Star có giá gần 50 triệu euro.
+Dialogue: 0,0:01:14.62,0:01:17.47,Default,,0,0,0,,Thế nhưng kim cương màu không\Nphải lúc nào cũng được ưa chuộng.
+Dialogue: 0,0:01:17.82,0:01:22.35,Default,,0,0,0,,Chỉ từ những năm 90, người ta mới\Nchuộng chúng hơn kim cương trong suốt.
+Dialogue: 0,0:01:22.57,0:01:24.93,Default,,0,0,0,,Một xu hướng bắt nguồn từ sai sót của tự nhiên.
+Dialogue: 0,0:01:26.11,0:01:31.68,Default,,0,0,0,,Đặc điểm này là do một khiếm\Nkhuyết ở cấp độ nguyên tử,
+Dialogue: 0,0:01:31.72,0:01:37.56,Default,,0,0,0,,với các nguyên tử nitơ bị xáo trộn
+Dialogue: 0,0:01:37.60,0:01:39.72,Default,,0,0,0,,và tạo ra màu sắc, có thể là màu cam,
+Dialogue: 0,0:01:39.94,0:01:43.28,Default,,0,0,0,,cũng có thể là hồng, xanh lá hoặc xanh dương.
+Dialogue: 0,0:01:43.42,0:01:44.44,Default,,0,0,0,,Thật ra là bất thường.
+Dialogue: 0,0:01:44.58,0:01:46.40,Default,,0,0,0,,Đúng vậy, đó là một sự bất thường của kim cương.
+Dialogue: 0,0:01:47.33,0:01:50.54,Default,,0,0,0,,Sự bất thường này chỉ xuất hiện ở\Nhai trong số một trăm viên kim cương.
+Dialogue: 0,0:01:51.17,0:01:55.07,Default,,0,0,0,,Cơn sốt kim cương màu chưa có dấu hiệu\Nhạ nhiệt vì thị trường kim cương đang
+Dialogue: 0,0:01:55.11,0:01:57.49,Default,,0,0,0,,tăng trưởng 6% mỗi năm.

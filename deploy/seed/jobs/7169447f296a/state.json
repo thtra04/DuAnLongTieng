@@ -1,0 +1,5140 @@
+{
+ "video_path": "D:\\B-KIEMTIEN\\0002 FILM+VIDEO\\tool_video\\data\\jobs\\7169447f296a\\source\\BV1Z6YX6hEDx.mp4",
+ "video_name": "BV1Z6YX6hEDx.mp4",
+ "info": {
+  "duration": 804.594649,
+  "width": 1920,
+  "height": 1080,
+  "has_audio": true,
+  "fps": 30.0
+ },
+ "source_lang": "zh",
+ "target_lang": "vi",
+ "cues": [
+  {
+   "start": 4.212,
+   "end": 5.212,
+   "text": "诶",
+   "text2": "Này!",
+   "speaker": "S2",
+   "segment": 0
+  },
+  {
+   "start": 5.728,
+   "end": 6.428,
+   "text": "小娘子",
+   "text2": "Tiểu nương tử,",
+   "speaker": "S2",
+   "segment": 1
+  },
+  {
+   "start": 6.816,
+   "end": 9.008,
+   "text": "一个人走夜路不怕遇见歹人",
+   "text2": "một mình đi đêm không sợ gặp kẻ xấu sao?",
+   "speaker": "S2",
+   "segment": 2
+  },
+  {
+   "start": 9.828,
+   "end": 10.548,
+   "text": "歹人",
+   "text2": "Kẻ xấu?",
+   "speaker": "S1",
+   "segment": 3
+  },
+  {
+   "start": 11.168,
+   "end": 12.748,
+   "text": "我看郎君倒像个歹人",
+   "text2": "Thiếp thấy lang quân mới giống kẻ xấu đấy.",
+   "speaker": "S1",
+   "segment": 4
+  },
+  {
+   "start": 13.056,
+   "end": 14.868,
+   "text": "在下朱大生最会疼人",
+   "text2": "Tại hạ Chu Đại Sinh biết thương người.",
+   "speaker": "S2",
+   "segment": 5
+  },
+  {
+   "start": 14.908,
+   "end": 15.788,
+   "text": "随我回去",
+   "text2": "Nàng theo tại hạ về,",
+   "speaker": "S2",
+   "segment": 6
+  },
+  {
+   "start": 15.828,
+   "end": 17.348,
+   "text": "管教你锦衣玉食",
+   "text2": "Bảo đảm nàng ăn ngon mặc đẹp.",
+   "speaker": "S2",
+   "segment": 7
+  },
+  {
+   "start": 17.388,
+   "end": 18.368,
+   "text": "不愁用度",
+   "text2": "không lo chi tiêu.",
+   "speaker": "S2",
+   "segment": 8
+  },
+  {
+   "start": 19.04,
+   "end": 20.128,
+   "text": "锦衣玉食",
+   "text2": "Ăn ngon mặc đẹp?",
+   "speaker": "S1",
+   "segment": 9
+  },
+  {
+   "start": 20.588,
+   "end": 22.088,
+   "text": "好大的口气",
+   "text2": "Khẩu khí lớn thật!",
+   "speaker": "S1",
+   "segment": 10
+  },
+  {
+   "start": 22.816,
+   "end": 25.838,
+   "text": "既如此,奴家便随郎君走一遭",
+   "text2": "Đã vậy, thiếp sẽ theo lang quân về một chuyến.",
+   "speaker": "S1",
+   "segment": 11
+  },
+  {
+   "start": 25.878,
+   "end": 29.558,
+   "text": "挡得一",
+   "text2": "Đỡ được một chiêu.",
+   "speaker": "S3",
+   "segment": 12
+  },
+  {
+   "start": 29.648,
+   "end": 32.688,
+   "text": "小娘子,当真是美若天仙",
+   "text2": "Tiểu nương tử quả là đẹp tựa thiên tiên.",
+   "speaker": "S2",
+   "segment": 13
+  },
+  {
+   "start": 33.248,
+   "end": 34.168,
+   "text": "敢问如何称呼",
+   "text2": "Xin hỏi nàng tên gì?",
+   "speaker": "S2",
+   "segment": 14
+  },
+  {
+   "start": 35.456,
+   "end": 36.156,
+   "text": "我姓霍",
+   "text2": "Thiếp họ Hoắc.",
+   "speaker": "S1",
+   "segment": 15
+  },
+  {
+   "start": 36.704,
+   "end": 37.468,
+   "text": "你是哪里人",
+   "text2": "Nàng là người ở đâu?",
+   "speaker": "S2",
+   "segment": 16
+  },
+  {
+   "start": 37.728,
+   "end": 39.728,
+   "text": "为何深夜独行,可是逃出来的",
+   "text2": "Sao lại đi một mình lúc đêm khuya, phải chăng nàng trốn ra ngoài?",
+   "speaker": "S2",
+   "segment": 17
+  },
+  {
+   "start": 40.16,
+   "end": 44.244,
+   "text": "郎君既收留了我,又何必一再盘查若怕受连累",
+   "text2": "Lang quân đã cưu mang thiếp, hà tất cứ tra hỏi mãi? Nếu sợ bị liên lụy,",
+   "speaker": "S1",
+   "segment": 18
+  },
+  {
+   "start": 44.284,
+   "end": 45.364,
+   "text": "我现在走便是",
+   "text2": "thiếp đi ngay là được.",
+   "speaker": "S1",
+   "segment": 19
+  },
+  {
+   "start": 45.404,
+   "end": 45.964,
+   "text": "别别别",
+   "text2": "Đừng, đừng, đừng!",
+   "speaker": "S4",
+   "segment": 20
+  },
+  {
+   "start": 46.004,
+   "end": 46.724,
+   "text": "我不问了",
+   "text2": "Ta không hỏi nữa.",
+   "speaker": "S2",
+   "segment": 21
+  },
+  {
+   "start": 46.764,
+   "end": 48.684,
+   "text": "这便对了",
+   "text2": "Thế mới phải.",
+   "speaker": "S1",
+   "segment": 22
+  },
+  {
+   "start": 49.376,
+   "end": 52.224,
+   "text": "有些事知道的越少越安心",
+   "text2": "Có những chuyện biết càng ít càng yên tâm.",
+   "speaker": "S1",
+   "segment": 23
+  },
+  {
+   "start": 52.512,
+   "end": 53.212,
+   "text": "老爷",
+   "text2": "Lão gia,",
+   "speaker": "S1",
+   "segment": 24
+  },
+  {
+   "start": 53.376,
+   "end": 53.784,
+   "text": "这是谁",
+   "text2": "Ai đây?",
+   "speaker": "S1",
+   "segment": 25
+  },
+  {
+   "start": 53.824,
+   "end": 54.844,
+   "text": "谁让你进来的",
+   "text2": "Ai cho nàng vào đây?",
+   "speaker": "S2",
+   "segment": 26
+  },
+  {
+   "start": 55.04,
+   "end": 55.74,
+   "text": "回你屋去",
+   "text2": "Về phòng đi!",
+   "speaker": "S4",
+   "segment": 27
+  },
+  {
+   "start": 56.288,
+   "end": 57.284,
+   "text": "深更半夜",
+   "text2": "Đêm hôm khuya khoắt,",
+   "speaker": "S1",
+   "segment": 28
+  },
+  {
+   "start": 57.324,
+   "end": 59.204,
+   "text": "带个来历不明的女人回来",
+   "text2": "lại đưa một người đàn bà không rõ lai lịch về,",
+   "speaker": "S1",
+   "segment": 29
+  },
+  {
+   "start": 59.52,
+   "end": 60.504,
+   "text": "老爷这是做什么",
+   "text2": "lão gia định làm gì vậy?",
+   "speaker": "S1",
+   "segment": 30
+  },
+  {
+   "start": 61.344,
+   "end": 63.164,
+   "text": "原来郎君家中有夫人",
+   "text2": "Thì ra lang quân đã có phu nhân.",
+   "speaker": "S1",
+   "segment": 31
+  },
+  {
+   "start": 63.776,
+   "end": 64.824,
+   "text": "那我走便是",
+   "text2": "Vậy thiếp đi là được.",
+   "speaker": "S1",
+   "segment": 32
+  },
+  {
+   "start": 65.984,
+   "end": 66.684,
+   "text": "你胡闹什么",
+   "text2": "Nàng làm loạn gì?",
+   "speaker": "S2",
+   "segment": 33
+  },
+  {
+   "start": 66.724,
+   "end": 67.924,
+   "text": "这是贵客",
+   "text2": "Đây là khách quý.",
+   "speaker": "S2",
+   "segment": 34
+  },
+  {
+   "start": 67.964,
+   "end": 69.124,
+   "text": "轮得到你多嘴",
+   "text2": "Đến lượt nàng lắm lời sao?",
+   "speaker": "S4",
+   "segment": 35
+  },
+  {
+   "start": 69.164,
+   "end": 69.864,
+   "text": "回房去",
+   "text2": "Về phòng đi!",
+   "speaker": "S4",
+   "segment": 36
+  },
+  {
+   "start": 74.892,
+   "end": 76.512,
+   "text": "郎君好大的威风",
+   "text2": "Lang quân oai phong thật đấy.",
+   "speaker": "S1",
+   "segment": 37
+  },
+  {
+   "start": 76.552,
+   "end": 77.852,
+   "text": "他不懂事",
+   "text2": "Nàng ta không hiểu chuyện,",
+   "speaker": "S4",
+   "segment": 38
+  },
+  {
+   "start": 77.892,
+   "end": 78.972,
+   "text": "别理他",
+   "text2": "đừng để ý đến nàng ta.",
+   "speaker": "S4",
+   "segment": 39
+  },
+  {
+   "start": 82.048,
+   "end": 83.132,
+   "text": "这些粗茶淡饭",
+   "text2": "Những món đạm bạc này,",
+   "speaker": "S1",
+   "segment": 40
+  },
+  {
+   "start": 83.172,
+   "end": 84.372,
+   "text": "奴家可咽不下",
+   "text2": "thiếp nuốt không trôi.",
+   "speaker": "S1",
+   "segment": 41
+  },
+  {
+   "start": 84.928,
+   "end": 86.812,
+   "text": "郎君不是说保我吃穿不愁",
+   "text2": "Chẳng phải lang quân nói sẽ để thiếp không lo cái ăn cái mặc sao,",
+   "speaker": "S1",
+   "segment": 42
+  },
+  {
+   "start": 87.232,
+   "end": 88.932,
+   "text": "怎么才一日就变了呢",
+   "text2": "cớ sao mới một ngày đã đổi ý rồi?",
+   "speaker": "S1",
+   "segment": 43
+  },
+  {
+   "start": 88.972,
+   "end": 90.192,
+   "text": "那你想吃什么",
+   "text2": "Vậy nàng muốn ăn gì?",
+   "speaker": "S4",
+   "segment": 44
+  },
+  {
+   "start": 90.688,
+   "end": 92.472,
+   "text": "燕窝或者鸡心螺",
+   "text2": "Tổ yến, ốc tim gà",
+   "speaker": "S1",
+   "segment": 45
+  },
+  {
+   "start": 92.512,
+   "end": 93.232,
+   "text": "鱼肚羹",
+   "text2": "canh bong bóng cá.",
+   "speaker": "S1",
+   "segment": 46
+  },
+  {
+   "start": 93.272,
+   "end": 94.832,
+   "text": "郎君不会舍不得吧",
+   "text2": "Lang quân không nỡ chi tiền đấy chứ?",
+   "speaker": "S1",
+   "segment": 47
+  },
+  {
+   "start": 95.136,
+   "end": 96.272,
+   "text": "买 马上去买",
+   "text2": "Mua, lập tức đi mua!",
+   "speaker": "S4",
+   "segment": 48
+  },
+  {
+   "start": 96.312,
+   "end": 97.092,
+   "text": "这才",
+   "text2": "Thế mới",
+   "speaker": "S1",
+   "segment": 49
+  },
+  {
+   "start": 97.222,
+   "end": 97.922,
+   "text": "嘴 买",
+   "text2": "Mua!",
+   "speaker": "S4",
+   "segment": 50
+  },
+  {
+   "start": 98.772,
+   "end": 100.072,
+   "text": "像话",
+   "text2": "phải chứ.",
+   "speaker": "S1",
+   "segment": 49
+  },
+  {
+   "start": 102.08,
+   "end": 103.4,
+   "text": "你说是不是呀,小朋友。",
+   "text2": "Ngươi nói có phải không, tiểu bằng hữu?",
+   "speaker": "S1",
+   "segment": 51
+  },
+  {
+   "start": 113.824,
+   "end": 115.264,
+   "text": "嗯嗯嗯嗯",
+   "text2": "Ừm, ừm.",
+   "speaker": "S4",
+   "segment": 52
+  },
+  {
+   "start": 118.084,
+   "end": 119.564,
+   "text": "郎君怕什么",
+   "text2": "Lang quân sợ gì chứ?",
+   "speaker": "S1",
+   "segment": 53
+  },
+  {
+   "start": 125.9,
+   "end": 126.98,
+   "text": "不加难受的情",
+   "text2": "Trong người thiếp khó chịu,",
+   "speaker": "S1",
+   "segment": 54
+  },
+  {
+   "start": 127.38,
+   "end": 129.14,
+   "text": "非参汤不能好呢",
+   "text2": "không uống canh sâm thì chẳng thể khá lên được.",
+   "speaker": "S1",
+   "segment": 55
+  },
+  {
+   "start": 129.536,
+   "end": 130.8,
+   "text": "这天天喝参汤",
+   "text2": "Ngày nào cũng uống canh sâm,",
+   "speaker": "S2",
+   "segment": 56
+  },
+  {
+   "start": 130.84,
+   "end": 131.96,
+   "text": "谁家经得起呀",
+   "text2": "nhà nào chịu cho nổi?",
+   "speaker": "S2",
+   "segment": 57
+  },
+  {
+   "start": 132.032,
+   "end": 133.46,
+   "text": "郎君当真要我折着来",
+   "text2": "Lang quân thật muốn thiếp chịu khổ?",
+   "speaker": "S1",
+   "segment": 58
+  },
+  {
+   "start": 133.5,
+   "end": 134.78,
+   "text": "那不如给我一条白铃",
+   "text2": "Vậy cho thiếp dải lụa trắng,",
+   "speaker": "S1",
+   "segment": 59
+  },
+  {
+   "start": 134.82,
+   "end": 135.52,
+   "text": "也省得你费钱",
+   "text2": "đỡ tốn tiền.",
+   "speaker": "S1",
+   "segment": 60
+  },
+  {
+   "start": 135.56,
+   "end": 135.78,
+   "text": "使不得",
+   "text2": "Không được!",
+   "speaker": "",
+   "segment": 61
+  },
+  {
+   "start": 135.82,
+   "end": 136.44,
+   "text": "来人",
+   "text2": "Người đâu!",
+   "speaker": "S5",
+   "segment": 62
+  },
+  {
+   "start": 136.48,
+   "end": 137.26,
+   "text": "快把参汤端来",
+   "text2": "Mau mang canh sâm lên!",
+   "speaker": "S4",
+   "segment": 63
+  },
+  {
+   "start": 137.3,
+   "end": 138.58,
+   "text": "大夫说他是心火旺",
+   "text2": "Đại phu nói nàng ấy tâm hỏa vượng,",
+   "speaker": "S1",
+   "segment": 64
+  },
+  {
+   "start": 138.62,
+   "end": 140.08,
+   "text": "吃两剂清热的药就好",
+   "text2": "uống hai thang thuốc thanh nhiệt là khỏi.",
+   "speaker": "S1",
+   "segment": 65
+  },
+  {
+   "start": 140.12,
+   "end": 141.36,
+   "text": "快些上参汤吧",
+   "text2": "Mau mang canh sâm lên đi!",
+   "speaker": "S2",
+   "segment": 66
+  },
+  {
+   "start": 144.24,
+   "end": 146.5,
+   "text": "这参汤倒是让我精神了些",
+   "text2": "Canh sâm này khiến thiếp tỉnh táo hơn đôi chút.",
+   "speaker": "S1",
+   "segment": 67
+  },
+  {
+   "start": 147.2,
+   "end": 147.9,
+   "text": "只是",
+   "text2": "Chỉ là...",
+   "speaker": "S1",
+   "segment": 68
+  },
+  {
+   "start": 149.344,
+   "end": 150.404,
+   "text": "这件衣裳的花色",
+   "text2": "Hoa văn bộ y phục này",
+   "speaker": "S1",
+   "segment": 69
+  },
+  {
+   "start": 150.444,
+   "end": 151.664,
+   "text": "早就不时兴了",
+   "text2": "đã sớm lỗi mốt rồi.",
+   "speaker": "S1",
+   "segment": 70
+  },
+  {
+   "start": 152.0,
+   "end": 153.104,
+   "text": "前街张家的娘子",
+   "text2": "Nương tử nhà họ Trương ở phố trước",
+   "speaker": "S1",
+   "segment": 71
+  },
+  {
+   "start": 153.144,
+   "end": 154.684,
+   "text": "穿的都是新出的水红绫",
+   "text2": "chỉ mặc lụa hồng nhạt mới ra.",
+   "speaker": "S1",
+   "segment": 72
+  },
+  {
+   "start": 154.724,
+   "end": 156.904,
+   "text": "我倒穿着这等陈旧花样出门",
+   "text2": "Còn thiếp lại mặc kiểu cũ thế này ra ngoài,",
+   "speaker": "S1",
+   "segment": 73
+  },
+  {
+   "start": 156.944,
+   "end": 157.984,
+   "text": "旁人还当朱家破了",
+   "text2": "người ta sẽ tưởng nhà họ Chu phá sản rồi.",
+   "speaker": "S1",
+   "segment": 74
+  },
+  {
+   "start": 158.024,
+   "end": 159.004,
+   "text": "那边再做几身新的",
+   "text2": "Vậy thì may thêm mấy bộ mới.",
+   "speaker": "S2",
+   "segment": 75
+  },
+  {
+   "start": 159.392,
+   "end": 160.044,
+   "text": "做新的",
+   "text2": "May đồ mới?",
+   "speaker": "S1",
+   "segment": 76
+  },
+  {
+   "start": 160.084,
+   "end": 160.784,
+   "text": "来人",
+   "text2": "Người đâu!",
+   "speaker": "S4",
+   "segment": 77
+  },
+  {
+   "start": 161.12,
+   "end": 161.804,
+   "text": "去请裁缝来",
+   "text2": "Đi mời thợ may tới,",
+   "speaker": "S2",
+   "segment": 78
+  },
+  {
+   "start": 161.844,
+   "end": 163.224,
+   "text": "把今年时兴的料子",
+   "text2": "đem vải thịnh hành năm nay",
+   "speaker": "S2",
+   "segment": 79
+  },
+  {
+   "start": 163.264,
+   "end": 164.364,
+   "text": "都拿来给霍娘挑",
+   "text2": "đến cho Hoắc nương chọn.",
+   "speaker": "S2",
+   "segment": 80
+  },
+  {
+   "start": 164.8,
+   "end": 165.364,
+   "text": "这衣裳",
+   "text2": "Bộ y phục này",
+   "speaker": "S1",
+   "segment": 81
+  },
+  {
+   "start": 165.404,
+   "end": 166.704,
+   "text": "上月才做的",
+   "text2": "tháng trước mới may,",
+   "speaker": "S1",
+   "segment": 82
+  },
+  {
+   "start": 166.744,
+   "end": 167.844,
+   "text": "统共穿过一遍",
+   "text2": "tổng cộng mới mặc một lần,",
+   "speaker": "S1",
+   "segment": 83
+  },
+  {
+   "start": 168.096,
+   "end": 169.004,
+   "text": "你舍不得",
+   "text2": "lang quân không nỡ bỏ sao?",
+   "speaker": "S1",
+   "segment": 84
+  },
+  {
+   "start": 169.884,
+   "end": 170.584,
+   "text": "舍得",
+   "text2": "Nỡ chứ.",
+   "speaker": "S4",
+   "segment": 85
+  },
+  {
+   "start": 179.616,
+   "end": 181.236,
+   "text": "老爷保重",
+   "text2": "Lão gia bảo trọng.",
+   "speaker": "S4",
+   "segment": 86
+  },
+  {
+   "start": 191.268,
+   "end": 192.268,
+   "text": "禍",
+   "text2": "Họa.",
+   "speaker": "S4",
+   "segment": 88
+  },
+  {
+   "start": 193.164,
+   "end": 194.524,
+   "text": "家中实在紧张",
+   "text2": "Trong nhà thật sự túng thiếu,",
+   "speaker": "S4",
+   "segment": 89
+  },
+  {
+   "start": 195.104,
+   "end": 196.824,
+   "text": "花销能不能减些",
+   "text2": "có thể giảm bớt chi tiêu không?",
+   "speaker": "S4",
+   "segment": 90
+  },
+  {
+   "start": 198.764,
+   "end": 201.704,
+   "text": "是朱郎说的锦衣玉食不愁用度",
+   "text2": "Chính Chu lang nói sẽ cho thiếp ăn ngon mặc đẹp, không lo chi tiêu.",
+   "speaker": "S1",
+   "segment": 91
+  },
+  {
+   "start": 202.24,
+   "end": 203.264,
+   "text": "朱郎是君子",
+   "text2": "Chu lang là bậc quân tử,",
+   "speaker": "S1",
+   "segment": 92
+  },
+  {
+   "start": 203.584,
+   "end": 204.664,
+   "text": "难道要食言吗",
+   "text2": "lẽ nào định thất hứa sao?",
+   "speaker": "S1",
+   "segment": 93
+  },
+  {
+   "start": 206.4,
+   "end": 207.1,
+   "text": "老爷",
+   "text2": "Lão gia,",
+   "speaker": "S1",
+   "segment": 94
+  },
+  {
+   "start": 207.264,
+   "end": 209.584,
+   "text": "卖田地那笔银子月初就见了底",
+   "text2": "số bạc bán ruộng đất đã cạn từ đầu tháng.",
+   "speaker": "S1",
+   "segment": 95
+  },
+  {
+   "start": 209.624,
+   "end": 210.604,
+   "text": "再这样下去",
+   "text2": "Cứ thế này,",
+   "speaker": "S1",
+   "segment": 96
+  },
+  {
+   "start": 210.644,
+   "end": 212.084,
+   "text": "怕是得卖宅子",
+   "text2": "e rằng phải bán cả nhà mất.",
+   "speaker": "S1",
+   "segment": 97
+  },
+  {
+   "start": 213.12,
+   "end": 215.676,
+   "text": "昨儿在首饰铺瞧见一只香冬珠的",
+   "text2": "Hôm qua thiếp thấy một món trang sức đính ngọc trai ở tiệm,",
+   "speaker": "S1",
+   "segment": 98
+  },
+  {
+   "start": 215.716,
+   "end": 216.816,
+   "text": "怪称我的",
+   "text2": "rất hợp với thiếp.",
+   "speaker": "S1",
+   "segment": 99
+  },
+  {
+   "start": 217.6,
+   "end": 218.716,
+   "text": "郎君一并买了吧",
+   "text2": "Lang quân mua luôn cho thiếp đi.",
+   "speaker": "S1",
+   "segment": 100
+  },
+  {
+   "start": 219.536,
+   "end": 221.496,
+   "text": "这家里快要揭不开锅了",
+   "text2": "Nhà này sắp không còn gì để ăn,",
+   "speaker": "S1",
+   "segment": 101
+  },
+  {
+   "start": 221.856,
+   "end": 222.536,
+   "text": "你倒好",
+   "text2": "Lão gia hay thật,",
+   "speaker": "S1",
+   "segment": 102
+  },
+  {
+   "start": 222.576,
+   "end": 224.316,
+   "text": "为了个来路不明的女人",
+   "text2": "vì một ả đàn bà không rõ lai lịch",
+   "speaker": "S1",
+   "segment": 103
+  },
+  {
+   "start": 224.356,
+   "end": 226.536,
+   "text": "要把一家老小都拖累死吗",
+   "text2": "mà định khiến cả nhà già trẻ chết theo sao?",
+   "speaker": "S1",
+   "segment": 104
+  },
+  {
+   "start": 228.8,
+   "end": 229.256,
+   "text": "郎君",
+   "text2": "Lang quân,",
+   "speaker": "S1",
+   "segment": 105
+  },
+  {
+   "start": 229.296,
+   "end": 231.036,
+   "text": "夫人说的在理",
+   "text2": "phu nhân nói phải đấy.",
+   "speaker": "S1",
+   "segment": 106
+  },
+  {
+   "start": 231.656,
+   "end": 233.596,
+   "text": "我本就是来路不明的女人",
+   "text2": "Thiếp vốn là đàn bà không rõ lai lịch,",
+   "speaker": "S1",
+   "segment": 107
+  },
+  {
+   "start": 233.636,
+   "end": 235.316,
+   "text": "不配待在这宅子里",
+   "text2": "không xứng ở trong nhà này.",
+   "speaker": "S1",
+   "segment": 108
+  },
+  {
+   "start": 235.356,
+   "end": 236.336,
+   "text": "我走",
+   "text2": "Thiếp đi đây.",
+   "speaker": "S1",
+   "segment": 109
+  },
+  {
+   "start": 236.916,
+   "end": 239.668,
+   "text": "你给我住嘴要死也是先死你",
+   "text2": "Ngươi câm miệng! Có chết cũng phải là ngươi chết trước!",
+   "speaker": "S2",
+   "segment": 110
+  },
+  {
+   "start": 259.904,
+   "end": 261.124,
+   "text": "元气大伤",
+   "text2": "Nguyên khí tổn hại nặng,",
+   "speaker": "S4",
+   "segment": 111
+  },
+  {
+   "start": 261.408,
+   "end": 262.604,
+   "text": "药食难补",
+   "text2": "thuốc thang, ăn uống khó bồi bổ,",
+   "speaker": "S4",
+   "segment": 112
+  },
+  {
+   "start": 262.976,
+   "end": 264.484,
+   "text": "却不可再劳神",
+   "text2": "không thể tiếp tục lao tâm nữa.",
+   "speaker": "S4",
+   "segment": 113
+  },
+  {
+   "start": 265.444,
+   "end": 266.264,
+   "text": "是你",
+   "text2": "Là ngươi!",
+   "speaker": "S1",
+   "segment": 114
+  },
+  {
+   "start": 267.136,
+   "end": 268.584,
+   "text": "昨夜里我都看见了",
+   "text2": "Đêm qua ta đã thấy hết rồi.",
+   "speaker": "S1",
+   "segment": 115
+  },
+  {
+   "start": 268.624,
+   "end": 270.244,
+   "text": "夫人看见什么了",
+   "text2": "Phu nhân thấy gì cơ?",
+   "speaker": "S1",
+   "segment": 116
+  },
+  {
+   "start": 270.688,
+   "end": 271.804,
+   "text": "你吸她的生气",
+   "text2": "Ngươi hút sinh khí lão gia.",
+   "speaker": "S1",
+   "segment": 117
+  },
+  {
+   "start": 271.844,
+   "end": 272.964,
+   "text": "再这样下去",
+   "text2": "Cứ tiếp tục thế này,",
+   "speaker": "S1",
+   "segment": 118
+  },
+  {
+   "start": 273.004,
+   "end": 274.004,
+   "text": "她会死的",
+   "text2": "lão gia sẽ chết mất.",
+   "speaker": "S1",
+   "segment": 119
+  },
+  {
+   "start": 274.044,
+   "end": 275.904,
+   "text": "她心甘情愿养我",
+   "text2": "Chàng cam tâm tình nguyện nuôi ta,",
+   "speaker": "S1",
+   "segment": 120
+  },
+  {
+   "start": 275.944,
+   "end": 277.604,
+   "text": "自然要拿东西换",
+   "text2": "ắt phải lấy gì đó để đổi.",
+   "speaker": "S1",
+   "segment": 121
+  },
+  {
+   "start": 277.644,
+   "end": 279.424,
+   "text": "夫人若心疼",
+   "text2": "Nếu phu nhân đau lòng,",
+   "speaker": "S1",
+   "segment": 122
+  },
+  {
+   "start": 279.936,
+   "end": 281.584,
+   "text": "不如去劝郎君放手",
+   "text2": "chi bằng đi khuyên lang quân buông tay.",
+   "speaker": "S1",
+   "segment": 123
+  },
+  {
+   "start": 282.4,
+   "end": 284.9,
+   "text": "我若劝得动何至于此",
+   "text2": "Nếu ta khuyên được thì đâu đến nỗi này.",
+   "speaker": "S1",
+   "segment": 124
+  },
+  {
+   "start": 285.856,
+   "end": 286.42,
+   "text": "霍姑娘",
+   "text2": "Hoắc cô nương,",
+   "speaker": "S1",
+   "segment": 125
+  },
+  {
+   "start": 286.46,
+   "end": 287.42,
+   "text": "算我求你",
+   "text2": "coi như ta cầu xin cô nương,",
+   "speaker": "S1",
+   "segment": 126
+  },
+  {
+   "start": 287.904,
+   "end": 288.28,
+   "text": "你走吧",
+   "text2": "cô nương đi đi.",
+   "speaker": "S1",
+   "segment": 127
+  },
+  {
+   "start": 288.32,
+   "end": 289.94,
+   "text": "这家产我不要了",
+   "text2": "Gia sản này ta không cần nữa,",
+   "speaker": "S1",
+   "segment": 128
+  },
+  {
+   "start": 289.98,
+   "end": 291.56,
+   "text": "只求你留他一条命",
+   "text2": "chỉ cầu cô nương tha cho lão gia một mạng.",
+   "speaker": "S1",
+   "segment": 129
+  },
+  {
+   "start": 293.5,
+   "end": 295.1,
+   "text": "夫人这样求我",
+   "text2": "Phu nhân cầu xin ta như vậy,",
+   "speaker": "S1",
+   "segment": 130
+  },
+  {
+   "start": 295.14,
+   "end": 296.56,
+   "text": "我本该心软的",
+   "text2": "lẽ ra ta nên mềm lòng.",
+   "speaker": "S1",
+   "segment": 131
+  },
+  {
+   "start": 297.536,
+   "end": 298.236,
+   "text": "可是",
+   "text2": "Nhưng",
+   "speaker": "S1",
+   "segment": 132
+  },
+  {
+   "start": 298.624,
+   "end": 299.32,
+   "text": "我若走了",
+   "text2": "nếu ta đi,",
+   "speaker": "S1",
+   "segment": 133
+  },
+  {
+   "start": 299.36,
+   "end": 300.98,
+   "text": "他还是要来找我",
+   "text2": "chàng vẫn sẽ tìm đến ta,",
+   "speaker": "S1",
+   "segment": 134
+  },
+  {
+   "start": 301.216,
+   "end": 301.9,
+   "text": "你信不信",
+   "text2": "phu nhân có tin không?",
+   "speaker": "S1",
+   "segment": 135
+  },
+  {
+   "start": 301.94,
+   "end": 302.96,
+   "text": "你到底要什么",
+   "text2": "Rốt cuộc ngươi muốn gì?",
+   "speaker": "S1",
+   "segment": 136
+  },
+  {
+   "start": 303.616,
+   "end": 304.316,
+   "text": "我的命吗",
+   "text2": "Muốn mạng ta sao?",
+   "speaker": "S1",
+   "segment": 137
+  },
+  {
+   "start": 304.544,
+   "end": 305.244,
+   "text": "你拿走吧",
+   "text2": "Ngươi lấy đi.",
+   "speaker": "S1",
+   "segment": 138
+  },
+  {
+   "start": 312.932,
+   "end": 314.532,
+   "text": "莫怕",
+   "text2": "Đừng sợ,",
+   "speaker": "S1",
+   "segment": 139
+  },
+  {
+   "start": 314.984,
+   "end": 315.964,
+   "text": "不疼的",
+   "text2": "không đau đâu.",
+   "speaker": "S1",
+   "segment": 140
+  },
+  {
+   "start": 347.924,
+   "end": 348.784,
+   "text": "能起来吗",
+   "text2": "Cô đứng dậy được không?",
+   "speaker": "S2",
+   "segment": 141
+  },
+  {
+   "start": 350.668,
+   "end": 351.108,
+   "text": "这是哪",
+   "text2": "Đây là đâu?",
+   "speaker": "S1",
+   "segment": 142
+  },
+  {
+   "start": 351.148,
+   "end": 352.008,
+   "text": "我家",
+   "text2": "Nhà ta.",
+   "speaker": "S2",
+   "segment": 143
+  },
+  {
+   "start": 352.416,
+   "end": 353.408,
+   "text": "你昏在我家门口了",
+   "text2": "Cô ngất trước cửa nhà ta.",
+   "speaker": "S2",
+   "segment": 144
+  },
+  {
+   "start": 353.92,
+   "end": 354.62,
+   "text": "你叫什么",
+   "text2": "Cô tên là gì?",
+   "speaker": "S2",
+   "segment": 145
+  },
+  {
+   "start": 354.816,
+   "end": 355.168,
+   "text": "家在哪",
+   "text2": "Nhà cô ở đâu?",
+   "speaker": "S1",
+   "segment": 146
+  },
+  {
+   "start": 355.208,
+   "end": 356.008,
+   "text": "我送你回去",
+   "text2": "Ta đưa cô về.",
+   "speaker": "S2",
+   "segment": 147
+  },
+  {
+   "start": 359.168,
+   "end": 360.388,
+   "text": "想不起来就算了",
+   "text2": "Không nhớ ra thì thôi.",
+   "speaker": "S2",
+   "segment": 148
+  },
+  {
+   "start": 361.024,
+   "end": 361.724,
+   "text": "先住下",
+   "text2": "Cứ ở lại đây trước,",
+   "speaker": "S2",
+   "segment": 149
+  },
+  {
+   "start": 361.792,
+   "end": 362.568,
+   "text": "养好了再说",
+   "text2": "đợi khỏe rồi hãy tính.",
+   "speaker": "S2",
+   "segment": 150
+  },
+  {
+   "start": 363.284,
+   "end": 366.144,
+   "text": "我可以",
+   "text2": "Em làm được,",
+   "speaker": "S3",
+   "segment": 151
+  },
+  {
+   "start": 366.184,
+   "end": 368.104,
+   "text": "我可以",
+   "text2": "em làm được,",
+   "speaker": "S3",
+   "segment": 152
+  },
+  {
+   "start": 368.144,
+   "end": 369.684,
+   "text": "我可以",
+   "text2": "em làm được.",
+   "speaker": "S3",
+   "segment": 153
+  },
+  {
+   "start": 381.024,
+   "end": 382.024,
+   "text": "可以",
+   "text2": "Được mà.",
+   "speaker": "S3",
+   "segment": 154
+  },
+  {
+   "start": 392.22,
+   "end": 393.8,
+   "text": "不会做就别逞强了",
+   "text2": "Không biết làm thì đừng cố nữa.",
+   "speaker": "S2",
+   "segment": 155
+  },
+  {
+   "start": 394.484,
+   "end": 396.524,
+   "text": "飞了半空穴",
+   "text2": "Bay lên lưng chừng trời.",
+   "speaker": "S3",
+   "segment": 156
+  },
+  {
+   "start": 396.564,
+   "end": 398.924,
+   "text": "你在今天",
+   "text2": "Hôm nay ngươi...",
+   "speaker": "S5",
+   "segment": 157
+  },
+  {
+   "start": 399.276,
+   "end": 399.976,
+   "text": "我得学",
+   "text2": "Em phải học,",
+   "speaker": "S1",
+   "segment": 158
+  },
+  {
+   "start": 400.376,
+   "end": 401.636,
+   "text": "总不能白吃你的",
+   "text2": "không thể cứ ăn không của anh được.",
+   "speaker": "S1",
+   "segment": 159
+  },
+  {
+   "start": 403.008,
+   "end": 404.016,
+   "text": "什么白吃不白吃的",
+   "text2": "Ăn không với chẳng ăn không,",
+   "speaker": "S2",
+   "segment": 160
+  },
+  {
+   "start": 404.416,
+   "end": 405.136,
+   "text": "添刷筷子的事",
+   "text2": "chỉ thêm một đôi đũa.",
+   "speaker": "S2",
+   "segment": 161
+  },
+  {
+   "start": 405.616,
+   "end": 406.396,
+   "text": "去把脸洗了",
+   "text2": "Đi rửa mặt.",
+   "speaker": "S2",
+   "segment": 162
+  },
+  {
+   "start": 406.436,
+   "end": 407.456,
+   "text": "跟个花喵似的",
+   "text2": "mặt muội như mèo mướp ấy.",
+   "speaker": "S2",
+   "segment": 163
+  },
+  {
+   "start": 411.072,
+   "end": 412.092,
+   "text": "吃饭了",
+   "text2": "Ăn cơm thôi.",
+   "speaker": "S5",
+   "segment": 164
+  },
+  {
+   "start": 415.5,
+   "end": 416.92,
+   "text": "你这衣裳改得挺合身",
+   "text2": "Bộ y phục muội sửa vừa vặn thật,",
+   "speaker": "S2",
+   "segment": 165
+  },
+  {
+   "start": 417.376,
+   "end": 418.2,
+   "text": "手臂我想得巧",
+   "text2": "tay nghề khéo quá.",
+   "speaker": "S2",
+   "segment": 166
+  },
+  {
+   "start": 418.656,
+   "end": 419.34,
+   "text": "以前会一点",
+   "text2": "Trước kia em biết chút ít,",
+   "speaker": "S1",
+   "segment": 167
+  },
+  {
+   "start": 419.38,
+   "end": 420.6,
+   "text": "现在生疏了",
+   "text2": "giờ thì đã vụng về rồi.",
+   "speaker": "S1",
+   "segment": 168
+  },
+  {
+   "start": 420.864,
+   "end": 421.26,
+   "text": "好着呢",
+   "text2": "Tốt lắm rồi,",
+   "speaker": "S2",
+   "segment": 169
+  },
+  {
+   "start": 421.3,
+   "end": 422.98,
+   "text": "比村东头王婆子强多了",
+   "text2": "còn giỏi hơn bà Vương ở đầu thôn phía đông nhiều.",
+   "speaker": "S2",
+   "segment": 170
+  },
+  {
+   "start": 425.28,
+   "end": 426.46,
+   "text": "是上货廊那买的",
+   "text2": "Huynh mua ở chỗ người bán hàng rong.",
+   "speaker": "S2",
+   "segment": 171
+  },
+  {
+   "start": 428.54,
+   "end": 429.68,
+   "text": "你买这个做什么",
+   "text2": "Anh mua thứ này làm gì?",
+   "speaker": "S1",
+   "segment": 172
+  },
+  {
+   "start": 430.368,
+   "end": 431.068,
+   "text": "乱花钱",
+   "text2": "Phí tiền quá.",
+   "speaker": "S1",
+   "segment": 173
+  },
+  {
+   "start": 431.52,
+   "end": 432.22,
+   "text": "不贵",
+   "text2": "Không đắt đâu.",
+   "speaker": "S2",
+   "segment": 174
+  },
+  {
+   "start": 433.12,
+   "end": 434.08,
+   "text": "这花挺衬你的",
+   "text2": "Bông hoa này rất hợp với muội.",
+   "speaker": "S2",
+   "segment": 175
+  },
+  {
+   "start": 434.848,
+   "end": 436.16,
+   "text": "过几天跟我去镇里赶集吧",
+   "text2": "Vài hôm nữa đi chợ trấn với huynh nhé.",
+   "speaker": "S2",
+   "segment": 176
+  },
+  {
+   "start": 437.7,
+   "end": 438.4,
+   "text": "好",
+   "text2": "Được.",
+   "speaker": "S1",
+   "segment": 177
+  },
+  {
+   "start": 439.82,
+   "end": 440.7,
+   "text": "卖完这几张皮",
+   "text2": "Bán xong mấy tấm da,",
+   "speaker": "S2",
+   "segment": 178
+  },
+  {
+   "start": 440.74,
+   "end": 441.54,
+   "text": "给你扯块布",
+   "text2": "huynh sẽ mua cho muội một tấm vải.",
+   "speaker": "S2",
+   "segment": 179
+  },
+  {
+   "start": 441.696,
+   "end": 444.0,
+   "text": "做件新衣裳我的衣裳够穿",
+   "text2": "May một bộ y phục mới. Y phục của em đủ mặc rồi,",
+   "speaker": "S1",
+   "segment": 180
+  },
+  {
+   "start": 444.128,
+   "end": 445.02,
+   "text": "给你做一件吧",
+   "text2": "để em may cho anh.",
+   "speaker": "S1",
+   "segment": 181
+  },
+  {
+   "start": 445.06,
+   "end": 446.36,
+   "text": "你那件都补了三次了",
+   "text2": "Áo anh vá ba lần rồi.",
+   "speaker": "S1",
+   "segment": 182
+  },
+  {
+   "start": 446.4,
+   "end": 447.06,
+   "text": "我一个庄家汉",
+   "text2": "Huynh là một người nhà nông,",
+   "speaker": "S2",
+   "segment": 183
+  },
+  {
+   "start": 447.1,
+   "end": 448.02,
+   "text": "穿什么都使得",
+   "text2": "mặc gì chẳng được.",
+   "speaker": "S2",
+   "segment": 184
+  },
+  {
+   "start": 448.06,
+   "end": 448.96,
+   "text": "那光着也使得",
+   "text2": "Vậy không mặc cũng được?",
+   "speaker": "S1",
+   "segment": 185
+  },
+  {
+   "start": 449.0,
+   "end": 450.06,
+   "text": "那怎么使得",
+   "text2": "Thế sao được?",
+   "speaker": "S2",
+   "segment": 186
+  },
+  {
+   "start": 450.972,
+   "end": 451.302,
+   "text": "點快點",
+   "text2": "Mau lên,",
+   "speaker": "S1",
+   "segment": 187
+  },
+  {
+   "start": 451.342,
+   "end": 451.742,
+   "text": "去",
+   "text2": "đi,",
+   "speaker": "S1",
+   "segment": 188
+  },
+  {
+   "start": 451.782,
+   "end": 452.682,
+   "text": "去去去",
+   "text2": "đi đi đi.",
+   "speaker": "S1",
+   "segment": 189
+  },
+  {
+   "start": 456.0,
+   "end": 457.4,
+   "text": "停",
+   "text2": "Dừng lại!",
+   "speaker": "S3",
+   "segment": 190
+  },
+  {
+   "start": 460.684,
+   "end": 461.384,
+   "text": "你们干什么",
+   "text2": "Các ngươi làm gì vậy?",
+   "speaker": "S2",
+   "segment": 191
+  },
+  {
+   "start": 463.264,
+   "end": 465.764,
+   "text": "荒村野鸡竟藏着这样的人物",
+   "text2": "Nơi thôn hoang xó vắng này lại có một mỹ nhân như vậy.",
+   "speaker": "S2",
+   "segment": 192
+  },
+  {
+   "start": 466.496,
+   "end": 468.424,
+   "text": "我府上正缺一个研磨的",
+   "text2": "Phủ ta đang thiếu một người mài mực.",
+   "speaker": "S2",
+   "segment": 193
+  },
+  {
+   "start": 468.96,
+   "end": 470.744,
+   "text": "这丫头本少爷要了",
+   "text2": "Nha đầu này bổn thiếu gia muốn có.",
+   "speaker": "S2",
+   "segment": 194
+  },
+  {
+   "start": 470.784,
+   "end": 471.804,
+   "text": "这是我妹子",
+   "text2": "Đây là muội muội của ta!",
+   "speaker": "S2",
+   "segment": 195
+  },
+  {
+   "start": 472.416,
+   "end": 473.116,
+   "text": "你自己说",
+   "text2": "Tự ngươi nói đi,",
+   "speaker": "S2",
+   "segment": 196
+  },
+  {
+   "start": 473.728,
+   "end": 474.428,
+   "text": "跟我走",
+   "text2": "theo ta thì được",
+   "speaker": "S2",
+   "segment": 197
+  },
+  {
+   "start": 474.624,
+   "end": 475.364,
+   "text": "吃香穿搜",
+   "text2": "ăn ngon mặc đẹp,",
+   "speaker": "S2",
+   "segment": 198
+  },
+  {
+   "start": 475.404,
+   "end": 477.344,
+   "text": "跟她一辈子野菜挖头",
+   "text2": "theo hắn thì cả đời ăn rau dại, củ hoang.",
+   "speaker": "S2",
+   "segment": 199
+  },
+  {
+   "start": 477.632,
+   "end": 478.332,
+   "text": "你挑",
+   "text2": "Ngươi chọn đi.",
+   "speaker": "S2",
+   "segment": 200
+  },
+  {
+   "start": 478.432,
+   "end": 479.544,
+   "text": "卢家若不挑呢",
+   "text2": "Nếu thiếp không chọn thì sao?",
+   "speaker": "S1",
+   "segment": 201
+  },
+  {
+   "start": 480.384,
+   "end": 481.244,
+   "text": "别碰她",
+   "text2": "Đừng đụng nàng!",
+   "speaker": "S3",
+   "segment": 202
+  },
+  {
+   "start": 481.284,
+   "end": 483.484,
+   "text": "别碰她",
+   "text2": "Đừng đụng vào nàng!",
+   "speaker": "S3",
+   "segment": 203
+  },
+  {
+   "start": 485.344,
+   "end": 486.044,
+   "text": "霍娘",
+   "text2": "Hoắc nương!",
+   "speaker": "S2",
+   "segment": 204
+  },
+  {
+   "start": 494.316,
+   "end": 495.216,
+   "text": "不哭不闹",
+   "text2": "Không khóc không náo,",
+   "speaker": "S4",
+   "segment": 205
+  },
+  {
+   "start": 495.712,
+   "end": 496.736,
+   "text": "你倒沉得住气",
+   "text2": "ngươi quả thật rất bình tĩnh.",
+   "speaker": "S2",
+   "segment": 206
+  },
+  {
+   "start": 497.536,
+   "end": 498.236,
+   "text": "既来了",
+   "text2": "Đã đến rồi,",
+   "speaker": "S1",
+   "segment": 207
+  },
+  {
+   "start": 498.304,
+   "end": 499.236,
+   "text": "哭闹有什么用",
+   "text2": "khóc lóc làm loạn ích gì?",
+   "speaker": "S1",
+   "segment": 208
+  },
+  {
+   "start": 500.896,
+   "end": 501.596,
+   "text": "好",
+   "text2": "Hay!",
+   "speaker": "S2",
+   "segment": 209
+  },
+  {
+   "start": 501.76,
+   "end": 502.46,
+   "text": "识趣",
+   "text2": "Biết điều đấy,",
+   "speaker": "S4",
+   "segment": 210
+  },
+  {
+   "start": 503.008,
+   "end": 503.708,
+   "text": "我喜欢",
+   "text2": "ta thích.",
+   "speaker": "S4",
+   "segment": 211
+  },
+  {
+   "start": 504.704,
+   "end": 505.516,
+   "text": "喜欢就好",
+   "text2": "Thích là tốt rồi,",
+   "speaker": "S1",
+   "segment": 212
+  },
+  {
+   "start": 506.432,
+   "end": 508.236,
+   "text": "就怕郎君新鲜不了几日",
+   "text2": "chỉ sợ lang quân mới được mấy ngày đã chán.",
+   "speaker": "S1",
+   "segment": 213
+  },
+  {
+   "start": 510.036,
+   "end": 511.116,
+   "text": "有意思",
+   "text2": "Thú vị,",
+   "speaker": "S2",
+   "segment": 214
+  },
+  {
+   "start": 512.064,
+   "end": 512.896,
+   "text": "有意思",
+   "text2": "thú vị!",
+   "speaker": "S4",
+   "segment": 215
+  },
+  {
+   "start": 517.772,
+   "end": 519.432,
+   "text": "这饭菜倒还过得去",
+   "text2": "Cơm nước này cũng tạm được,",
+   "speaker": "S1",
+   "segment": 216
+  },
+  {
+   "start": 519.904,
+   "end": 520.932,
+   "text": "就是太素了些",
+   "text2": "chỉ là thanh đạm quá.",
+   "speaker": "S1",
+   "segment": 217
+  },
+  {
+   "start": 521.472,
+   "end": 523.452,
+   "text": "我之前都是拿燕窝漱口",
+   "text2": "Trước đây thiếp vẫn lấy tổ yến súc miệng,",
+   "speaker": "S1",
+   "segment": 218
+  },
+  {
+   "start": 523.492,
+   "end": 524.792,
+   "text": "生汤润喉的",
+   "text2": "uống canh sâm nhuận họng.",
+   "speaker": "S1",
+   "segment": 219
+  },
+  {
+   "start": 525.504,
+   "end": 526.452,
+   "text": "到了郎君这里",
+   "text2": "Đến chỗ lang quân,",
+   "speaker": "S1",
+   "segment": 220
+  },
+  {
+   "start": 527.008,
+   "end": 528.152,
+   "text": "倒像进了和尚庙",
+   "text2": "lại như vào chùa hòa thượng vậy.",
+   "speaker": "S1",
+   "segment": 221
+  },
+  {
+   "start": 528.512,
+   "end": 529.212,
+   "text": "哈哈哈哈",
+   "text2": "Ha ha ha ha!",
+   "speaker": "S4",
+   "segment": 222
+  },
+  {
+   "start": 529.352,
+   "end": 530.372,
+   "text": "燕窝漱口",
+   "text2": "Lấy tổ yến súc miệng,",
+   "speaker": "S2",
+   "segment": 223
+  },
+  {
+   "start": 530.688,
+   "end": 531.612,
+   "text": "好大的排场",
+   "text2": "thật phô trương quá đấy!",
+   "speaker": "S2",
+   "segment": 224
+  },
+  {
+   "start": 532.032,
+   "end": 532.6,
+   "text": "来人",
+   "text2": "Người đâu,",
+   "speaker": "S2",
+   "segment": 225
+  },
+  {
+   "start": 532.64,
+   "end": 533.292,
+   "text": "去春风楼",
+   "text2": "đến Xuân Phong lâu,",
+   "speaker": "S2",
+   "segment": 226
+  },
+  {
+   "start": 533.332,
+   "end": 534.692,
+   "text": "捡最好的招牌菜",
+   "text2": "chọn món trứ danh ngon nhất,",
+   "speaker": "S2",
+   "segment": 227
+  },
+  {
+   "start": 534.732,
+   "end": 535.952,
+   "text": "每样包一份回来",
+   "text2": "mỗi món gói một phần mang về.",
+   "speaker": "S2",
+   "segment": 228
+  },
+  {
+   "start": 537.088,
+   "end": 538.468,
+   "text": "郎君果然体贴",
+   "text2": "Lang quân quả nhiên chu đáo,",
+   "speaker": "S1",
+   "segment": 229
+  },
+  {
+   "start": 538.656,
+   "end": 540.648,
+   "text": "我闲着无事想做些女红",
+   "text2": "thiếp đang nhàn rỗi, muốn làm chút nữ công.",
+   "speaker": "S1",
+   "segment": 230
+  },
+  {
+   "start": 541.152,
+   "end": 543.328,
+   "text": "郎君既说我想要什么尽管开口",
+   "text2": "Lang quân đã bảo thiếp muốn gì cứ việc lên tiếng,",
+   "speaker": "S1",
+   "segment": 231
+  },
+  {
+   "start": 543.872,
+   "end": 545.808,
+   "text": "那便给我备些上好的云锦软缎",
+   "text2": "vậy chuẩn bị gấm Vân, lụa mềm thượng hạng cho thiếp,",
+   "speaker": "S1",
+   "segment": 232
+  },
+  {
+   "start": 545.848,
+   "end": 546.928,
+   "text": "金线银线",
+   "text2": "cùng chỉ vàng, chỉ bạc.",
+   "speaker": "S1",
+   "segment": 233
+  },
+  {
+   "start": 547.688,
+   "end": 548.608,
+   "text": "做女红",
+   "text2": "Làm nữ công?",
+   "speaker": "S2",
+   "segment": 234
+  },
+  {
+   "start": 548.864,
+   "end": 549.788,
+   "text": "你倒有这闲心",
+   "text2": "Nàng thật nhàn nhã.",
+   "speaker": "S2",
+   "segment": 235
+  },
+  {
+   "start": 549.828,
+   "end": 550.52,
+   "text": "好",
+   "text2": "Được,",
+   "speaker": "S2",
+   "segment": 236
+  },
+  {
+   "start": 550.56,
+   "end": 551.26,
+   "text": "都依你",
+   "text2": "Đều theo nàng.",
+   "speaker": "S2",
+   "segment": 237
+  },
+  {
+   "start": 551.328,
+   "end": 552.288,
+   "text": "回头让人给你送去",
+   "text2": "Lát nữa ta sẽ sai người mang đến cho nàng.",
+   "speaker": "S2",
+   "segment": 238
+  },
+  {
+   "start": 552.64,
+   "end": 553.34,
+   "text": "要最好的",
+   "text2": "Phải là thứ tốt nhất,",
+   "speaker": "S1",
+   "segment": 239
+  },
+  {
+   "start": 553.824,
+   "end": 555.328,
+   "text": "别拿些次等货来糊弄我",
+   "text2": "đừng lấy hàng thứ phẩm đến qua mặt thiếp.",
+   "speaker": "S1",
+   "segment": 240
+  },
+  {
+   "start": 556.8,
+   "end": 558.508,
+   "text": "这府里只有我挑剩下的",
+   "text2": "Trong phủ chỉ có thứ ta chọn còn thừa,",
+   "speaker": "S2",
+   "segment": 241
+  },
+  {
+   "start": 558.752,
+   "end": 559.808,
+   "text": "没有我不敢给的",
+   "text2": "không có thứ ta không dám cho.",
+   "speaker": "S2",
+   "segment": 242
+  },
+  {
+   "start": 563.2,
+   "end": 563.984,
+   "text": "你先回房去",
+   "text2": "Nàng về phòng trước đi.",
+   "speaker": "S2",
+   "segment": 243
+  },
+  {
+   "start": 564.96,
+   "end": 566.684,
+   "text": "那公子可别忘了答应我的",
+   "text2": "Vậy công tử đừng quên điều đã hứa với thiếp.",
+   "speaker": "S1",
+   "segment": 244
+  },
+  {
+   "start": 567.072,
+   "end": 567.772,
+   "text": "忘不了",
+   "text2": "Không quên được đâu.",
+   "speaker": "S2",
+   "segment": 245
+  },
+  {
+   "start": 571.68,
+   "end": 573.164,
+   "text": "县令在查集市民女案",
+   "text2": "Huyện lệnh đang điều tra vụ dân nữ ở chợ,",
+   "speaker": "S2",
+   "segment": 246
+  },
+  {
+   "start": 573.504,
+   "end": 574.164,
+   "text": "县尉递了话",
+   "text2": "huyện úy đã nhắn lời,",
+   "speaker": "S2",
+   "segment": 247
+  },
+  {
+   "start": 574.204,
+   "end": 575.884,
+   "text": "问咱们府上是不是抢了个民女",
+   "text2": "hỏi phủ chúng ta có phải đã cướp một dân nữ không.",
+   "speaker": "S2",
+   "segment": 248
+  },
+  {
+   "start": 575.924,
+   "end": 578.404,
+   "text": "一个七品芝麻官也敢来摸虎须",
+   "text2": "Một tên quan thất phẩm bé tí mà cũng dám vuốt râu hùm!",
+   "speaker": "S2",
+   "segment": 249
+  },
+  {
+   "start": 578.912,
+   "end": 580.504,
+   "text": "你叫王师爷给知府递个信",
+   "text2": "Ngươi bảo Vương sư gia gửi lời đến tri phủ,",
+   "speaker": "S2",
+   "segment": 250
+  },
+  {
+   "start": 580.924,
+   "end": 583.604,
+   "text": "这些年送去的女人银子不是白送的",
+   "text2": "bao năm qua nữ nhân và bạc ta dâng lên đâu phải cho không.",
+   "speaker": "S2",
+   "segment": 251
+  },
+  {
+   "start": 583.904,
+   "end": 585.104,
+   "text": "再派个人去黑风寨",
+   "text2": "Lại phái người đến Hắc Phong trại,",
+   "speaker": "S2",
+   "segment": 252
+  },
+  {
+   "start": 585.376,
+   "end": 586.924,
+   "text": "让他们最近把招子放亮点",
+   "text2": "bảo bọn chúng dạo này hãy cảnh giác,",
+   "speaker": "S2",
+   "segment": 253
+  },
+  {
+   "start": 587.264,
+   "end": 589.672,
+   "text": "赶快把那丫头处理了他们想找人",
+   "text2": "mau xử lý con nha đầu đó. Bọn chúng muốn tìm người,",
+   "speaker": "S2",
+   "segment": 254
+  },
+  {
+   "start": 589.712,
+   "end": 590.892,
+   "text": "那就让他们找不到",
+   "text2": "vậy thì đừng để chúng tìm thấy.",
+   "speaker": "S2",
+   "segment": 255
+  },
+  {
+   "start": 600.556,
+   "end": 601.508,
+   "text": "嗯 嗯",
+   "text2": "Ưm, ưm!",
+   "speaker": "S3",
+   "segment": 256
+  },
+  {
+   "start": 602.304,
+   "end": 603.796,
+   "text": "嗯 嗯 嗯",
+   "text2": "Ưm, ưm, ưm!",
+   "speaker": "S3",
+   "segment": 256
+  },
+  {
+   "start": 631.704,
+   "end": 632.564,
+   "text": "柳金虎",
+   "text2": "Liễu Kim Hổ!",
+   "speaker": "S1",
+   "segment": 257
+  },
+  {
+   "start": 632.604,
+   "end": 633.624,
+   "text": "你强闯民宅",
+   "text2": "Ngươi xông vào nhà dân,",
+   "speaker": "S1",
+   "segment": 258
+  },
+  {
+   "start": 633.664,
+   "end": 633.892,
+   "text": "强",
+   "text2": "cưỡng",
+   "speaker": "",
+   "segment": 259
+  },
+  {
+   "start": 633.932,
+   "end": 634.412,
+   "text": "绑梁家女",
+   "text2": "bắt cô gái nhà họ Lương,",
+   "speaker": "S1",
+   "segment": 260
+  },
+  {
+   "start": 634.452,
+   "end": 635.432,
+   "text": "眼里还有王法吗",
+   "text2": "trong mắt còn có vương pháp không?",
+   "speaker": "S1",
+   "segment": 261
+  },
+  {
+   "start": 635.68,
+   "end": 636.612,
+   "text": "我爹有功名在身",
+   "text2": "Cha ta có công danh,",
+   "speaker": "S1",
+   "segment": 262
+  },
+  {
+   "start": 636.652,
+   "end": 637.592,
+   "text": "你今日不放我",
+   "text2": "nếu hôm nay ngươi không thả ta,",
+   "speaker": "S1",
+   "segment": 263
+  },
+  {
+   "start": 637.632,
+   "end": 639.352,
+   "text": "明日他就去衙门祭古名焉",
+   "text2": "ngày mai cha sẽ đến nha môn đánh trống kêu oan!",
+   "speaker": "S1",
+   "segment": 264
+  },
+  {
+   "start": 639.872,
+   "end": 640.572,
+   "text": "你爹",
+   "text2": "Cha ngươi?",
+   "speaker": "S2",
+   "segment": 265
+  },
+  {
+   "start": 640.864,
+   "end": 641.992,
+   "text": "你爹是秀才又如何",
+   "text2": "Cha ngươi là tú tài thì đã sao?",
+   "speaker": "S2",
+   "segment": 266
+  },
+  {
+   "start": 642.496,
+   "end": 643.892,
+   "text": "我姐还是知府的贵妾",
+   "text2": "Tỷ tỷ ta còn là thiếp của tri phủ.",
+   "speaker": "S2",
+   "segment": 267
+  },
+  {
+   "start": 644.292,
+   "end": 645.872,
+   "text": "欠债还钱天经地义",
+   "text2": "Thiếu nợ trả tiền là lẽ trời,",
+   "speaker": "S2",
+   "segment": 268
+  },
+  {
+   "start": 646.272,
+   "end": 647.112,
+   "text": "他欠我五十两",
+   "text2": "lão nợ ta năm mươi lượng,",
+   "speaker": "S2",
+   "segment": 269
+  },
+  {
+   "start": 647.328,
+   "end": 648.312,
+   "text": "早把你押给我了",
+   "text2": "đã sớm cầm cố ngươi cho ta.",
+   "speaker": "S2",
+   "segment": 270
+  },
+  {
+   "start": 649.12,
+   "end": 650.792,
+   "text": "若不是你强行把他押到赌坊去赌",
+   "text2": "Nếu không phải ngươi ép cha ta đến sòng bạc đánh cược,",
+   "speaker": "S1",
+   "segment": 271
+  },
+  {
+   "start": 650.832,
+   "end": 652.072,
+   "text": "他又怎会欠你的钱",
+   "text2": "sao cha ta lại nợ tiền ngươi được?",
+   "speaker": "S1",
+   "segment": 272
+  },
+  {
+   "start": 654.312,
+   "end": 655.592,
+   "text": "好一张利嘴",
+   "text2": "Miệng lưỡi sắc bén lắm!",
+   "speaker": "S2",
+   "segment": 273
+  },
+  {
+   "start": 656.352,
+   "end": 659.644,
+   "text": "读两天书真当自己是个东西了拖柴房里去",
+   "text2": "Mới đọc được vài ngày sách đã tưởng mình ghê gớm lắm rồi. Lôi vào phòng củi,",
+   "speaker": "S2",
+   "segment": 274
+  },
+  {
+   "start": 659.684,
+   "end": 660.444,
+   "text": "你坚持点",
+   "text2": "cứ chống cự đi.",
+   "speaker": "S2",
+   "segment": 275
+  },
+  {
+   "start": 664.96,
+   "end": 665.584,
+   "text": "霍儿",
+   "text2": "Hoắc nhi!",
+   "speaker": "S1",
+   "segment": 276
+  },
+  {
+   "start": 665.624,
+   "end": 666.884,
+   "text": "这热闹好看吗",
+   "text2": "Trò vui này có hay không?",
+   "speaker": "S2",
+   "segment": 277
+  },
+  {
+   "start": 667.552,
+   "end": 668.252,
+   "text": "好看",
+   "text2": "Hay.",
+   "speaker": "S1",
+   "segment": 278
+  },
+  {
+   "start": 668.98,
+   "end": 671.88,
+   "text": "你能不能跟着我",
+   "text2": "Ngươi có thể đi theo",
+   "speaker": "S3",
+   "segment": 279
+  },
+  {
+   "start": 671.92,
+   "end": 672.62,
+   "text": "我",
+   "text2": "ta không?",
+   "speaker": "S3",
+   "segment": 280
+  },
+  {
+   "start": 674.9,
+   "end": 676.42,
+   "text": "可以的",
+   "text2": "Được thôi, ngươi",
+   "speaker": "S5",
+   "segment": 280
+  },
+  {
+   "start": 676.46,
+   "end": 678.3,
+   "text": "你能不能跟我",
+   "text2": "có thể đi theo ta không?",
+   "speaker": "S5",
+   "segment": 281
+  },
+  {
+   "start": 678.34,
+   "end": 679.04,
+   "text": "我",
+   "text2": "Ta...",
+   "speaker": "S3",
+   "segment": 282
+  },
+  {
+   "start": 680.78,
+   "end": 682.12,
+   "text": "可以的",
+   "text2": "Được thôi.",
+   "speaker": "S5",
+   "segment": 282
+  },
+  {
+   "start": 683.436,
+   "end": 684.136,
+   "text": "急什么",
+   "text2": "Vội gì chứ,",
+   "speaker": "S1",
+   "segment": 283
+  },
+  {
+   "start": 684.436,
+   "end": 685.556,
+   "text": "锣还没响",
+   "text2": "chiêng còn chưa",
+   "speaker": "S1",
+   "segment": 284
+  },
+  {
+   "start": 685.596,
+   "end": 686.296,
+   "text": "大",
+   "text2": "đánh mà.",
+   "speaker": "S1",
+   "segment": 285
+  },
+  {
+   "start": 687.836,
+   "end": 689.156,
+   "text": "晚上不睡",
+   "text2": "Đêm hôm không ngủ,",
+   "speaker": "S2",
+   "segment": 285
+  },
+  {
+   "start": 689.196,
+   "end": 689.876,
+   "text": "绣什么花",
+   "text2": "thêu gì nữa?",
+   "speaker": "S2",
+   "segment": 286
+  },
+  {
+   "start": 689.916,
+   "end": 690.616,
+   "text": "过来",
+   "text2": "Lại đây.",
+   "speaker": "S2",
+   "segment": 287
+  },
+  {
+   "start": 691.008,
+   "end": 692.516,
+   "text": "郎君今日威风得紧",
+   "text2": "Hôm nay lang quân uy phong thật đấy.",
+   "speaker": "S1",
+   "segment": 288
+  },
+  {
+   "start": 692.704,
+   "end": 694.316,
+   "text": "一个黄毛丫头也敢催我",
+   "text2": "Con nhóc miệng còn hôi sữa cũng dám giục ta.",
+   "speaker": "S2",
+   "segment": 289
+  },
+  {
+   "start": 694.356,
+   "end": 695.736,
+   "text": "我不让她脱层衣",
+   "text2": "Nếu ta không lột áo ả,",
+   "speaker": "S2",
+   "segment": 290
+  },
+  {
+   "start": 695.776,
+   "end": 696.776,
+   "text": "这柳子倒着血",
+   "text2": "thì chữ Liễu của ta viết ngược lại.",
+   "speaker": "S2",
+   "segment": 291
+  },
+  {
+   "start": 696.992,
+   "end": 698.316,
+   "text": "你就不怕她爹来找你",
+   "text2": "Lang quân không sợ cha ả đến tìm sao?",
+   "speaker": "S1",
+   "segment": 292
+  },
+  {
+   "start": 698.356,
+   "end": 700.276,
+   "text": "我可听闻她爹可是秀才",
+   "text2": "Thiếp nghe nói cha ả là tú tài đấy.",
+   "speaker": "S1",
+   "segment": 293
+  },
+  {
+   "start": 700.316,
+   "end": 702.056,
+   "text": "她爹是秀才又如何",
+   "text2": "Cha ả là tú tài thì đã sao?",
+   "speaker": "S2",
+   "segment": 294
+  },
+  {
+   "start": 702.56,
+   "end": 704.236,
+   "text": "欠我的钱就得拿闺女抵",
+   "text2": "Nợ tiền ta thì phải đem con gái gán nợ.",
+   "speaker": "S2",
+   "segment": 295
+  },
+  {
+   "start": 704.512,
+   "end": 706.876,
+   "text": "她爹死了",
+   "text2": "Cha nàng chết rồi.",
+   "speaker": "S1",
+   "segment": 296
+  },
+  {
+   "start": 708.128,
+   "end": 712.38,
+   "text": "郎君可知道这几晚你院子里总有人哭",
+   "text2": "Lang quân có biết mấy đêm nay trong sân nhà chàng luôn có người khóc không?",
+   "speaker": "S1",
+   "segment": 297
+  },
+  {
+   "start": 713.62,
+   "end": 715.588,
+   "text": "谁敢在我眼前哭",
+   "text2": "Ai dám khóc trước mặt ta?",
+   "speaker": "S2",
+   "segment": 298
+  },
+  {
+   "start": 716.672,
+   "end": 717.372,
+   "text": "也是",
+   "text2": "Cũng phải,",
+   "speaker": "S1",
+   "segment": 299
+  },
+  {
+   "start": 717.86,
+   "end": 721.18,
+   "text": "敢哭的都不知道折到哪儿去了",
+   "text2": "những kẻ dám khóc chẳng biết đã bị hại đi đâu rồi.",
+   "speaker": "S1",
+   "segment": 300
+  },
+  {
+   "start": 722.36,
+   "end": 723.62,
+   "text": "你想说什么",
+   "text2": "Nàng muốn nói gì?",
+   "speaker": "S2",
+   "segment": 301
+  },
+  {
+   "start": 724.32,
+   "end": 729.964,
+   "text": "这世道公道二字早喂了狗郎君不过是沾着令笛枕边的恩宠",
+   "text2": "Đời này hai chữ công đạo đã sớm bị vứt cho chó ăn rồi. Lang quân chẳng qua nhờ tỷ tỷ được tri phủ sủng ái,",
+   "speaker": "S1",
+   "segment": 302
+  },
+  {
+   "start": 730.004,
+   "end": 732.264,
+   "text": "便敢在这县城里作威作福",
+   "text2": "mà dám tác oai tác phúc trong huyện thành này,",
+   "speaker": "S1",
+   "segment": 303
+  },
+  {
+   "start": 732.512,
+   "end": 734.064,
+   "text": "梁家女说抢便抢",
+   "text2": "cô gái nhà họ Lương nói cướp là cướp,",
+   "speaker": "S1",
+   "segment": 304
+  },
+  {
+   "start": 734.104,
+   "end": 736.204,
+   "text": "有功名的秀才说杀便杀",
+   "text2": "tú tài có công danh nói giết là giết.",
+   "speaker": "S1",
+   "segment": 305
+  },
+  {
+   "start": 736.244,
+   "end": 737.724,
+   "text": "你也敢",
+   "text2": "Ngươi cũng dám...",
+   "speaker": "S2",
+   "segment": 306
+  },
+  {
+   "start": 738.304,
+   "end": 740.664,
+   "text": "这刘府里埋了多少冤骨",
+   "text2": "Trong Liễu phủ này chôn bao nhiêu hài cốt oan khuất,",
+   "speaker": "S1",
+   "segment": 307
+  },
+  {
+   "start": 741.088,
+   "end": 743.004,
+   "text": "郎君夜夜睡在他们头上",
+   "text2": "lang quân đêm đêm ngủ trên đầu họ,",
+   "speaker": "S1",
+   "segment": 308
+  },
+  {
+   "start": 743.044,
+   "end": 746.004,
+   "text": "就不觉得后背甚的慌吗",
+   "text2": "mà không thấy lạnh sống lưng sao?",
+   "speaker": "S1",
+   "segment": 309
+  },
+  {
+   "start": 747.264,
+   "end": 748.724,
+   "text": "你是个什么东西",
+   "text2": "Ngươi là thứ gì?",
+   "speaker": "S2",
+   "segment": 310
+  },
+  {
+   "start": 751.424,
+   "end": 752.324,
+   "text": "柳金虎",
+   "text2": "Liễu Kim Hổ,",
+   "speaker": "S1",
+   "segment": 311
+  },
+  {
+   "start": 753.12,
+   "end": 754.732,
+   "text": "你仔细瞧瞧",
+   "text2": "hãy nhìn cho kỹ,",
+   "speaker": "S1",
+   "segment": 312
+  },
+  {
+   "start": 755.792,
+   "end": 760.392,
+   "text": "这屋里谁是人谁是鬼",
+   "text2": "trong phòng này ai là người, ai là quỷ?",
+   "speaker": "S1",
+   "segment": 313
+  },
+  {
+   "start": 768.02,
+   "end": 768.74,
+   "text": "别过来",
+   "text2": "Đừng lại đây!",
+   "speaker": "S3",
+   "segment": 314
+  },
+  {
+   "start": 769.1,
+   "end": 770.12,
+   "text": "我杀得了你们一次",
+   "text2": "Ta đã giết được các ngươi một lần,",
+   "speaker": "S2",
+   "segment": 315
+  },
+  {
+   "start": 770.16,
+   "end": 771.8,
+   "text": "便能杀你们第二次",
+   "text2": "thì cũng có thể giết các ngươi lần thứ hai.",
+   "speaker": "S2",
+   "segment": 316
+  },
+  {
+   "start": 789.804,
+   "end": 794.684,
+   "text": "我夢穿繁盛的青茫",
+   "text2": "Ta mơ xuyên qua màn xanh mịt mùng rực rỡ,",
+   "speaker": "S5",
+   "segment": 317
+  },
+  {
+   "start": 796.268,
+   "end": 800.26,
+   "text": "情笑狂露凌盼狗狗",
+   "text2": "tình cười cuồng dại, sương giăng, ngóng trông mãi,",
+   "speaker": "S5",
+   "segment": 318
+  },
+  {
+   "start": 801.188,
+   "end": 802.66,
+   "text": "精神深冬",
+   "text2": "tinh thần giữa mùa đông giá lạnh.",
+   "speaker": "S5",
+   "segment": 319
+  }
+ ],
+ "speakers": [
+  {
+   "id": "S1",
+   "lines": 161,
+   "seconds": 224.5,
+   "first_line": 4,
+   "sample": "歹人",
+   "gender": "F",
+   "f0": 257.9,
+   "age": "A",
+   "voice": "Thùy Dung",
+   "name": "Nữ 1"
+  },
+  {
+   "id": "S2",
+   "lines": 112,
+   "seconds": 134.2,
+   "first_line": 1,
+   "sample": "诶",
+   "gender": "M",
+   "f0": 140.0,
+   "age": "A",
+   "voice": "Phạm Tuyên",
+   "name": "Nam 1"
+  },
+  {
+   "id": "S3",
+   "lines": 16,
+   "seconds": 26.7,
+   "first_line": 13,
+   "sample": "挡得一",
+   "gender": "F",
+   "f0": 219.4,
+   "age": "A",
+   "voice": "Thục Đoan",
+   "name": "Nữ 2"
+  },
+  {
+   "id": "S4",
+   "lines": 25,
+   "seconds": 25.6,
+   "first_line": 21,
+   "sample": "别别别",
+   "gender": "M",
+   "f0": 146.3,
+   "age": "A",
+   "voice": "Minh Triết",
+   "name": "Nam 2"
+  },
+  {
+   "id": "S5",
+   "lines": 9,
+   "seconds": 19.0,
+   "first_line": 64,
+   "sample": "来人",
+   "gender": "F",
+   "f0": 268.9,
+   "age": "A",
+   "voice": "Ngọc Linh",
+   "name": "Nữ 3"
+  }
+ ],
+ "speech_gaps": [
+  [
+   2.008,
+   2.552
+  ],
+  [
+   3.208,
+   3.962
+  ],
+  [
+   80.696,
+   81.384
+  ],
+  [
+   119.814,
+   120.456
+  ],
+  [
+   147.69,
+   148.266
+  ],
+  [
+   170.714,
+   171.752
+  ],
+  [
+   172.184,
+   172.824
+  ],
+  [
+   173.496,
+   174.568
+  ],
+  [
+   174.744,
+   179.046
+  ],
+  [
+   181.486,
+   183.086
+  ],
+  [
+   183.486,
+   184.142
+  ],
+  [
+   188.824,
+   189.448
+  ],
+  [
+   204.914,
+   205.65
+  ],
+  [
+   452.932,
+   453.892
+  ],
+  [
+   509.256,
+   509.786
+  ],
+  [
+   555.578,
+   556.278
+  ],
+  [
+   660.694,
+   661.416
+  ],
+  [
+   750.264,
+   751.074
+  ],
+  [
+   760.642,
+   761.8
+  ]
+ ],
+ "budget": {
+  "groups": 325,
+  "over_before": 87,
+  "over_after": 54,
+  "passes": 2,
+  "tightened": 48,
+  "model_trained": true,
+  "unresolved": [
+   {
+    "lines": "7",
+    "over_s": 0.193,
+    "budget_s": 1.08,
+    "predicted_s": 1.273,
+    "text": "Nàng theo tại hạ về,"
+   },
+   {
+    "lines": "18",
+    "over_s": 0.637,
+    "budget_s": 2.894,
+    "predicted_s": 3.531,
+    "text": "Sao lại đi một mình lúc đêm khuya, phải chăng nàng trốn ra n"
+   },
+   {
+    "lines": "21",
+    "over_s": 0.513,
+    "budget_s": 0.696,
+    "predicted_s": 1.209,
+    "text": "Đừng, đừng, đừng!"
+   },
+   {
+    "lines": "22",
+    "over_s": 0.121,
+    "budget_s": 0.888,
+    "predicted_s": 1.009,
+    "text": "Ta không hỏi nữa."
+   },
+   {
+    "lines": "34",
+    "over_s": 0.102,
+    "budget_s": 0.864,
+    "predicted_s": 0.966,
+    "text": "Nàng làm loạn gì?"
+   },
+   {
+    "lines": "43",
+    "over_s": 0.902,
+    "budget_s": 2.741,
+    "predicted_s": 3.643,
+    "text": "Chẳng phải lang quân nói sẽ để thiếp không lo cái ăn cái mặc"
+   },
+   {
+    "lines": "47",
+    "over_s": 0.139,
+    "budget_s": 0.888,
+    "predicted_s": 1.027,
+    "text": "canh bong bóng cá."
+   },
+   {
+    "lines": "63",
+    "over_s": 0.37,
+    "budget_s": 0.288,
+    "predicted_s": 0.658,
+    "text": "Không được!"
+   },
+   {
+    "lines": "65",
+    "over_s": 0.366,
+    "budget_s": 0.96,
+    "predicted_s": 1.326,
+    "text": "Mau mang canh sâm lên!"
+   },
+   {
+    "lines": "66",
+    "over_s": 0.433,
+    "budget_s": 1.56,
+    "predicted_s": 1.993,
+    "text": "Đại phu nói nàng ấy tâm hỏa vượng,"
+   },
+   {
+    "lines": "67",
+    "over_s": 0.285,
+    "budget_s": 1.776,
+    "predicted_s": 2.061,
+    "text": "uống hai thang thuốc thanh nhiệt là khỏi."
+   },
+   {
+    "lines": "73",
+    "over_s": 0.5,
+    "budget_s": 1.349,
+    "predicted_s": 1.849,
+    "text": "Nương tử nhà họ Trương ở phố trước"
+   },
+   {
+    "lines": "76",
+    "over_s": 1.107,
+    "budget_s": 1.272,
+    "predicted_s": 2.379,
+    "text": "người ta sẽ tưởng nhà họ Chu phá sản rồi."
+   },
+   {
+    "lines": "80",
+    "over_s": 0.411,
+    "budget_s": 0.845,
+    "predicted_s": 1.256,
+    "text": "Đi mời thợ may tới,"
+   },
+   {
+    "lines": "83",
+    "over_s": 0.148,
+    "budget_s": 0.701,
+    "predicted_s": 0.849,
+    "text": "Bộ y phục này"
+   },
+   {
+    "lines": "104",
+    "over_s": 0.222,
+    "budget_s": 0.84,
+    "predicted_s": 1.062,
+    "text": "Lão gia hay thật,"
+   },
+   {
+    "lines": "107",
+    "over_s": 0.052,
+    "budget_s": 0.571,
+    "predicted_s": 0.623,
+    "text": "Lang quân,"
+   },
+   {
+    "lines": "119",
+    "over_s": 0.137,
+    "budget_s": 1.363,
+    "predicted_s": 1.501,
+    "text": "Ngươi hút sinh khí lão gia."
+   },
+   {
+    "lines": "127",
+    "over_s": 0.15,
+    "budget_s": 0.701,
+    "predicted_s": 0.851,
+    "text": "Hoắc cô nương,"
+   },
+   {
+    "lines": "129",
+    "over_s": 0.5,
+    "budget_s": 0.475,
+    "predicted_s": 0.975,
+    "text": "cô nương đi đi."
+   },
+   {
+    "lines": "137",
+    "over_s": 0.367,
+    "budget_s": 0.845,
+    "predicted_s": 1.212,
+    "text": "phu nhân có tin không?"
+   },
+   {
+    "lines": "144",
+    "over_s": 0.151,
+    "budget_s": 0.552,
+    "predicted_s": 0.703,
+    "text": "Đây là đâu?"
+   },
+   {
+    "lines": "148",
+    "over_s": 0.45,
+    "budget_s": 0.446,
+    "predicted_s": 0.897,
+    "text": "Nhà cô ở đâu?"
+   },
+   {
+    "lines": "151",
+    "over_s": 0.358,
+    "budget_s": 0.898,
+    "predicted_s": 1.256,
+    "text": "Cứ ở lại đây trước,"
+   },
+   {
+    "lines": "169",
+    "over_s": 0.691,
+    "budget_s": 0.845,
+    "predicted_s": 1.536,
+    "text": "Trước kia em biết chút ít,"
+   },
+   {
+    "lines": "171",
+    "over_s": 0.317,
+    "budget_s": 0.499,
+    "predicted_s": 0.817,
+    "text": "Tốt lắm rồi,"
+   },
+   {
+    "lines": "180",
+    "over_s": 0.193,
+    "budget_s": 1.08,
+    "predicted_s": 1.273,
+    "text": "Bán xong mấy tấm da,"
+   },
+   {
+    "lines": "181",
+    "over_s": 0.817,
+    "budget_s": 1.123,
+    "predicted_s": 1.94,
+    "text": "huynh sẽ mua cho muội một tấm vải."
+   },
+   {
+    "lines": "182",
+    "over_s": 0.227,
+    "budget_s": 2.894,
+    "predicted_s": 3.122,
+    "text": "May một bộ y phục mới. Y phục của em đủ mặc rồi,"
+   },
+   {
+    "lines": "183",
+    "over_s": 0.092,
+    "budget_s": 1.094,
+    "predicted_s": 1.186,
+    "text": "để em may cho anh."
+   },
+   {
+    "lines": "185",
+    "over_s": 0.755,
+    "budget_s": 0.816,
+    "predicted_s": 1.571,
+    "text": "Huynh là một người nhà nông,"
+   },
+   {
+    "lines": "187",
+    "over_s": 0.142,
+    "budget_s": 1.104,
+    "predicted_s": 1.246,
+    "text": "Vậy không mặc cũng được?"
+   },
+   {
+    "lines": "189",
+    "over_s": 0.168,
+    "budget_s": 0.42,
+    "predicted_s": 0.588,
+    "text": "Mau lên,"
+   },
+   {
+    "lines": "200",
+    "over_s": 0.133,
+    "budget_s": 0.912,
+    "predicted_s": 1.045,
+    "text": "ăn ngon mặc đẹp,"
+   },
+   {
+    "lines": "228",
+    "over_s": 0.29,
+    "budget_s": 0.806,
+    "predicted_s": 1.097,
+    "text": "đến Xuân Phong lâu,"
+   },
+   {
+    "lines": "234",
+    "over_s": 0.578,
+    "budget_s": 2.347,
+    "predicted_s": 2.925,
+    "text": "vậy chuẩn bị gấm Vân, lụa mềm thượng hạng cho thiếp,"
+   },
+   {
+    "lines": "240",
+    "over_s": 0.846,
+    "budget_s": 1.55,
+    "predicted_s": 2.396,
+    "text": "Lát nữa ta sẽ sai người mang đến cho nàng."
+   },
+   {
+    "lines": "248",
+    "over_s": 0.267,
+    "budget_s": 2.165,
+    "predicted_s": 2.432,
+    "text": "Huyện lệnh đang điều tra vụ dân nữ ở chợ,"
+   },
+   {
+    "lines": "249",
+    "over_s": 0.475,
+    "budget_s": 0.816,
+    "predicted_s": 1.291,
+    "text": "huyện úy đã nhắn lời,"
+   },
+   {
+    "lines": "250",
+    "over_s": 0.813,
+    "budget_s": 2.04,
+    "predicted_s": 2.853,
+    "text": "hỏi phủ chúng ta có phải đã cướp một dân nữ không."
+   },
+   {
+    "lines": "254",
+    "over_s": 0.091,
+    "budget_s": 1.742,
+    "predicted_s": 1.834,
+    "text": "Lại phái người đến Hắc Phong trại,"
+   },
+   {
+    "lines": "261",
+    "over_s": 0.077,
+    "budget_s": 1.248,
+    "predicted_s": 1.325,
+    "text": "Ngươi xông vào nhà dân,"
+   },
+   {
+    "lines": "263",
+    "over_s": 0.902,
+    "budget_s": 0.6,
+    "predicted_s": 1.502,
+    "text": "bắt cô gái nhà họ Lương,"
+   },
+   {
+    "lines": "264",
+    "over_s": 0.288,
+    "budget_s": 1.45,
+    "predicted_s": 1.737,
+    "text": "trong mắt còn có vương pháp không?"
+   },
+   {
+    "lines": "265",
+    "over_s": 0.131,
+    "budget_s": 1.142,
+    "predicted_s": 1.273,
+    "text": "Cha ta có công danh,"
+   },
+   {
+    "lines": "266",
+    "over_s": 0.63,
+    "budget_s": 1.152,
+    "predicted_s": 1.782,
+    "text": "nếu hôm nay ngươi không thả ta,"
+   },
+   {
+    "lines": "272",
+    "over_s": 0.276,
+    "budget_s": 1.243,
+    "predicted_s": 1.519,
+    "text": "lão nợ ta năm mươi lượng,"
+   },
+   {
+    "lines": "274",
+    "over_s": 0.945,
+    "budget_s": 2.03,
+    "predicted_s": 2.975,
+    "text": "Nếu không phải ngươi ép cha ta đến sòng bạc đánh cược,"
+   },
+   {
+    "lines": "277",
+    "over_s": 0.268,
+    "budget_s": 3.974,
+    "predicted_s": 4.242,
+    "text": "Mới đọc được vài ngày sách đã tưởng mình ghê gớm lắm rồi. Lô"
+   },
+   {
+    "lines": "295",
+    "over_s": 0.473,
+    "budget_s": 1.958,
+    "predicted_s": 2.431,
+    "text": "Con nhóc miệng còn hôi sữa cũng dám giục ta."
+   },
+   {
+    "lines": "297",
+    "over_s": 0.522,
+    "budget_s": 1.435,
+    "predicted_s": 1.957,
+    "text": "thì chữ Liễu của ta viết ngược lại."
+   },
+   {
+    "lines": "298",
+    "over_s": 0.495,
+    "budget_s": 1.613,
+    "predicted_s": 2.107,
+    "text": "Lang quân không sợ cha ả đến tìm sao?"
+   },
+   {
+    "lines": "310",
+    "over_s": 0.317,
+    "budget_s": 1.886,
+    "predicted_s": 2.204,
+    "text": "cô gái nhà họ Lương nói cướp là cướp,"
+   },
+   {
+    "lines": "321",
+    "over_s": 0.745,
+    "budget_s": 1.248,
+    "predicted_s": 1.993,
+    "text": "Ta đã giết được các ngươi một lần,"
+   }
+  ]
+ },
+ "hardsub": {
+  "found": true,
+  "score": 0.848,
+  "y0": 0.7695,
+  "y1": 0.8379,
+  "x0": 0.175,
+  "x1": 0.825,
+  "frames": 36
+ },
+ "cfg": {
+  "source_type": "url",
+  "media_id": null,
+  "url": "https://www.bilibili.com/video/BV1Z6YX6hEDx",
+  "part": null,
+  "film_id": "1873097c",
+  "episode_no": 1,
+  "series_name": "【自制动画】聊斋系列之《祸女》",
+  "series_total": 1,
+  "sub_mode": "auto",
+  "source_lang": "zh",
+  "target_lang": "vi",
+  "translate": true,
+  "engine": "openai",
+  "ai_model": "gpt-6.2-astra",
+  "ai_base_url": "https://api.xpiki.com/v1",
+  "context_note": "phim cổ trang Trung Quốc, lời thoại văn vẻ, xưng hô lang quân – thiếp – tại hạ",
+  "translation_mode": "natural",
+  "glossary": "",
+  "auto_context": true,
+  "budget_loop": true,
+  "asr_model": "medium",
+  "device": "auto",
+  "vad": false,
+  "auto_fix": true,
+  "use_burned_subs": false,
+  "prompt": "",
+  "max_chars": 84,
+  "gender_split": true,
+  "separate_first": true,
+  "diarize": false
+ },
+ "dub_review": {
+  "revision": "4bf92f6da1702e5b55b85dd7d1f13057c7923537cd57528b1342e534675dd2b3",
+  "shorten": true,
+  "units": [
+   {
+    "cues": [
+     0
+    ],
+    "text": "Này!"
+   },
+   {
+    "cues": [
+     1
+    ],
+    "text": "Tiểu nương tử."
+   },
+   {
+    "cues": [
+     2
+    ],
+    "text": "Một mình đi đêm không sợ gặp kẻ xấu sao?"
+   },
+   {
+    "cues": [
+     3
+    ],
+    "text": "Kẻ xấu?"
+   },
+   {
+    "cues": [
+     4
+    ],
+    "text": "Thiếp thấy lang quân mới giống kẻ xấu đấy."
+   },
+   {
+    "cues": [
+     5
+    ],
+    "text": "Tại hạ Chu Đại Sinh biết thương người."
+   },
+   {
+    "cues": [
+     6
+    ],
+    "text": "Nàng theo tại hạ về."
+   },
+   {
+    "cues": [
+     7
+    ],
+    "text": "Bảo đảm nàng ăn ngon mặc đẹp."
+   },
+   {
+    "cues": [
+     8
+    ],
+    "text": "Không lo chi tiêu."
+   },
+   {
+    "cues": [
+     9
+    ],
+    "text": "Ăn ngon mặc đẹp?"
+   },
+   {
+    "cues": [
+     10
+    ],
+    "text": "Khẩu khí lớn thật!"
+   },
+   {
+    "cues": [
+     11
+    ],
+    "text": "Đã vậy, thiếp sẽ theo lang quân về một chuyến."
+   },
+   {
+    "cues": [
+     12
+    ],
+    "text": "Đỡ được một chiêu."
+   },
+   {
+    "cues": [
+     13
+    ],
+    "text": "Tiểu nương tử quả là đẹp tựa thiên tiên."
+   },
+   {
+    "cues": [
+     14
+    ],
+    "text": "Xin hỏi nàng tên gì?"
+   },
+   {
+    "cues": [
+     15
+    ],
+    "text": "Thiếp họ Hoắc."
+   },
+   {
+    "cues": [
+     16
+    ],
+    "text": "Nàng là người ở đâu?"
+   },
+   {
+    "cues": [
+     17
+    ],
+    "text": "Sao lại đi một mình lúc đêm khuya, phải chăng nàng trốn ra ngoài?"
+   },
+   {
+    "cues": [
+     18
+    ],
+    "text": "Lang quân đã cưu mang thiếp, hà tất cứ tra hỏi mãi? Nếu sợ bị liên lụy?"
+   },
+   {
+    "cues": [
+     19
+    ],
+    "text": "Thiếp đi ngay là được."
+   },
+   {
+    "cues": [
+     20
+    ],
+    "text": "Đừng, đừng!"
+   },
+   {
+    "cues": [
+     21
+    ],
+    "text": "Ta không hỏi nữa."
+   },
+   {
+    "cues": [
+     22
+    ],
+    "text": "Thế mới phải."
+   },
+   {
+    "cues": [
+     23
+    ],
+    "text": "Có những chuyện biết càng ít càng yên tâm."
+   },
+   {
+    "cues": [
+     24
+    ],
+    "text": "Lão gia."
+   },
+   {
+    "cues": [
+     25
+    ],
+    "text": "Ai đây?"
+   },
+   {
+    "cues": [
+     26
+    ],
+    "text": "Ai cho nàng vào đây?"
+   },
+   {
+    "cues": [
+     27
+    ],
+    "text": "Về phòng đi!"
+   },
+   {
+    "cues": [
+     28
+    ],
+    "text": "Đêm hôm khuya khoắt."
+   },
+   {
+    "cues": [
+     29
+    ],
+    "text": "Lại đưa một người đàn bà không rõ lai lịch về."
+   },
+   {
+    "cues": [
+     30
+    ],
+    "text": "Lão gia định làm gì vậy?"
+   },
+   {
+    "cues": [
+     31
+    ],
+    "text": "Thì ra lang quân đã có phu nhân."
+   },
+   {
+    "cues": [
+     32
+    ],
+    "text": "Vậy thiếp đi là được."
+   },
+   {
+    "cues": [
+     33
+    ],
+    "text": "Nàng làm loạn gì?"
+   },
+   {
+    "cues": [
+     34
+    ],
+    "text": "Đây là khách quý."
+   },
+   {
+    "cues": [
+     35
+    ],
+    "text": "Đến lượt nàng lắm lời sao?"
+   },
+   {
+    "cues": [
+     36
+    ],
+    "text": "Về phòng đi!"
+   },
+   {
+    "cues": [
+     37
+    ],
+    "text": "Lang quân oai phong thật đấy."
+   },
+   {
+    "cues": [
+     38
+    ],
+    "text": "Nàng ta không hiểu chuyện."
+   },
+   {
+    "cues": [
+     39
+    ],
+    "text": "Đừng để ý đến nàng ta."
+   },
+   {
+    "cues": [
+     40
+    ],
+    "text": "Những món đạm bạc này."
+   },
+   {
+    "cues": [
+     41
+    ],
+    "text": "Thiếp nuốt không trôi."
+   },
+   {
+    "cues": [
+     42
+    ],
+    "text": "Chẳng phải lang quân nói sẽ để thiếp không lo cái ăn cái mặc sao."
+   },
+   {
+    "cues": [
+     43
+    ],
+    "text": "Cớ sao mới một ngày đã đổi ý rồi?"
+   },
+   {
+    "cues": [
+     44
+    ],
+    "text": "Vậy nàng muốn ăn gì?"
+   },
+   {
+    "cues": [
+     45
+    ],
+    "text": "Tổ yến, ốc tim gà."
+   },
+   {
+    "cues": [
+     46
+    ],
+    "text": "Canh bong bóng cá."
+   },
+   {
+    "cues": [
+     47
+    ],
+    "text": "Lang quân không nỡ chi tiền đấy chứ?"
+   },
+   {
+    "cues": [
+     48
+    ],
+    "text": "Mua, lập tức đi mua!"
+   },
+   {
+    "cues": [
+     49
+    ],
+    "text": "Thế mới."
+   },
+   {
+    "cues": [
+     50
+    ],
+    "text": "Mua!"
+   },
+   {
+    "cues": [
+     51
+    ],
+    "text": "Phải chứ."
+   },
+   {
+    "cues": [
+     52
+    ],
+    "text": "Ngươi nói có phải không, tiểu bằng hữu?"
+   },
+   {
+    "cues": [
+     53
+    ],
+    "text": "Ừm, ừm."
+   },
+   {
+    "cues": [
+     54
+    ],
+    "text": "Lang quân sợ gì chứ?"
+   },
+   {
+    "cues": [
+     55
+    ],
+    "text": "Trong người thiếp khó chịu."
+   },
+   {
+    "cues": [
+     56
+    ],
+    "text": "Không uống canh sâm thì chẳng thể khá lên được."
+   },
+   {
+    "cues": [
+     57
+    ],
+    "text": "Ngày nào cũng uống canh sâm."
+   },
+   {
+    "cues": [
+     58
+    ],
+    "text": "Nhà nào chịu cho nổi?"
+   },
+   {
+    "cues": [
+     59
+    ],
+    "text": "Lang quân thật muốn thiếp chịu khổ?"
+   },
+   {
+    "cues": [
+     60
+    ],
+    "text": "Vậy cho thiếp dải lụa trắng."
+   },
+   {
+    "cues": [
+     61
+    ],
+    "text": "Đỡ tốn tiền."
+   },
+   {
+    "cues": [
+     62
+    ],
+    "text": "Không được!"
+   },
+   {
+    "cues": [
+     63
+    ],
+    "text": "Người đâu!"
+   },
+   {
+    "cues": [
+     64
+    ],
+    "text": "Mau mang canh sâm lên!"
+   },
+   {
+    "cues": [
+     65
+    ],
+    "text": "Đại phu nói nàng ấy tâm hỏa vượng."
+   },
+   {
+    "cues": [
+     66
+    ],
+    "text": "Uống hai thang thuốc thanh nhiệt là khỏi."
+   },
+   {
+    "cues": [
+     67
+    ],
+    "text": "Mau mang canh sâm lên đi!"
+   },
+   {
+    "cues": [
+     68
+    ],
+    "text": "Canh sâm này khiến thiếp tỉnh táo hơn đôi chút."
+   },
+   {
+    "cues": [
+     69
+    ],
+    "text": "Chỉ là..."
+   },
+   {
+    "cues": [
+     70
+    ],
+    "text": "Hoa văn bộ y phục này."
+   },
+   {
+    "cues": [
+     71
+    ],
+    "text": "Đã sớm lỗi mốt rồi."
+   },
+   {
+    "cues": [
+     72
+    ],
+    "text": "Nương tử nhà họ Trương ở phố trước."
+   },
+   {
+    "cues": [
+     73
+    ],
+    "text": "Chỉ mặc lụa hồng nhạt mới ra."
+   },
+   {
+    "cues": [
+     74
+    ],
+    "text": "Còn thiếp lại mặc kiểu cũ thế này ra ngoài."
+   },
+   {
+    "cues": [
+     75
+    ],
+    "text": "Người ta sẽ tưởng nhà họ Chu phá sản rồi."
+   },
+   {
+    "cues": [
+     76
+    ],
+    "text": "Vậy thì may thêm mấy bộ mới."
+   },
+   {
+    "cues": [
+     77
+    ],
+    "text": "May đồ mới?"
+   },
+   {
+    "cues": [
+     78
+    ],
+    "text": "Người đâu!"
+   },
+   {
+    "cues": [
+     79
+    ],
+    "text": "Đi mời thợ may tới."
+   },
+   {
+    "cues": [
+     80
+    ],
+    "text": "Đem vải thịnh hành năm nay."
+   },
+   {
+    "cues": [
+     81
+    ],
+    "text": "Đến cho Hoắc nương chọn."
+   },
+   {
+    "cues": [
+     82
+    ],
+    "text": "Bộ y phục này."
+   },
+   {
+    "cues": [
+     83
+    ],
+    "text": "Tháng trước mới may."
+   },
+   {
+    "cues": [
+     84
+    ],
+    "text": "Tổng cộng mới mặc một lần."
+   },
+   {
+    "cues": [
+     85
+    ],
+    "text": "Lang quân không nỡ bỏ sao?"
+   },
+   {
+    "cues": [
+     86
+    ],
+    "text": "Nỡ chứ."
+   },
+   {
+    "cues": [
+     87
+    ],
+    "text": "Lão gia bảo trọng."
+   },
+   {
+    "cues": [
+     88
+    ],
+    "text": "Họa."
+   },
+   {
+    "cues": [
+     89
+    ],
+    "text": "Trong nhà thật sự túng thiếu."
+   },
+   {
+    "cues": [
+     90
+    ],
+    "text": "Có thể giảm bớt chi tiêu không?"
+   },
+   {
+    "cues": [
+     91
+    ],
+    "text": "Chính Chu lang nói sẽ cho thiếp ăn ngon mặc đẹp, không lo chi tiêu."
+   },
+   {
+    "cues": [
+     92
+    ],
+    "text": "Chu lang là bậc quân tử."
+   },
+   {
+    "cues": [
+     93
+    ],
+    "text": "Lẽ nào định thất hứa sao?"
+   },
+   {
+    "cues": [
+     94
+    ],
+    "text": "Lão gia."
+   },
+   {
+    "cues": [
+     95
+    ],
+    "text": "Số bạc bán ruộng đất đã cạn từ đầu tháng."
+   },
+   {
+    "cues": [
+     96
+    ],
+    "text": "Cứ thế này."
+   },
+   {
+    "cues": [
+     97
+    ],
+    "text": "E rằng phải bán cả nhà mất."
+   },
+   {
+    "cues": [
+     98
+    ],
+    "text": "Hôm qua thiếp thấy một món trang sức đính ngọc trai ở tiệm."
+   },
+   {
+    "cues": [
+     99
+    ],
+    "text": "Rất hợp với thiếp."
+   },
+   {
+    "cues": [
+     100
+    ],
+    "text": "Lang quân mua luôn cho thiếp đi."
+   },
+   {
+    "cues": [
+     101
+    ],
+    "text": "Nhà này sắp không còn gì để ăn."
+   },
+   {
+    "cues": [
+     102
+    ],
+    "text": "Lão gia hay."
+   },
+   {
+    "cues": [
+     103
+    ],
+    "text": "Vì một ả đàn bà không rõ lai lịch."
+   },
+   {
+    "cues": [
+     104
+    ],
+    "text": "Mà định khiến cả nhà già trẻ chết theo sao?"
+   },
+   {
+    "cues": [
+     105
+    ],
+    "text": "Lang quân."
+   },
+   {
+    "cues": [
+     106
+    ],
+    "text": "Phu nhân nói phải đấy."
+   },
+   {
+    "cues": [
+     107
+    ],
+    "text": "Thiếp vốn là đàn bà không rõ lai lịch."
+   },
+   {
+    "cues": [
+     108
+    ],
+    "text": "Không xứng ở trong nhà này."
+   },
+   {
+    "cues": [
+     109
+    ],
+    "text": "Thiếp đi đây."
+   },
+   {
+    "cues": [
+     110
+    ],
+    "text": "Ngươi câm miệng! Có chết cũng phải là ngươi chết trước!"
+   },
+   {
+    "cues": [
+     111
+    ],
+    "text": "Nguyên khí tổn hại nặng."
+   },
+   {
+    "cues": [
+     112
+    ],
+    "text": "Thuốc thang, ăn uống khó bồi bổ."
+   },
+   {
+    "cues": [
+     113
+    ],
+    "text": "Không thể tiếp tục lao tâm nữa."
+   },
+   {
+    "cues": [
+     114
+    ],
+    "text": "Là ngươi!"
+   },
+   {
+    "cues": [
+     115
+    ],
+    "text": "Đêm qua ta đã thấy hết rồi."
+   },
+   {
+    "cues": [
+     116
+    ],
+    "text": "Phu nhân thấy gì cơ?"
+   },
+   {
+    "cues": [
+     117
+    ],
+    "text": "Ngươi hút sinh khí lão gia."
+   },
+   {
+    "cues": [
+     118
+    ],
+    "text": "Cứ tiếp tục thế này."
+   },
+   {
+    "cues": [
+     119
+    ],
+    "text": "Lão gia sẽ chết mất."
+   },
+   {
+    "cues": [
+     120
+    ],
+    "text": "Chàng cam tâm tình nguyện nuôi ta."
+   },
+   {
+    "cues": [
+     121
+    ],
+    "text": "Ắt phải lấy gì đó để đổi."
+   },
+   {
+    "cues": [
+     122
+    ],
+    "text": "Nếu phu nhân đau lòng."
+   },
+   {
+    "cues": [
+     123
+    ],
+    "text": "Chi bằng đi khuyên lang quân buông tay."
+   },
+   {
+    "cues": [
+     124
+    ],
+    "text": "Nếu ta khuyên được thì đâu đến nỗi này."
+   },
+   {
+    "cues": [
+     125
+    ],
+    "text": "Hoắc cô nương."
+   },
+   {
+    "cues": [
+     126
+    ],
+    "text": "Coi như ta cầu xin cô nương."
+   },
+   {
+    "cues": [
+     127
+    ],
+    "text": "Cô nương đi đi."
+   },
+   {
+    "cues": [
+     128
+    ],
+    "text": "Gia sản này ta không cần nữa."
+   },
+   {
+    "cues": [
+     129
+    ],
+    "text": "Chỉ cầu cô nương tha cho lão gia một mạng."
+   },
+   {
+    "cues": [
+     130
+    ],
+    "text": "Phu nhân cầu xin ta như vậy."
+   },
+   {
+    "cues": [
+     131
+    ],
+    "text": "Lẽ ra ta nên mềm lòng."
+   },
+   {
+    "cues": [
+     132
+    ],
+    "text": "Nhưng."
+   },
+   {
+    "cues": [
+     133
+    ],
+    "text": "Nếu ta đi."
+   },
+   {
+    "cues": [
+     134
+    ],
+    "text": "Chàng vẫn sẽ tìm đến ta."
+   },
+   {
+    "cues": [
+     135
+    ],
+    "text": "Phu nhân có tin không?"
+   },
+   {
+    "cues": [
+     136
+    ],
+    "text": "Rốt cuộc ngươi muốn gì?"
+   },
+   {
+    "cues": [
+     137
+    ],
+    "text": "Muốn mạng ta sao?"
+   },
+   {
+    "cues": [
+     138
+    ],
+    "text": "Ngươi lấy đi."
+   },
+   {
+    "cues": [
+     139
+    ],
+    "text": "Đừng sợ."
+   },
+   {
+    "cues": [
+     140
+    ],
+    "text": "Không đau đâu."
+   },
+   {
+    "cues": [
+     141
+    ],
+    "text": "Cô đứng dậy được không?"
+   },
+   {
+    "cues": [
+     142
+    ],
+    "text": "Đây là đâu?"
+   },
+   {
+    "cues": [
+     143
+    ],
+    "text": "Nhà ta."
+   },
+   {
+    "cues": [
+     144
+    ],
+    "text": "Cô ngất trước cửa nhà ta."
+   },
+   {
+    "cues": [
+     145
+    ],
+    "text": "Cô tên là gì?"
+   },
+   {
+    "cues": [
+     146
+    ],
+    "text": "Nhà cô đâu?"
+   },
+   {
+    "cues": [
+     147
+    ],
+    "text": "Ta đưa cô về."
+   },
+   {
+    "cues": [
+     148
+    ],
+    "text": "Không nhớ ra thì thôi."
+   },
+   {
+    "cues": [
+     149
+    ],
+    "text": "Cứ ở lại đây trước."
+   },
+   {
+    "cues": [
+     150
+    ],
+    "text": "Đợi khỏe rồi hãy tính."
+   },
+   {
+    "cues": [
+     151
+    ],
+    "text": "Em làm được."
+   },
+   {
+    "cues": [
+     152
+    ],
+    "text": "Em làm được."
+   },
+   {
+    "cues": [
+     153
+    ],
+    "text": "Em làm được."
+   },
+   {
+    "cues": [
+     154
+    ],
+    "text": "Được mà."
+   },
+   {
+    "cues": [
+     155
+    ],
+    "text": "Không biết làm thì đừng cố nữa."
+   },
+   {
+    "cues": [
+     156
+    ],
+    "text": "Bay lên lưng chừng trời."
+   },
+   {
+    "cues": [
+     157
+    ],
+    "text": "Hôm nay ngươi..."
+   },
+   {
+    "cues": [
+     158
+    ],
+    "text": "Em phải học."
+   },
+   {
+    "cues": [
+     159
+    ],
+    "text": "Không thể cứ ăn không của anh được."
+   },
+   {
+    "cues": [
+     160
+    ],
+    "text": "Ăn không với chẳng ăn không?"
+   },
+   {
+    "cues": [
+     161
+    ],
+    "text": "Chỉ thêm một đôi đũa."
+   },
+   {
+    "cues": [
+     162
+    ],
+    "text": "Đi rửa mặt."
+   },
+   {
+    "cues": [
+     163
+    ],
+    "text": "Mặt muội như mèo mướp ấy."
+   },
+   {
+    "cues": [
+     164
+    ],
+    "text": "Ăn cơm thôi."
+   },
+   {
+    "cues": [
+     165
+    ],
+    "text": "Bộ y phục muội sửa vừa vặn thật."
+   },
+   {
+    "cues": [
+     166
+    ],
+    "text": "Tay nghề khéo quá."
+   },
+   {
+    "cues": [
+     167
+    ],
+    "text": "Trước kia em biết chút ít."
+   },
+   {
+    "cues": [
+     168
+    ],
+    "text": "Giờ thì đã vụng về rồi."
+   },
+   {
+    "cues": [
+     169
+    ],
+    "text": "Tốt rồi?"
+   },
+   {
+    "cues": [
+     170
+    ],
+    "text": "Còn giỏi hơn bà Vương ở đầu thôn phía đông nhiều."
+   },
+   {
+    "cues": [
+     171
+    ],
+    "text": "Huynh mua ở chỗ người bán hàng rong."
+   },
+   {
+    "cues": [
+     172
+    ],
+    "text": "Anh mua thứ này làm gì?"
+   },
+   {
+    "cues": [
+     173
+    ],
+    "text": "Phí tiền quá."
+   },
+   {
+    "cues": [
+     174
+    ],
+    "text": "Không đắt đâu."
+   },
+   {
+    "cues": [
+     175
+    ],
+    "text": "Bông hoa này rất hợp với muội."
+   },
+   {
+    "cues": [
+     176
+    ],
+    "text": "Vài hôm nữa đi chợ trấn với huynh nhé."
+   },
+   {
+    "cues": [
+     177
+    ],
+    "text": "Được."
+   },
+   {
+    "cues": [
+     178
+    ],
+    "text": "Bán xong mấy tấm da."
+   },
+   {
+    "cues": [
+     179
+    ],
+    "text": "Huynh sẽ mua cho muội một tấm vải."
+   },
+   {
+    "cues": [
+     180
+    ],
+    "text": "May một bộ y phục mới. Y phục em đủ mặc rồi."
+   },
+   {
+    "cues": [
+     181
+    ],
+    "text": "Để em may cho anh."
+   },
+   {
+    "cues": [
+     182
+    ],
+    "text": "Áo anh vá ba lần rồi."
+   },
+   {
+    "cues": [
+     183
+    ],
+    "text": "Huynh là một người nhà nông."
+   },
+   {
+    "cues": [
+     184
+    ],
+    "text": "Mặc gì chẳng được."
+   },
+   {
+    "cues": [
+     185
+    ],
+    "text": "Không mặc cũng được?"
+   },
+   {
+    "cues": [
+     186
+    ],
+    "text": "Thế sao được?"
+   },
+   {
+    "cues": [
+     187
+    ],
+    "text": "Mau lên."
+   },
+   {
+    "cues": [
+     188
+    ],
+    "text": "Đi."
+   },
+   {
+    "cues": [
+     189
+    ],
+    "text": "Đi đi đi."
+   },
+   {
+    "cues": [
+     190
+    ],
+    "text": "Dừng lại!"
+   },
+   {
+    "cues": [
+     191
+    ],
+    "text": "Các ngươi làm gì vậy?"
+   },
+   {
+    "cues": [
+     192
+    ],
+    "text": "Nơi thôn hoang xó vắng này lại có một mỹ nhân như vậy."
+   },
+   {
+    "cues": [
+     193
+    ],
+    "text": "Phủ ta đang thiếu một người mài mực."
+   },
+   {
+    "cues": [
+     194
+    ],
+    "text": "Nha đầu này bổn thiếu gia muốn có."
+   },
+   {
+    "cues": [
+     195
+    ],
+    "text": "Đây là muội muội của ta!"
+   },
+   {
+    "cues": [
+     196
+    ],
+    "text": "Tự ngươi nói đi."
+   },
+   {
+    "cues": [
+     197
+    ],
+    "text": "Theo ta thì được."
+   },
+   {
+    "cues": [
+     198
+    ],
+    "text": "Ăn ngon mặc đẹp."
+   },
+   {
+    "cues": [
+     199
+    ],
+    "text": "Theo hắn thì cả đời ăn rau dại, củ hoang."
+   },
+   {
+    "cues": [
+     200
+    ],
+    "text": "Ngươi chọn đi."
+   },
+   {
+    "cues": [
+     201
+    ],
+    "text": "Nếu thiếp không chọn thì sao?"
+   },
+   {
+    "cues": [
+     202
+    ],
+    "text": "Đừng đụng nàng!"
+   },
+   {
+    "cues": [
+     203
+    ],
+    "text": "Đừng đụng vào nàng!"
+   },
+   {
+    "cues": [
+     204
+    ],
+    "text": "Hoắc nương!"
+   },
+   {
+    "cues": [
+     205
+    ],
+    "text": "Không khóc không náo."
+   },
+   {
+    "cues": [
+     206
+    ],
+    "text": "Ngươi quả thật rất bình tĩnh."
+   },
+   {
+    "cues": [
+     207
+    ],
+    "text": "Đã đến rồi."
+   },
+   {
+    "cues": [
+     208
+    ],
+    "text": "Khóc lóc làm loạn ích gì?"
+   },
+   {
+    "cues": [
+     209
+    ],
+    "text": "Hay!"
+   },
+   {
+    "cues": [
+     210
+    ],
+    "text": "Biết điều đấy."
+   },
+   {
+    "cues": [
+     211
+    ],
+    "text": "Ta thích."
+   },
+   {
+    "cues": [
+     212
+    ],
+    "text": "Thích là tốt rồi."
+   },
+   {
+    "cues": [
+     213
+    ],
+    "text": "Chỉ sợ lang quân mới được mấy ngày đã chán."
+   },
+   {
+    "cues": [
+     214
+    ],
+    "text": "Thú vị."
+   },
+   {
+    "cues": [
+     215
+    ],
+    "text": "Thú vị!"
+   },
+   {
+    "cues": [
+     216
+    ],
+    "text": "Cơm nước này cũng tạm được."
+   },
+   {
+    "cues": [
+     217
+    ],
+    "text": "Chỉ là thanh đạm quá."
+   },
+   {
+    "cues": [
+     218
+    ],
+    "text": "Trước đây thiếp vẫn lấy tổ yến súc miệng."
+   },
+   {
+    "cues": [
+     219
+    ],
+    "text": "Uống canh sâm nhuận họng."
+   },
+   {
+    "cues": [
+     220
+    ],
+    "text": "Đến chỗ lang quân."
+   },
+   {
+    "cues": [
+     221
+    ],
+    "text": "Lại như vào chùa hòa thượng vậy."
+   },
+   {
+    "cues": [
+     222
+    ],
+    "text": "Ha ha ha ha!"
+   },
+   {
+    "cues": [
+     223
+    ],
+    "text": "Lấy tổ yến súc miệng."
+   },
+   {
+    "cues": [
+     224
+    ],
+    "text": "Thật phô trương quá đấy!"
+   },
+   {
+    "cues": [
+     225
+    ],
+    "text": "Người đâu."
+   },
+   {
+    "cues": [
+     226
+    ],
+    "text": "Đến Xuân Phong lâu."
+   },
+   {
+    "cues": [
+     227
+    ],
+    "text": "Chọn món trứ danh ngon nhất."
+   },
+   {
+    "cues": [
+     228
+    ],
+    "text": "Mỗi món gói một phần mang về."
+   },
+   {
+    "cues": [
+     229
+    ],
+    "text": "Lang quân quả nhiên chu đáo."
+   },
+   {
+    "cues": [
+     230
+    ],
+    "text": "Thiếp đang nhàn rỗi, muốn làm chút nữ công."
+   },
+   {
+    "cues": [
+     231
+    ],
+    "text": "Lang quân đã bảo thiếp muốn gì cứ việc lên tiếng?"
+   },
+   {
+    "cues": [
+     232
+    ],
+    "text": "Chuẩn bị gấm Vân, lụa mềm thượng hạng cho thiếp."
+   },
+   {
+    "cues": [
+     233
+    ],
+    "text": "Cùng chỉ vàng, chỉ bạc."
+   },
+   {
+    "cues": [
+     234
+    ],
+    "text": "Làm nữ công?"
+   },
+   {
+    "cues": [
+     235
+    ],
+    "text": "Nàng thật nhàn nhã."
+   },
+   {
+    "cues": [
+     236
+    ],
+    "text": "Được."
+   },
+   {
+    "cues": [
+     237
+    ],
+    "text": "Đều theo nàng."
+   },
+   {
+    "cues": [
+     238
+    ],
+    "text": "Lát nữa ta sẽ sai người mang đến cho nàng."
+   },
+   {
+    "cues": [
+     239
+    ],
+    "text": "Phải là thứ tốt nhất."
+   },
+   {
+    "cues": [
+     240
+    ],
+    "text": "Đừng lấy hàng thứ phẩm đến qua mặt thiếp."
+   },
+   {
+    "cues": [
+     241
+    ],
+    "text": "Trong phủ chỉ có thứ ta chọn còn thừa."
+   },
+   {
+    "cues": [
+     242
+    ],
+    "text": "Không có thứ ta không dám cho."
+   },
+   {
+    "cues": [
+     243
+    ],
+    "text": "Nàng về phòng trước đi."
+   },
+   {
+    "cues": [
+     244
+    ],
+    "text": "Vậy công tử đừng quên điều đã hứa với thiếp."
+   },
+   {
+    "cues": [
+     245
+    ],
+    "text": "Không quên được đâu."
+   },
+   {
+    "cues": [
+     246
+    ],
+    "text": "Huyện lệnh đang điều tra vụ dân nữ ở chợ."
+   },
+   {
+    "cues": [
+     247
+    ],
+    "text": "Huyện úy đã nhắn lời."
+   },
+   {
+    "cues": [
+     248
+    ],
+    "text": "Hỏi phủ chúng ta có phải đã cướp một dân nữ không."
+   },
+   {
+    "cues": [
+     249
+    ],
+    "text": "Một tên quan thất phẩm bé tí mà cũng dám vuốt râu hùm!"
+   },
+   {
+    "cues": [
+     250
+    ],
+    "text": "Ngươi bảo Vương sư gia gửi lời đến tri phủ."
+   },
+   {
+    "cues": [
+     251
+    ],
+    "text": "Bao năm qua nữ nhân và bạc ta dâng lên đâu phải cho không."
+   },
+   {
+    "cues": [
+     252
+    ],
+    "text": "Lại phái người đến Hắc Phong trại."
+   },
+   {
+    "cues": [
+     253
+    ],
+    "text": "Bảo bọn chúng dạo này hãy cảnh giác."
+   },
+   {
+    "cues": [
+     254
+    ],
+    "text": "Mau xử lý con nha đầu đó. Bọn chúng muốn tìm người."
+   },
+   {
+    "cues": [
+     255
+    ],
+    "text": "Vậy thì đừng để chúng tìm thấy."
+   },
+   {
+    "cues": [
+     256
+    ],
+    "text": "Ưm, ưm!"
+   },
+   {
+    "cues": [
+     257
+    ],
+    "text": "Ưm, ưm, ưm!"
+   },
+   {
+    "cues": [
+     258
+    ],
+    "text": "Liễu Kim Hổ!"
+   },
+   {
+    "cues": [
+     259
+    ],
+    "text": "Ngươi xông vào nhà dân."
+   },
+   {
+    "cues": [
+     260
+    ],
+    "text": "Cưỡng."
+   },
+   {
+    "cues": [
+     261
+    ],
+    "text": "Bắt cô gái họ Lương."
+   },
+   {
+    "cues": [
+     262
+    ],
+    "text": "Trong mắt còn có vương pháp không?"
+   },
+   {
+    "cues": [
+     263
+    ],
+    "text": "Cha ta có công danh."
+   },
+   {
+    "cues": [
+     264
+    ],
+    "text": "Nếu hôm nay ngươi không thả ta."
+   },
+   {
+    "cues": [
+     265
+    ],
+    "text": "Ngày mai cha sẽ đến nha môn đánh trống kêu oan!"
+   },
+   {
+    "cues": [
+     266
+    ],
+    "text": "Cha ngươi?"
+   },
+   {
+    "cues": [
+     267
+    ],
+    "text": "Cha ngươi là tú tài thì đã sao?"
+   },
+   {
+    "cues": [
+     268
+    ],
+    "text": "Tỷ tỷ ta còn là thiếp của tri phủ."
+   },
+   {
+    "cues": [
+     269
+    ],
+    "text": "Thiếu nợ trả tiền là lẽ trời."
+   },
+   {
+    "cues": [
+     270
+    ],
+    "text": "Lão nợ ta năm mươi lượng."
+   },
+   {
+    "cues": [
+     271
+    ],
+    "text": "Đã sớm cầm cố ngươi cho ta."
+   },
+   {
+    "cues": [
+     272
+    ],
+    "text": "Nếu không phải ngươi ép cha ta đến sòng bạc đánh cược."
+   },
+   {
+    "cues": [
+     273
+    ],
+    "text": "Sao cha ta lại nợ tiền ngươi được?"
+   },
+   {
+    "cues": [
+     274
+    ],
+    "text": "Miệng lưỡi sắc bén lắm!"
+   },
+   {
+    "cues": [
+     275
+    ],
+    "text": "Mới đọc được vài ngày sách tưởng mình ghê gớm rồi. Lôi vào phòng củi."
+   },
+   {
+    "cues": [
+     276
+    ],
+    "text": "Cứ chống cự đi."
+   },
+   {
+    "cues": [
+     277
+    ],
+    "text": "Hoắc nhi!"
+   },
+   {
+    "cues": [
+     278
+    ],
+    "text": "Trò vui này có hay không?"
+   },
+   {
+    "cues": [
+     279
+    ],
+    "text": "Hay."
+   },
+   {
+    "cues": [
+     280
+    ],
+    "text": "Ngươi có thể đi theo."
+   },
+   {
+    "cues": [
+     281
+    ],
+    "text": "Ta không?"
+   },
+   {
+    "cues": [
+     282
+    ],
+    "text": "Được thôi, ngươi."
+   },
+   {
+    "cues": [
+     283
+    ],
+    "text": "Có thể đi theo ta không?"
+   },
+   {
+    "cues": [
+     284
+    ],
+    "text": "Ta..."
+   },
+   {
+    "cues": [
+     285
+    ],
+    "text": "Được thôi."
+   },
+   {
+    "cues": [
+     286
+    ],
+    "text": "Vội gì chứ?"
+   },
+   {
+    "cues": [
+     287
+    ],
+    "text": "Chiêng còn chưa."
+   },
+   {
+    "cues": [
+     288
+    ],
+    "text": "Đánh mà."
+   },
+   {
+    "cues": [
+     289
+    ],
+    "text": "Đêm hôm không ngủ."
+   },
+   {
+    "cues": [
+     290
+    ],
+    "text": "Thêu gì nữa?"
+   },
+   {
+    "cues": [
+     291
+    ],
+    "text": "Lại đây."
+   },
+   {
+    "cues": [
+     292
+    ],
+    "text": "Hôm nay lang quân uy phong thật đấy."
+   },
+   {
+    "cues": [
+     293
+    ],
+    "text": "Con nhóc miệng còn hôi sữa dám giục ta."
+   },
+   {
+    "cues": [
+     294
+    ],
+    "text": "Nếu ta không lột áo ả."
+   },
+   {
+    "cues": [
+     295
+    ],
+    "text": "Thì chữ Liễu ta viết ngược lại."
+   },
+   {
+    "cues": [
+     296
+    ],
+    "text": "Lang quân không sợ cha ả đến tìm sao?"
+   },
+   {
+    "cues": [
+     297
+    ],
+    "text": "Thiếp nghe nói cha ả là tú tài đấy."
+   },
+   {
+    "cues": [
+     298
+    ],
+    "text": "Cha ả là tú tài thì đã sao?"
+   },
+   {
+    "cues": [
+     299
+    ],
+    "text": "Nợ tiền ta thì phải đem con gái gán nợ."
+   },
+   {
+    "cues": [
+     300
+    ],
+    "text": "Cha nàng chết rồi."
+   },
+   {
+    "cues": [
+     301
+    ],
+    "text": "Lang quân có biết mấy đêm nay trong sân nhà chàng luôn có người khóc không?"
+   },
+   {
+    "cues": [
+     302
+    ],
+    "text": "Ai dám khóc trước mặt ta?"
+   },
+   {
+    "cues": [
+     303
+    ],
+    "text": "Cũng phải."
+   },
+   {
+    "cues": [
+     304
+    ],
+    "text": "Những kẻ dám khóc chẳng biết đã bị hại đi đâu rồi."
+   },
+   {
+    "cues": [
+     305
+    ],
+    "text": "Nàng muốn nói gì?"
+   },
+   {
+    "cues": [
+     306
+    ],
+    "text": "Đời này hai chữ công đạo đã sớm bị vứt cho chó ăn rồi. Lang quân chẳng qua nhờ tỷ tỷ được tri phủ sủng ái."
+   },
+   {
+    "cues": [
+     307
+    ],
+    "text": "Mà dám tác oai tác phúc trong huyện thành này."
+   },
+   {
+    "cues": [
+     308
+    ],
+    "text": "Cô gái nhà họ Lương nói cướp là cướp."
+   },
+   {
+    "cues": [
+     309
+    ],
+    "text": "Tú tài có công danh nói giết là giết."
+   },
+   {
+    "cues": [
+     310
+    ],
+    "text": "Ngươi cũng dám..."
+   },
+   {
+    "cues": [
+     311
+    ],
+    "text": "Trong Liễu phủ này chôn bao nhiêu hài cốt oan khuất?"
+   },
+   {
+    "cues": [
+     312
+    ],
+    "text": "Lang quân đêm đêm ngủ trên đầu họ."
+   },
+   {
+    "cues": [
+     313
+    ],
+    "text": "Mà không thấy lạnh sống lưng sao?"
+   },
+   {
+    "cues": [
+     314
+    ],
+    "text": "Ngươi là thứ gì?"
+   },
+   {
+    "cues": [
+     315
+    ],
+    "text": "Liễu Kim Hổ."
+   },
+   {
+    "cues": [
+     316
+    ],
+    "text": "Hãy nhìn cho kỹ."
+   },
+   {
+    "cues": [
+     317
+    ],
+    "text": "Trong phòng này ai là người, ai là quỷ?"
+   },
+   {
+    "cues": [
+     318
+    ],
+    "text": "Đừng lại đây!"
+   },
+   {
+    "cues": [
+     319
+    ],
+    "text": "Ta đã giết được các ngươi một lần."
+   },
+   {
+    "cues": [
+     320
+    ],
+    "text": "Thì cũng có thể giết các ngươi lần thứ hai."
+   },
+   {
+    "cues": [
+     321
+    ],
+    "text": "Ta mơ xuyên qua màn xanh mịt mùng rực rỡ."
+   },
+   {
+    "cues": [
+     322
+    ],
+    "text": "Tình cười cuồng dại, sương giăng, ngóng trông mãi."
+   },
+   {
+    "cues": [
+     323
+    ],
+    "text": "Tinh thần giữa mùa đông giá lạnh."
+   }
+  ],
+  "playback": {
+   "voice": "__clone__",
+   "style": "tu_nhien",
+   "voices": {
+    "S1": "__clone__",
+    "S2": "__clone__",
+    "S4": "__clone__",
+    "S3": "__clone__",
+    "S5": "__clone__"
+   },
+   "max_speed": 2.0,
+   "offset": 0.0
+  },
+  "token": "b0022cf633eefb8243730cbb70f5611432b4a1b87d7b01732f903f15d9c99b24"
+ }
+}

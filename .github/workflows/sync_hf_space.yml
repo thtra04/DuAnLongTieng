@@ -21,6 +21,7 @@ jobs:
         run: |
           mkdir -p /tmp/space
           cp -r backend frontend training Dockerfile .dockerignore pyproject.toml uv.lock run.py /tmp/space/
+          mkdir -p /tmp/space/deploy/seed/jobs && cp -r deploy/seed/jobs/. /tmp/space/deploy/seed/jobs/ || true
           cp deploy/huggingface/README_space.md /tmp/space/README.md
           cd /tmp/space
           find . -type d -name __pycache__ -prune -exec rm -rf {} +

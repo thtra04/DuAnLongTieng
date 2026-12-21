@@ -1,0 +1,423 @@
+{
+ "video_path": "D:\\B-KIEMTIEN\\0002 FILM+VIDEO\\tool_video\\data\\jobs\\2553006f5fe6\\source\\2.mp4",
+ "video_name": "2.mp4",
+ "info": {
+  "duration": 84.494,
+  "width": 1920,
+  "height": 1080,
+  "has_audio": true,
+  "fps": 29.97
+ },
+ "source_lang": "ja",
+ "target_lang": "vi",
+ "cues": [
+  {
+   "start": 0.0,
+   "end": 1.42,
+   "text": "長周期地震動の情報です。",
+   "text2": "Sau đây là thông tin về rung lắc địa chấn chu kỳ dài.",
+   "speaker": "S1",
+   "segment": 0
+  },
+  {
+   "start": 2.176,
+   "end": 6.76,
+   "text": "階級2を熊本地方と熊本・天草・足北で観測しています。",
+   "text2": "Đã ghi nhận rung lắc địa chấn chu kỳ dài cấp 2 tại khu vực Kumamoto và khu vực Amakusa, Ashikita thuộc tỉnh Kumamoto.",
+   "speaker": "S1",
+   "segment": 1
+  },
+  {
+   "start": 7.488,
+   "end": 11.32,
+   "text": "長周期地震動階級1を観測したのは熊本県の熊、",
+   "text2": "Rung lắc địa chấn chu kỳ dài cấp 1 được ghi nhận tại Kuma thuộc tỉnh Kumamoto",
+   "speaker": "S1",
+   "segment": 2
+  },
+  {
+   "start": 11.4,
+   "end": 13.5,
+   "text": "そして宮崎南部山沿いです。",
+   "text2": "và vùng núi phía nam tỉnh Miyazaki.",
+   "speaker": "S1",
+   "segment": 2
+  },
+  {
+   "start": 15.84,
+   "end": 18.68,
+   "text": "午前2時22分ごろ、地震がありました。",
+   "text2": "Khoảng 2 giờ 22 phút sáng đã xảy ra một trận động đất.",
+   "speaker": "S1",
+   "segment": 3
+  },
+  {
+   "start": 19.04,
+   "end": 22.94,
+   "text": "熊本県の水俣市、足北町、津波町、",
+   "text2": "Trận động đất được ghi nhận với cường độ địa chấn 5 yếu tại thành phố Minamata, thị trấn Ashikita, thị trấn Tsunami,",
+   "speaker": "S1",
+   "segment": 4
+  },
+  {
+   "start": 23.584,
+   "end": 28.008,
+   "text": "熊村・朝霧町で震度5弱を観測する地震がありました。",
+   "text2": "làng Kuma và thị trấn Asagiri thuộc tỉnh Kumamoto.",
+   "speaker": "S1",
+   "segment": 5
+  },
+  {
+   "start": 28.608,
+   "end": 31.228,
+   "text": "この地震による津波の心配はありません。",
+   "text2": "Không có nguy cơ sóng thần do trận động đất này.",
+   "speaker": "S1",
+   "segment": 6
+  },
+  {
+   "start": 31.948,
+   "end": 34.108,
+   "text": "地震による津波の心配はあり",
+   "text2": "Về nguy cơ sóng thần do động đất...",
+   "speaker": "S1",
+   "segment": 7
+  },
+  {
+   "start": 34.288,
+   "end": 37.028,
+   "text": "こちらは長周期地震動の情報です。",
+   "text2": "Sau đây là thông tin về rung lắc địa chấn chu kỳ dài.",
+   "speaker": "S1",
+   "segment": 8
+  },
+  {
+   "start": 37.408,
+   "end": 41.848,
+   "text": "長周期地震動階級2を観測した地域は熊本地方、",
+   "text2": "Các khu vực ghi nhận rung lắc địa chấn chu kỳ dài cấp 2 là khu vực Kumamoto",
+   "speaker": "S1",
+   "segment": 9
+  },
+  {
+   "start": 42.148,
+   "end": 44.388,
+   "text": "熊本・天草・足北です。",
+   "text2": "và khu vực Amakusa, Ashikita thuộc tỉnh Kumamoto.",
+   "speaker": "S1",
+   "segment": 9
+  },
+  {
+   "start": 45.088,
+   "end": 49.02,
+   "text": "長周期地震動階級2は室内で大きな揺れを感じ、",
+   "text2": "Ở cấp 2, người trong nhà cảm thấy rung lắc mạnh,",
+   "speaker": "S1",
+   "segment": 10
+  },
+  {
+   "start": 49.18,
+   "end": 51.48,
+   "text": "物につかまりたいと感じるような揺れです。",
+   "text2": "đến mức muốn bám vào đồ vật.",
+   "speaker": "S1",
+   "segment": 10
+  },
+  {
+   "start": 51.7,
+   "end": 55.8,
+   "text": "物につかまらないと歩くことが難しいなど行動に支障を感じる",
+   "text2": "Rung lắc địa chấn chu kỳ dài cấp 2 gây trở ngại cho hoạt động,",
+   "speaker": "S1",
+   "segment": 10
+  },
+  {
+   "start": 55.84,
+   "end": 58.94,
+   "text": "のが長周期地震動階級2となっています。",
+   "text2": "chẳng hạn khó đi lại nếu không bám vào đồ vật.",
+   "speaker": "S1",
+   "segment": 10
+  },
+  {
+   "start": 60.128,
+   "end": 62.5,
+   "text": "キャスター付きの物がわずかに動く、",
+   "text2": "Đồ vật có bánh xe có thể xê dịch nhẹ,",
+   "speaker": "S1",
+   "segment": 11
+  },
+  {
+   "start": 62.6,
+   "end": 68.78,
+   "text": "そして棚にある食器類、本棚の本が落ちることもあります。",
+   "text2": "bát đĩa trên kệ và sách trên giá cũng có thể rơi xuống.",
+   "speaker": "S1",
+   "segment": 11
+  },
+  {
+   "start": 70.272,
+   "end": 75.812,
+   "text": "長周期地震動階級2、熊本地方と熊本・天草・足北地方に観測",
+   "text2": "Rung lắc địa chấn chu kỳ dài cấp 2 đã được ghi nhận tại khu vực Kumamoto",
+   "speaker": "S1",
+   "segment": 12
+  },
+  {
+   "start": 75.852,
+   "end": 76.552,
+   "text": "されています。",
+   "text2": "và khu vực Amakusa, Ashikita thuộc tỉnh Kumamoto.",
+   "speaker": "S1",
+   "segment": 12
+  },
+  {
+   "start": 77.28,
+   "end": 80.832,
+   "text": "また、長周期地震動階級1を熊本県の熊、",
+   "text2": "Ngoài ra, rung lắc địa chấn chu kỳ dài cấp 1 được ghi nhận tại Kuma thuộc tỉnh Kumamoto",
+   "speaker": "S1",
+   "segment": 13
+  },
+  {
+   "start": 80.912,
+   "end": 83.772,
+   "text": "宮崎、南部山沿いで観測しています。",
+   "text2": "và vùng núi phía nam tỉnh Miyazaki.",
+   "speaker": "S1",
+   "segment": 13
+  }
+ ],
+ "speakers": [
+  {
+   "id": "S1",
+   "lines": 22,
+   "seconds": 71.9,
+   "first_line": 1,
+   "sample": "長周期地震動の情報です。",
+   "gender": "M",
+   "f0": 145.5,
+   "age": "A",
+   "voice": "Xuân Vĩnh",
+   "name": "Nam 1"
+  }
+ ],
+ "speech_gaps": [],
+ "budget": {
+  "groups": 15,
+  "over_before": 3,
+  "over_after": 3,
+  "passes": 1,
+  "tightened": 0,
+  "model_trained": true,
+  "unresolved": [
+   {
+    "lines": "1",
+    "over_s": 0.736,
+    "budget_s": 2.328,
+    "predicted_s": 3.064,
+    "text": "Sau đây là thông tin về rung lắc địa chấn chu kỳ dài."
+   },
+   {
+    "lines": "2",
+    "over_s": 1.806,
+    "budget_s": 6.221,
+    "predicted_s": 8.027,
+    "text": "Đã ghi nhận rung lắc địa chấn chu kỳ dài cấp 2 tại khu vực K"
+   },
+   {
+    "lines": "6",
+    "over_s": 2.214,
+    "budget_s": 5.4,
+    "predicted_s": 7.614,
+    "text": "Trận động đất được ghi nhận với cường độ địa chấn 5 yếu tại "
+   }
+  ]
+ },
+ "hardsub": {
+  "found": false,
+  "score": 0.206,
+  "reason": "Không thấy phụ đề nung sẵn trong hình.",
+  "frames": 22
+ },
+ "cfg": {
+  "source_type": "url",
+  "media_id": null,
+  "url": "https://www.youtube.com/watch?v=PpFzwYfr_ug",
+  "part": null,
+  "film_id": "41e0f006",
+  "episode_no": 1,
+  "series_name": "【速報】熊本地方  熊本天草芦北で長周期地震動・階級2を観測",
+  "series_total": 1,
+  "sub_mode": "auto",
+  "source_lang": "ja",
+  "target_lang": "vi",
+  "translate": true,
+  "engine": "openai",
+  "ai_model": "gpt-6.2-sol",
+  "ai_base_url": "https://api.xpiki.com/v1",
+  "context_note": "bản tin khẩn tiếng Nhật về động đất",
+  "translation_mode": "natural",
+  "glossary": "",
+  "auto_context": true,
+  "budget_loop": true,
+  "asr_model": "medium",
+  "device": "auto",
+  "vad": false,
+  "auto_fix": true,
+  "use_burned_subs": false,
+  "prompt": "",
+  "max_chars": 84,
+  "gender_split": true,
+  "separate_first": true,
+  "diarize": false
+ },
+ "dub_review": {
+  "revision": "7b740659774f350f79a0d995f0e0918fd0ca7b3e935a96af755122471bc86be9",
+  "shorten": true,
+  "units": [
+   {
+    "cues": [
+     0
+    ],
+    "text": "Sau đây là thông tin về rung lắc địa chấn chu kỳ dài."
+   },
+   {
+    "cues": [
+     1
+    ],
+    "text": "Đã ghi nhận rung lắc địa chấn chu kỳ dài cấp 2 tại khu vực Kumamoto và khu vực Amakusa, Ashikita thuộc tỉnh Kumamoto."
+   },
+   {
+    "cues": [
+     2
+    ],
+    "text": "Rung lắc địa chấn chu kỳ dài cấp 1 được ghi nhận tại Kuma thuộc tỉnh Kumamoto,"
+   },
+   {
+    "cues": [
+     3
+    ],
+    "text": "Và vùng núi phía nam tỉnh Miyazaki."
+   },
+   {
+    "cues": [
+     4
+    ],
+    "text": "Khoảng 2 giờ 22 phút sáng đã xảy ra một trận động đất."
+   },
+   {
+    "cues": [
+     5
+    ],
+    "text": "Trận động đất được ghi nhận với cường độ địa chấn 5 yếu tại thành phố Minamata, thị trấn Ashikita, thị trấn Tsunami."
+   },
+   {
+    "cues": [
+     6
+    ],
+    "text": "Làng Kuma và thị trấn Asagiri thuộc tỉnh Kumamoto."
+   },
+   {
+    "cues": [
+     7
+    ],
+    "text": "Không có nguy cơ sóng thần do trận động đất này."
+   },
+   {
+    "cues": [
+     8
+    ],
+    "text": "Về nguy cơ sóng thần do động đất..."
+   },
+   {
+    "cues": [
+     9
+    ],
+    "text": "Sau đây là thông tin về rung lắc địa chấn chu kỳ dài."
+   },
+   {
+    "cues": [
+     10
+    ],
+    "text": "Các khu vực ghi nhận rung lắc địa chấn chu kỳ dài cấp 2 là khu vực Kumamoto,"
+   },
+   {
+    "cues": [
+     11
+    ],
+    "text": "Và khu vực Amakusa, Ashikita thuộc tỉnh Kumamoto."
+   },
+   {
+    "cues": [
+     12
+    ],
+    "text": "Ở cấp 2, người trong nhà cảm thấy rung lắc mạnh,"
+   },
+   {
+    "cues": [
+     13
+    ],
+    "text": "Đến mức muốn bám vào đồ vật."
+   },
+   {
+    "cues": [
+     14
+    ],
+    "text": "Rung lắc địa chấn chu kỳ dài cấp 2 gây trở ngại cho hoạt động,"
+   },
+   {
+    "cues": [
+     15
+    ],
+    "text": "Chẳng hạn khó đi lại nếu không bám vào đồ vật."
+   },
+   {
+    "cues": [
+     16
+    ],
+    "text": "Đồ vật có bánh xe có thể xê dịch nhẹ,"
+   },
+   {
+    "cues": [
+     17
+    ],
+    "text": "Bát đĩa trên kệ và sách trên giá cũng có thể rơi xuống."
+   },
+   {
+    "cues": [
+     18
+    ],
+    "text": "Rung lắc địa chấn chu kỳ dài cấp 2 đã được ghi nhận tại khu vực Kumamoto,"
+   },
+   {
+    "cues": [
+     19
+    ],
+    "text": "Và khu vực Amakusa, Ashikita thuộc tỉnh Kumamoto."
+   },
+   {
+    "cues": [
+     20
+    ],
+    "text": "Ngoài ra, rung lắc địa chấn chu kỳ dài cấp 1 được ghi nhận tại Kuma thuộc tỉnh Kumamoto,"
+   },
+   {
+    "cues": [
+     21
+    ],
+    "text": "Và vùng núi phía nam tỉnh Miyazaki."
+   }
+  ],
+  "playback": {
+   "voice": "__clone__",
+   "style": "tu_nhien",
+   "voices": {
+    "S1": "__clone__"
+   },
+   "max_speed": 2.0,
+   "offset": 0.0
+  },
+  "token": "9b8e2530c0a76b224553de65dceeb3c57b52fb6e20b4fce7845c98fcf1012468"
+ }
+}
