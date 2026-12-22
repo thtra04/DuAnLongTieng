@@ -420,10 +420,54 @@ def _ytdlp_proxies() -> list[str]:
     return out
 
 
+_BAD_PROXIES: dict[str, float] = {}
+_PARTS_CACHE: dict[tuple[str, int], tuple[float, dict]] = {}
+_YT_SINGLE_RE = re.compile(
+    r"^https?://(?:(?:www|m)\.)?(?:youtube\.com/(?:watch\?[^\s#]*\bv=[A-Za-z0-9_-]{6,}|shorts/[A-Za-z0-9_-]{6,})|youtu\.be/[A-Za-z0-9_-]{6,})",
+    re.I,
+)
+
+
+def _mark_proxy_bad(proxy: str | None) -> None:
+    if not proxy:
+        return
+    import time
+    with _PROXY_LOCK:
+        _BAD_PROXIES[proxy] = time.monotonic() + 300.0
+
+
+def _youtube_oembed_single(url: str) -> dict | None:
+    """Đường nhanh (< 0,5s) cho link YouTube đơn lẻ (không phải playlist):
+    dùng oEmbed công khai của YouTube, không phải chạy yt-dlp giải mã JS."""
+    if not _YT_SINGLE_RE.match(url) or re.search(r"[?&]list=", url):
+        return None
+    import urllib.parse
+    import urllib.request
+
+    api_url = "https://www.youtube.com/oembed?format=json&url=" + urllib.parse.quote(url, safe="")
+    req = urllib.request.Request(api_url, headers={"User-Agent": "Mozilla/5.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            data = json.loads(resp.read().decode("utf-8", "replace"))
+    except Exception:  # noqa: BLE001 — fallback sang yt-dlp nếu lỗi mạng/oEmbed
+        return None
+    title = (data.get("title") or "").strip()
+    if not title:
+        return None
+    return {
+        "multi": False,
+        "title": title,
+        "count": 1,
+        "truncated": False,
+        "duration": 0.0,
+        "parts": [],
+    }
+
+
 def _proxy_candidates(max_tries: int | None = None) -> list[str | None]:
     """Trả danh sách proxy xoay vòng (tối đa ``VSUB_YTDLP_PROXY_TRIES``, mặc định 5).
 
-    Không cấu hình proxy thì trả ``[None]`` để chạy thẳng như cũ.
+    Ưu tiên proxy chưa bị đánh dấu lỗi gần đây; không cấu hình proxy thì trả ``[None]``.
     """
     proxies = _ytdlp_proxies()
     if not proxies:
@@ -433,12 +477,16 @@ def _proxy_candidates(max_tries: int | None = None) -> list[str | None]:
             max_tries = int(os.environ.get("VSUB_YTDLP_PROXY_TRIES", "5"))
         except ValueError:
             max_tries = 5
-    limit = max(1, min(max_tries, len(proxies)))
-    global _PROXY_INDEX
+    import time
+    now = time.monotonic()
     with _PROXY_LOCK:
-        start = _PROXY_INDEX % len(proxies)
-        _PROXY_INDEX = (start + 1) % len(proxies)
-    return [proxies[(start + i) % len(proxies)] for i in range(limit)]
+        healthy = [p for p in proxies if _BAD_PROXIES.get(p, 0.0) <= now]
+        pool = healthy if healthy else proxies
+        limit = max(1, min(max_tries, len(pool)))
+        global _PROXY_INDEX
+        start = _PROXY_INDEX % len(pool)
+        _PROXY_INDEX = (start + 1) % len(pool)
+    return [pool[(start + i) % len(pool)] for i in range(limit)]
 
 
 def _mask_proxy(proxy: str | None) -> str:
@@ -467,23 +515,35 @@ def list_parts(url: str, limit: int = 500) -> dict:
         {"multi": True, "title": "...", "count": 5, "truncated": False,
          "parts": [{"index": 1, "title": "P-1", "duration": 2898.0}, ...]}
     """
+    import time
     import yt_dlp
+
+    cache_key = (url.strip(), int(limit))
+    cached = _PARTS_CACHE.get(cache_key)
+    if cached and cached[0] > time.monotonic():
+        return dict(cached[1])
+
+    # Video YouTube đơn lẻ: oEmbed trả tiêu đề trong ~0,3s thay vì chạy yt-dlp nặng trên CPU cloud
+    fast = _youtube_oembed_single(url.strip())
+    if fast is not None:
+        _PARTS_CACHE[cache_key] = (time.monotonic() + 600.0, fast)
+        return dict(fast)
 
     info = None
     last_exc: Exception | None = None
-    for proxy in _proxy_candidates():
+    for proxy in _proxy_candidates(max_tries=3):
         opts = {
             "quiet": True,
             "no_warnings": True,
             "noprogress": True,
             "noplaylist": False,          # phải cho phép playlist mới thấy các phần
-            "extract_flat": "in_playlist",  # không giải từng phần -> nhanh
+            "extract_flat": True,         # bỏ giải mã format/JS -> nhanh gấp nhiều lần
             "skip_download": True,
-            "retries": 2 if proxy else 3,
+            "retries": 0 if proxy else 2,
+            "socket_timeout": 8 if proxy else 12,
         }
         if proxy:
             opts["proxy"] = proxy
-            opts["socket_timeout"] = 15
         try:
             with yt_dlp.YoutubeDL(opts) as ydl:
                 info = ydl.extract_info(url, download=False)
@@ -491,9 +551,12 @@ def list_parts(url: str, limit: int = 500) -> dict:
             break
         except yt_dlp.utils.YoutubeDLError as exc:
             last_exc = exc
+            _mark_proxy_bad(proxy)
             if _bili_blocked(url, exc):
                 try:
-                    return _bili_list_parts(url, limit)
+                    res = _bili_list_parts(url, limit)
+                    _PARTS_CACHE[cache_key] = (time.monotonic() + 600.0, res)
+                    return res
                 except Exception:  # noqa: BLE001 — API cũng hỏng thì báo lỗi gốc, dễ hiểu hơn
                     pass
     if last_exc is not None:
@@ -504,7 +567,7 @@ def list_parts(url: str, limit: int = 500) -> dict:
 
     entries = info.get("entries")
     if entries is None:  # link trỏ tới đúng một video
-        return {
+        res = {
             "multi": False,
             "title": info.get("title") or "",
             "count": 1,
@@ -512,6 +575,8 @@ def list_parts(url: str, limit: int = 500) -> dict:
             "duration": float(info.get("duration") or 0.0),
             "parts": [],
         }
+        _PARTS_CACHE[cache_key] = (time.monotonic() + 600.0, res)
+        return res
 
     entries = [e for e in list(entries) if e]
     total = info.get("playlist_count") or len(entries)
