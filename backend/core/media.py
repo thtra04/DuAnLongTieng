@@ -541,6 +541,7 @@ def list_parts(url: str, limit: int = 500) -> dict:
             "skip_download": True,
             "retries": 0 if proxy else 2,
             "socket_timeout": 8 if proxy else 12,
+            "extractor_args": {"youtube": {"player_client": ["android_vr", "web"]}},
         }
         if proxy:
             opts["proxy"] = proxy
@@ -1042,6 +1043,7 @@ def download_url(
         "windowsfilenames": True,
         "concurrent_fragment_downloads": 4,
         "retries": 5,
+        "extractor_args": {"youtube": {"player_client": ["android_vr", "web"]}},
     }
     if part:
         opts["playlist_items"] = str(part)
