@@ -437,21 +437,47 @@ def _mark_proxy_bad(proxy: str | None) -> None:
 
 
 def _youtube_oembed_single(url: str) -> dict | None:
-    """Đường nhanh (< 0,5s) cho link YouTube đơn lẻ (không phải playlist):
-    dùng oEmbed công khai của YouTube, không phải chạy yt-dlp giải mã JS."""
+    """Đường nhanh (< 1s) cho link YouTube đơn lẻ (không phải playlist):
+    thử oEmbed công khai trước; nếu video tắt nhúng (HTTP 401) thì đọc thẻ tiêu đề từ trang HTML."""
     if not _YT_SINGLE_RE.match(url) or re.search(r"[?&]list=", url):
         return None
+    import html as html_mod
     import urllib.parse
     import urllib.request
 
+    title = ""
     api_url = "https://www.youtube.com/oembed?format=json&url=" + urllib.parse.quote(url, safe="")
     req = urllib.request.Request(api_url, headers={"User-Agent": "Mozilla/5.0"})
     try:
         with urllib.request.urlopen(req, timeout=5) as resp:
             data = json.loads(resp.read().decode("utf-8", "replace"))
-    except Exception:  # noqa: BLE001 — fallback sang yt-dlp nếu lỗi mạng/oEmbed
-        return None
-    title = (data.get("title") or "").strip()
+        title = (data.get("title") or "").strip()
+    except Exception:  # noqa: BLE001 — video tắt nhúng (401) hoặc lỗi oEmbed
+        pass
+
+    if not title:
+        page_req = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                              "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+                "Accept-Language": "vi,en;q=0.9",
+            },
+        )
+        try:
+            with urllib.request.urlopen(page_req, timeout=6) as resp:
+                chunk = resp.read(250_000).decode("utf-8", "replace")
+            m = (re.search(r'<meta\s+name="title"\s+content="([^"]+)"', chunk)
+                 or re.search(r'<meta\s+property="og:title"\s+content="([^"]+)"', chunk)
+                 or re.search(r"<title>([^<]+)</title>", chunk))
+            if m:
+                cand = html_mod.unescape(m.group(1)).strip()
+                cand = re.sub(r"\s*-\s*YouTube\s*$", "", cand).strip()
+                if cand and cand.lower() != "youtube":
+                    title = cand
+        except Exception:  # noqa: BLE001 — fallback sang yt-dlp
+            return None
+
     if not title:
         return None
     return {
