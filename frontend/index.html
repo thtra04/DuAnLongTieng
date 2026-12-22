@@ -115,7 +115,10 @@
   <form id="accessForm" class="access-form" method="post">
     <div class="access-tools">
       <span class="access-kicker">TÀI KHOẢN STUDIO</span>
-      <button class="btn sm ghost" data-appearance-open type="button" aria-haspopup="dialog" aria-controls="appearancePanel"><svg class="i" aria-hidden="true"><use href="#i-palette"/></svg> Giao diện</button>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="btn sm ghost" data-lang-toggle data-no-i18n type="button" title="Switch to English (Tiếng Anh)">VI / EN</button>
+        <button class="btn sm ghost" data-appearance-open type="button" aria-haspopup="dialog" aria-controls="appearancePanel"><svg class="i" aria-hidden="true"><use href="#i-palette"/></svg> Giao diện</button>
+      </div>
     </div>
     <h2 id="accessTitle">Đăng nhập</h2>
     <p class="hint">Đăng nhập để mở thư viện của bạn. Dự án của người khác chỉ hiện khi bạn được mời.</p>
@@ -147,6 +150,7 @@
       </div>
       <a class="btn sm ghost" href="#teams">Nhóm của tôi</a>
       <a class="btn sm ghost hide" href="#admin" data-admin-link>Quản trị</a>
+      <button class="btn sm ghost" data-lang-toggle data-no-i18n type="button" title="Switch to English (Tiếng Anh)">VI / EN</button>
       <button class="btn sm ghost" data-appearance-open type="button" aria-haspopup="dialog" aria-controls="appearancePanel"><svg class="i" aria-hidden="true"><use href="#i-palette"/></svg> Giao diện</button>
       <button class="btn sm ghost" type="button" data-sign-out title="Đăng xuất khỏi thiết bị này"><svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg> Đăng xuất</button>
     </div>
@@ -1117,6 +1121,7 @@
       <figcaption><span id="lookName"></span><span class="look-inks" aria-hidden="true"></span></figcaption>
     </figure>
     <div class="look-controls">
+      <label class="field"><span>Ngôn ngữ giao diện</span><select id="lookLang" data-no-i18n><option value="vi">Tiếng Việt</option><option value="en">English</option></select></label>
       <label class="field"><span>Bảng màu</span><select id="lookTheme"></select></label>
       <div class="look-accent">
         <label for="accentPick">Màu nhấn</label>
@@ -1143,6 +1148,7 @@
 <script src="/js/core.js"></script>
 <script src="/js/sync.js"></script>
 <script src="/js/theme.js"></script>
+<script src="/js/i18n.js"></script>
 <script src="/js/boot.js"></script>
 <script src="/js/covers.js"></script>
 <script src="/js/films.js"></script>
