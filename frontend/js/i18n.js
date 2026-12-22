@@ -385,12 +385,15 @@
 
     // Các nhãn động từ JS (films.js, boot.js, editor.js, dubbing.js, crew.js, export.js)
     'BỘ PHIM': 'FILM PROJECT',
+    'Bộ phim': 'Film project',
     'Thêm ảnh': 'Add cover',
     '+ Thêm tập': '+ Add episode',
+    'Thêm tập': 'Add episode',
     'Đổi tên': 'Rename',
     'Xoá bộ': 'Delete film',
     'Đưa video vào': 'Import video',
     'Mở biên tập': 'Open editor',
+    'Mở ra sửa': 'Open editor',
     'Xem bản lồng tiếng': 'Watch dubbed',
     'Xem video đã xuất': 'Watch exported',
     'Chưa đặt tên tập': 'Untitled episode',
@@ -403,10 +406,20 @@
     'Chỉ xem': 'Viewer',
     'có link cả bộ': 'series link attached',
     'Xử lý video sẵn sàng': 'Video engine ready',
+    'Nung phụ đề được': 'Burn-in ready',
+    'Có GPU tăng tốc': 'GPU accelerated',
     'Chạy bằng CPU': 'Running on CPU',
     'GPU sẵn sàng': 'GPU ready',
     'Whisper sẵn sàng': 'Whisper ready',
     'Lồng tiếng sẵn sàng': 'Dubbing ready',
+    'Theo video': 'Follow video',
+    'Đã xử lý xong': 'Processing complete',
+    'Có dấu hiệu tiếng nói nhưng chưa có chữ. Bấm mốc để nghe kiểm tra và bổ sung:': 'Speech detected without text. Click a timestamp to review and add:',
+    'Bộ nhớ dịch: chưa có câu nào. Mỗi lần bạn sửa bản dịch ở bước 4 rồi xuất, tool ghi nhớ để lần sau dịch theo.': 'Translation memory: empty. Edits exported in Step 4 are remembered for future translations.',
+    'Đã làm': 'Completed',
+    'trong': 'of',
+    'tập': 'episodes',
+    'Champagne sáng': 'Light Champagne',
     'Chưa có dữ liệu': 'No data',
     'Chưa bổ sung': 'Not provided',
     'Ngôn ngữ': 'Language',
@@ -467,6 +480,8 @@
     [/^(\d+)\s+bộ phim$/i, '$1 films'],
     [/^(\d+)\s+nhóm$/i, '$1 teams'],
     [/^(\d+)\s+phút$/i, '$1 min'],
+    [/^(\d+)\s+dòng\s*·\s*sửa và xuất$/i, '$1 lines · edit & export'],
+    [/^Rút gọn\s+(\d+)\s+câu dài$/i, 'Shorten $1 long lines'],
     [/^(\d+)\s+giây$/i, '$1 sec'],
     [/^Google Translate \(miễn phí\)$/i, 'Google Translate (free)'],
     [/^NLLB-200 \(offline, chạy trên máy\)$/i, 'NLLB-200 (offline, local)'],
@@ -571,6 +586,7 @@
       applyNode(root || document.body);
       updateControls();
     } finally {
+      if (observer) observer.takeRecords();
       applying = false;
     }
   }
@@ -599,22 +615,28 @@
     applyAll(document.body);
 
     observer = new MutationObserver(mutations => {
-      if (applying || currentLang !== 'en') return;
+      if (applying) return;
       applying = true;
       try {
         for (const m of mutations) {
           if (m.type === 'childList') {
-            m.addedNodes.forEach(n => applyNode(n));
+            if (currentLang === 'en') m.addedNodes.forEach(n => applyNode(n));
           } else if (m.type === 'characterData' && m.target) {
-            // Nội dung động vừa được JS ghi mới bằng tiếng Việt -> cập nhật bản gốc rồi dịch
             const val = m.target.nodeValue || '';
-            if (val.trim()) {
+            if (!val.trim()) continue;
+            if (currentLang === 'vi') {
               origText.set(m.target, val);
-              applyNode(m.target);
+            } else {
+              const prevBase = origText.get(m.target);
+              if (prevBase === undefined || val !== translateText(prevBase)) {
+                origText.set(m.target, val);
+                applyNode(m.target);
+              }
             }
           }
         }
       } finally {
+        observer.takeRecords();
         applying = false;
       }
     });
