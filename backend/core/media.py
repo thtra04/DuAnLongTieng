@@ -437,8 +437,10 @@ def _mark_proxy_bad(proxy: str | None) -> None:
 
 
 def _youtube_oembed_single(url: str) -> dict | None:
-    """Đường nhanh (< 1s) cho link YouTube đơn lẻ (không phải playlist):
-    thử oEmbed công khai trước; nếu video tắt nhúng (HTTP 401) thì đọc thẻ tiêu đề từ trang HTML."""
+    """Đường nhanh cho link YouTube đơn lẻ (không phải playlist):
+    1) oEmbed công khai (~0,3s);
+    2) Nếu video tắt nhúng (401), đọc thẻ tiêu đề từ trang HTML (qua proxy nếu có);
+    3) Vẫn bị chặn metadata trên IP cloud thì vẫn xác nhận là 1 video đơn lẻ thay vì báo lỗi 400."""
     if not _YT_SINGLE_RE.match(url) or re.search(r"[?&]list=", url):
         return None
     import html as html_mod
@@ -456,30 +458,34 @@ def _youtube_oembed_single(url: str) -> dict | None:
         pass
 
     if not title:
-        page_req = urllib.request.Request(
-            url,
-            headers={
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                              "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-                "Accept-Language": "vi,en;q=0.9",
-            },
-        )
-        try:
-            with urllib.request.urlopen(page_req, timeout=6) as resp:
-                chunk = resp.read(250_000).decode("utf-8", "replace")
-            m = (re.search(r'<meta\s+name="title"\s+content="([^"]+)"', chunk)
-                 or re.search(r'<meta\s+property="og:title"\s+content="([^"]+)"', chunk)
-                 or re.search(r"<title>([^<]+)</title>", chunk))
-            if m:
-                cand = html_mod.unescape(m.group(1)).strip()
-                cand = re.sub(r"\s*-\s*YouTube\s*$", "", cand).strip()
-                if cand and cand.lower() != "youtube":
-                    title = cand
-        except Exception:  # noqa: BLE001 — fallback sang yt-dlp
-            return None
+        headers = {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                          "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "Accept-Language": "vi,en;q=0.9",
+        }
+        for proxy in _proxy_candidates(max_tries=2):
+            opener = (urllib.request.build_opener(urllib.request.ProxyHandler({"http": proxy, "https": proxy}))
+                      if proxy else urllib.request.build_opener())
+            try:
+                with opener.open(urllib.request.Request(url, headers=headers), timeout=6) as resp:
+                    chunk = resp.read(250_000).decode("utf-8", "replace")
+                m = (re.search(r'<meta\s+name="title"\s+content="([^"]+)"', chunk)
+                     or re.search(r'<meta\s+property="og:title"\s+content="([^"]+)"', chunk)
+                     or re.search(r"<title>([^<]+)</title>", chunk))
+                if m:
+                    cand = html_mod.unescape(m.group(1)).strip()
+                    cand = re.sub(r"\s*-\s*YouTube\s*$", "", cand).strip()
+                    if cand and cand.lower() != "youtube":
+                        title = cand
+                        break
+            except Exception:  # noqa: BLE001
+                _mark_proxy_bad(proxy)
 
     if not title:
-        return None
+        m_id = re.search(r"(?:[?&]v=|youtu\.be/|/shorts/)([A-Za-z0-9_-]{6,})", url)
+        vid = m_id.group(1) if m_id else "video"
+        title = f"YouTube ({vid})"
+
     return {
         "multi": False,
         "title": title,
