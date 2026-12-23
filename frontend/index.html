@@ -205,7 +205,7 @@
         </label>
         <label class="field">
           <span>Link cả bộ <span class="muted">— không bắt buộc</span></span>
-          <input type="url" id="filmUrl" placeholder="https://www.bilibili.com/video/BV…">
+          <input type="url" id="filmUrl" name="series_link" autocomplete="off" data-lpignore="true" data-1p-ignore="true" placeholder="https://www.bilibili.com/video/BV…">
         </label>
         <label class="field">
           <span>Mô tả <span class="muted">— không bắt buộc</span></span>
@@ -246,7 +246,7 @@
       <div class="tabpane" data-pane="url">
         <label class="field">
           <span>Link video</span>
-          <input type="url" id="urlInput" aria-describedby="linkState" placeholder="https://www.youtube.com/watch?v=…">
+          <input type="url" id="urlInput" name="video_link" autocomplete="off" data-lpignore="true" data-1p-ignore="true" spellcheck="false" aria-describedby="linkState" placeholder="https://www.youtube.com/watch?v=…">
         </label>
         <div class="actions">
           <button class="btn sm ghost" id="checkLink"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg> Kiểm tra link</button>
@@ -346,7 +346,7 @@
         <div class="grid2">
           <label class="field">
             <span>API key <span id="keyHint" class="muted"></span></span>
-            <input type="password" id="apiKey" placeholder="sk-…" autocomplete="off">
+            <input type="password" id="apiKey" name="ai_api_key" placeholder="sk-…" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true">
           </label>
           <label class="field">
             <span>Model <span class="muted">(chọn trong gợi ý, hoặc gõ tên model của endpoint bạn dùng)</span></span>
@@ -357,7 +357,7 @@
         </div>
         <label class="field hide" id="baseUrlField">
           <span>API endpoint <span class="muted">(xpiki / 9Router / OpenAI-compatible)</span></span>
-          <input type="url" id="aiBaseUrl" value="https://api.xpiki.com/v1" placeholder="https://api.xpiki.com/v1">
+          <input type="url" id="aiBaseUrl" name="ai_endpoint" autocomplete="off" data-lpignore="true" data-1p-ignore="true" value="https://api.xpiki.com/v1" placeholder="https://api.xpiki.com/v1">
         </label>
         <label class="field">
           <span>Bối cảnh video <span class="muted">(tuỳ chọn — giúp AI dịch sát nghĩa hơn)</span></span>
@@ -486,7 +486,7 @@
           </label>
           <label class="field" id="hfTokenWrap">
             <span>Token Hugging Face</span>
-            <input type="password" id="hfToken" placeholder="hf_..." maxlength="512" autocomplete="off" spellcheck="false">
+            <input type="password" id="hfToken" name="hf_read_token" placeholder="hf_..." maxlength="512" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" spellcheck="false">
           </label>
         </div>
         <p class="hint" id="diarizeHint" role="status"></p>
