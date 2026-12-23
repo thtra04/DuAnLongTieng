@@ -2110,3 +2110,12 @@ body::after {
 .adm-detail-bio { margin: 0 0 12px; font-size: 13.5px; line-height: 1.5; }
 .adm-detail-sec { margin-top: 12px; }
 .adm-detail-sec h4 { margin: 0 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted, #6b7280); }
+
+/* Thẻ 03 / Mã mời đã tạo trong Trang cá nhân */
+.profile-invites-card { grid-column: 1 / -1; }
+.profile-invites-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.invite-code-pill {
+  display: inline-block; margin-top: 6px; padding: 4px 10px; border-radius: 8px;
+  background: rgba(127, 127, 127, 0.12); font-family: ui-monospace, Consolas, monospace;
+  font-size: 13px; user-select: all; word-break: break-all;
+}

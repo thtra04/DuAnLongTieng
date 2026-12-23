@@ -280,9 +280,22 @@ crewDialog.addEventListener('close', () => {
   $('#crewDialogBody').replaceChildren();
   profileFeedback('#crewDialogNotice', '');
 });
-function drawCode(code) {
+function rememberIssuedInvite(code, kind, target, expiresSec) {
+  if (!code || !S.member?.username) return;
+  const key = `vsub_issued_invites_${S.member.username}`;
+  const now = Date.now();
+  let items = [];
+  try { items = JSON.parse(localStorage.getItem(key) || '[]'); } catch {}
+  if (!Array.isArray(items)) items = [];
+  items = items.filter(x => x && x.code && x.code !== code && (!x.expires || x.expires > now));
+  items.unshift({ code, kind, target: target || '', created: now, expires: expiresSec ? expiresSec * 1000 : now + 24 * 3600 * 1000 });
+  try { localStorage.setItem(key, JSON.stringify(items.slice(0, 30))); } catch {}
+  if (typeof paintIssuedInvites === 'function') paintIssuedInvites();
+}
+function drawCode(code, meta) {
+  if (meta) rememberIssuedInvite(code, meta.kind, meta.target, meta.expires);
   const box = document.createElement('div');
-  box.innerHTML = '<p>Chỉ hiện mã một lần. Gửi riêng cho một người; mã hết hạn sau 24 giờ.</p>'+
+  box.innerHTML = '<p>Gửi riêng cho một người; mã dùng một lần và hết hạn sau 24 giờ. Bạn có thể xem lại trong Trang cá nhân.</p>'+
     '<label class="field"><span>Mã mời</span><input class="crew-code" type="text" readonly autocomplete="off"></label>'+
     '<button type="button" class="btn sm">Sao chép mã</button>';
   const field = $('input', box);
@@ -297,7 +310,7 @@ $('#registrationCode').onclick = async () => {
   const seq = dialogStart('Đăng ký tài khoản', 'Mã vào studio');
   try {
     const r = await api('/api/admin/invites', {method:'POST'});
-    if (seq === rosterSeq) drawCode(r.code);
+    if (seq === rosterSeq) drawCode(r.code, { kind: 'Đăng ký studio', target: 'Tài khoản mới' });
   } catch (e) { if (seq === rosterSeq) profileFeedback('#crewDialogNotice', e.message, true); }
 };
 async function openRoster(kind, id) {
@@ -329,7 +342,11 @@ async function openRoster(kind, id) {
           const issued = await api(`/api/collab/${kind}/${id}/invites`, crewJson('POST', {role}));
           if (seq !== rosterSeq) return;
           body.replaceChildren();
-          drawCode(issued.code);
+          drawCode(issued.code, {
+            kind: team ? 'Mã nhóm' : `Mã dự án (${crewRoles[role] || role || 'Chỉ xem'})`,
+            target: r.name,
+            expires: issued.expires,
+          });
           return;
         }
         if (change) await api(`/api/collab/films/${id}/members/${change}`, crewJson('PATCH', {role: $('select', b.parentElement).value}));

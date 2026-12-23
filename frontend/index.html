@@ -995,6 +995,18 @@
         <p class="profile-message" role="status" id="passwordMessage"></p>
       </form>
     </section>
+    <section class="card profile-invites-card" aria-labelledby="issuedInvitesTitle">
+      <div class="profile-invites-head">
+        <div>
+          <span class="edition-label">03 &nbsp;/&nbsp; Mã mời</span>
+          <h2 id="issuedInvitesTitle">Mã mời đã tạo</h2>
+          <p class="hint">Lưu tạm trên trình duyệt này các mã đăng ký, mã nhóm và mã dự án bạn vừa cấp (tự dọn mã đã hết hạn).</p>
+        </div>
+        <button class="btn primary sm hide" id="profileIssueInvite" type="button" data-admin-link>+ Tạo mã đăng ký</button>
+      </div>
+      <div id="issuedInvitesList" class="crew-list"></div>
+      <p class="profile-message" role="status" id="issuedInvitesNotice"></p>
+    </section>
   </div>
 </main>
 

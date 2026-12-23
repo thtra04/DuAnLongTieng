@@ -31,7 +31,72 @@ function paintProfile(user) {
   $('fieldset', passwordForm).disabled = typeof user.display_name !== 'string';
   $('#displayName').placeholder = user.username;
   passwordForm.elements.username.value = user.username;
+  paintIssuedInvites();
 }
+
+function paintIssuedInvites() {
+  const list = $('#issuedInvitesList');
+  if (!list || !S.member?.username) return;
+  const key = `vsub_issued_invites_${S.member.username}`;
+  const now = Date.now();
+  let items = [];
+  try { items = JSON.parse(localStorage.getItem(key) || '[]'); } catch {}
+  if (!Array.isArray(items)) items = [];
+  const active = items.filter(x => x && x.code && (!x.expires || x.expires > now));
+  if (active.length !== items.length) {
+    try { localStorage.setItem(key, JSON.stringify(active)); } catch {}
+  }
+  if (!active.length) {
+    list.innerHTML = '<p class="muted">Chưa có mã mời nào còn hạn được tạo trên trình duyệt này.</p>';
+    return;
+  }
+  list.innerHTML = active.map((x, i) => `
+    <div class="crew-row invite-row">
+      <div>
+        <b>${esc(x.kind || 'Mã mời')}${x.target ? ' · ' + esc(x.target) : ''}</b>
+        <small>Hết hạn: ${new Date(x.expires).toLocaleString('vi-VN')}</small>
+        <code class="invite-code-pill">${esc(x.code)}</code>
+      </div>
+      <div class="crew-ops">
+        <button type="button" class="btn sm" data-copy-invite="${i}">Sao chép</button>
+        <button type="button" class="btn sm ghost" data-drop-invite="${i}">Xoá</button>
+      </div>
+    </div>`).join('');
+  list.onclick = async e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const idx = Number(b.dataset.copyInvite ?? b.dataset.dropInvite);
+    if (!Number.isInteger(idx) || !active[idx]) return;
+    if (b.dataset.copyInvite !== undefined) {
+      try {
+        await navigator.clipboard.writeText(active[idx].code);
+        profileFeedback('#issuedInvitesNotice', 'Đã sao chép mã mời.');
+      } catch {
+        profileFeedback('#issuedInvitesNotice', 'Không sao chép tự động được — hãy bôi đen mã để copy.', true);
+      }
+    } else {
+      active.splice(idx, 1);
+      try { localStorage.setItem(key, JSON.stringify(active)); } catch {}
+      paintIssuedInvites();
+    }
+  };
+}
+
+$('#profileIssueInvite')?.addEventListener('click', async e => {
+  const b = e.currentTarget;
+  b.disabled = true;
+  try {
+    const r = await api('/api/admin/invites', {method: 'POST'});
+    if (typeof rememberIssuedInvite === 'function') {
+      rememberIssuedInvite(r.code, 'Đăng ký studio', 'Tài khoản mới');
+    }
+    profileFeedback('#issuedInvitesNotice', `Đã tạo mã đăng ký mới: ${r.code}`);
+  } catch (err) {
+    profileFeedback('#issuedInvitesNotice', err.message, true);
+  } finally {
+    b.disabled = false;
+  }
+});
 
 function setProfileEditing(editing) {
   $('#profileDetails').classList.toggle('hide', editing);
