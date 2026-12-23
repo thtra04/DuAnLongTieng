@@ -94,3 +94,27 @@ api('/api/auth/me').then(enterStudio).catch(err => {
   if (!accessReady) accessMsg.textContent = [404, 405].includes(err.status) ? missingStudioApi
     : !safe ? 'Hãy kết nối qua HTTPS hoặc localhost.' : `${err.message} Hãy kiểm tra máy chủ rồi tải lại trang.`;
 });
+
+// Nút hiện / ẩn mật khẩu (màn hình đăng nhập & đổi mật khẩu)
+(() => {
+  const EYE_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a21.8 21.8 0 0 1 5.06-5.94"/><path d="M9.9 4.24A10.94 10.94 0 0 1 12 5c6.5 0 10 7 10 7a21.8 21.8 0 0 1-3.16 4.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
+  const paint = (btn, shown) => {
+    btn.innerHTML = shown ? EYE_OFF : EYE_OPEN;
+    btn.setAttribute('aria-pressed', String(shown));
+    const vi = shown ? 'Ẩn mật khẩu' : 'Hiện mật khẩu';
+    const label = window.VSubI18n ? window.VSubI18n.t(vi) : vi;
+    btn.setAttribute('aria-label', label);
+    btn.title = label;
+  };
+  $$('[data-pw-toggle]').forEach(btn => {
+    paint(btn, false);
+    btn.addEventListener('click', () => {
+      const inp = btn.closest('.pw-wrap')?.querySelector('input');
+      if (!inp) return;
+      const shown = inp.type === 'password';
+      inp.type = shown ? 'text' : 'password';
+      paint(btn, shown);
+    });
+  });
+})();

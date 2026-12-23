@@ -30,6 +30,8 @@
     'Tên tài khoản': 'Username',
     'Tên đăng nhập': 'Username',
     'Mật khẩu': 'Password',
+    'Hiện mật khẩu': 'Show password',
+    'Ẩn mật khẩu': 'Hide password',
     'Mã mời dùng một lần': 'One-time invite code',
     'Liên hệ quản trị viên studio để nhận mã mời đăng ký. Mã có hiệu lực 24 giờ.': 'Contact a studio administrator to get a registration invite code. Valid for 24 hours.',
     'Vào studio': 'Enter Studio',
@@ -419,6 +421,13 @@
     'trong': 'of',
     'tập': 'episodes',
     'Champagne sáng': 'Light Champagne',
+    'Chưa gán vai': 'Unassigned',
+    '+ Tạo vai mới': '+ New role',
+    'Giữ vai này làm mẫu': 'Pin as reference',
+    'Bỏ đánh dấu câu mẫu': 'Unpin reference',
+    'Vai trong phim': 'Active roles',
+    'Nhân vật Nam': 'Male characters',
+    'Nhân vật Nữ': 'Female characters',
     'Chưa có dữ liệu': 'No data',
     'Chưa bổ sung': 'Not provided',
     'Ngôn ngữ': 'Language',
@@ -481,6 +490,8 @@
     [/^(\d+)\s+phút$/i, '$1 min'],
     [/^(\d+)\s+dòng\s*·\s*sửa và xuất$/i, '$1 lines · edit & export'],
     [/^Rút gọn\s+(\d+)\s+câu dài$/i, 'Shorten $1 long lines'],
+    [/^Nam\s+(\d+)(\s*·\s*mẫu)?$/i, 'Male $1$2'],
+    [/^Nữ\s+(\d+)(\s*·\s*mẫu)?$/i, 'Female $1$2'],
     [/^(\d+)\s+giây$/i, '$1 sec'],
     [/^Google Translate \(miễn phí\)$/i, 'Google Translate (free)'],
     [/^NLLB-200 \(offline, chạy trên máy\)$/i, 'NLLB-200 (offline, local)'],
@@ -492,7 +503,7 @@
 
   const origText = new WeakMap();
   const origAttr = new WeakMap();
-  const ATTRS = ['placeholder', 'title', 'aria-label'];
+  const ATTRS = ['placeholder', 'title', 'aria-label', 'label'];
 
   let currentLang = detectInitialLang();
   let applying = false;

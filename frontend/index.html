@@ -123,7 +123,7 @@
     <h2 id="accessTitle">Đăng nhập</h2>
     <p class="hint">Đăng nhập để mở thư viện của bạn. Dự án của người khác chỉ hiện khi bạn được mời.</p>
     <label class="field"><span>Tên tài khoản</span><input type="text" id="accountName" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="48" pattern="[A-Za-z0-9_.\-]{3,48}" required></label>
-    <label class="field"><span>Mật khẩu</span><input id="accountPass" name="password" type="password" autocomplete="current-password" minlength="10" maxlength="128" required></label>
+    <label class="field"><span>Mật khẩu</span><div class="pw-wrap"><input id="accountPass" name="password" type="password" autocomplete="current-password" minlength="10" maxlength="128" required><button type="button" class="pw-eye" data-pw-toggle aria-label="Hiện mật khẩu" title="Hiện mật khẩu" aria-pressed="false"></button></div></label>
     <label class="field hide" id="inviteField"><span>Mã mời dùng một lần</span><input type="text" id="inviteCode" autocomplete="off" maxlength="128" spellcheck="false">
       <small class="muted">Liên hệ quản trị viên studio để nhận mã mời đăng ký. Mã có hiệu lực 24 giờ.</small></label>
     <p id="accessMessage" role="status" aria-live="polite"></p>
@@ -985,11 +985,11 @@
         <fieldset aria-labelledby="passwordTitle">
           <input type="hidden" name="username" autocomplete="username">
           <label class="field"><span>Mật khẩu hiện tại</span>
-            <input type="password" name="current_password" autocomplete="current-password" maxlength="128" required></label>
+            <div class="pw-wrap"><input type="password" name="current_password" autocomplete="current-password" maxlength="128" required><button type="button" class="pw-eye" data-pw-toggle aria-label="Hiện mật khẩu" title="Hiện mật khẩu" aria-pressed="false"></button></div></label>
           <label class="field"><span>Mật khẩu mới (10–128 ký tự)</span>
-            <input type="password" name="new_password" autocomplete="new-password" minlength="10" maxlength="128" required></label>
+            <div class="pw-wrap"><input type="password" name="new_password" autocomplete="new-password" minlength="10" maxlength="128" required><button type="button" class="pw-eye" data-pw-toggle aria-label="Hiện mật khẩu" title="Hiện mật khẩu" aria-pressed="false"></button></div></label>
           <label class="field"><span>Nhập lại mật khẩu mới</span>
-            <input type="password" name="confirmation" autocomplete="new-password" minlength="10" maxlength="128" required></label>
+            <div class="pw-wrap"><input type="password" name="confirmation" autocomplete="new-password" minlength="10" maxlength="128" required><button type="button" class="pw-eye" data-pw-toggle aria-label="Hiện mật khẩu" title="Hiện mật khẩu" aria-pressed="false"></button></div></label>
           <button class="btn primary" type="submit">Đổi mật khẩu</button>
         </fieldset>
         <p class="profile-message" role="status" id="passwordMessage"></p>

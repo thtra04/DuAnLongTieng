@@ -2083,3 +2083,15 @@ body::after {
   #studioTools.expanded { display: flex; }
   .panel.active > .card { animation: none; }
 }
+
+/* Nút hiện / ẩn mật khẩu */
+.pw-wrap { position: relative; display: flex; align-items: center; }
+.pw-wrap > input { width: 100%; padding-right: 40px; }
+.pw-eye {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px;
+  background: transparent; color: var(--muted, #6b7280); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.pw-eye:hover { color: var(--ink, #111827); background: rgba(127, 127, 127, 0.12); }
+.pw-eye svg { width: 17px; height: 17px; display: block; }
