@@ -178,7 +178,7 @@ function initDiarize() {
     cached: 'Đã có các tệp model trong cache. Không cần nhập token.',
     loaded: 'Model đã nạp trên máy chủ. Không cần nhập token.',
     local_config: 'Đang dùng cấu hình model cục bộ. Các trọng số sẽ được kiểm tra khi nạp.',
-    missing_dependency: `${d.reason} Chủ máy có thể dùng: uv sync --inexact --extra diarize`,
+    missing_dependency: 'Máy chủ web đang chạy chế độ gọn (không cài pyannote/PyTorch). Hệ thống sẽ tự động tách vai theo cao độ giọng (nam/nữ) mà không cần token.',
     needs_token: d.reason || 'Cần token đọc cho lần tải đầu tiên.',
     offline: d.reason,
   };
@@ -193,6 +193,7 @@ function initDiarize() {
     if (token.disabled) token.value = '';
     check.classList.toggle('hide', !needsHub);
     check.disabled = !on || !needsHub || (!d.has_token && !token.value.trim());
+    $('#diarizeOpts details')?.classList.toggle('hide', state === 'missing_dependency');
     hint.textContent = token.value.trim() ? 'Token không được lưu vào dự án. Bấm kiểm tra để xác minh quyền đọc model.'
       : notes[state] || d.reason;
   }
@@ -224,7 +225,11 @@ function initDiarize() {
 function diarizeOptions() {
   if (!$('#diarizeOn').checked) return { diarize: false };
   const d = S.sys.diarize || {}, count = $('#numSpeakers'), field = $('#hfToken');
-  if (['missing_dependency', 'offline'].includes(d.state)) {
+  if (d.state === 'missing_dependency') {
+    toast('Máy chủ web đang dùng chế độ tách vai gọn theo cao độ giọng (không cần pyannote).', 'ok', 4500);
+    return { diarize: false };
+  }
+  if (d.state === 'offline') {
     toast(d.reason, 'warn');
     return null;
   }
