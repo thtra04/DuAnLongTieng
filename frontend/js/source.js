@@ -84,6 +84,9 @@ function videoLink(value) {
   if (/^[\w-]{32}$/.test(url)) {
     throw new Error('Ô này cần link video. Nếu đây là mã mời, hãy nhập ở “Có mã mời? Đăng ký”.');
   }
+  if (/https?:\/\//i.test(url.slice(8))) {
+    throw new Error('Link bị dán trùng hai đường dẫn liền nhau. Hãy xoá hết rồi dán lại đúng một link.');
+  }
   // Only infer HTTPS for a domain followed by a path, not arbitrary text or a filename.
   if (/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}(?::\d+)?\/[^\s\\]+$/i.test(url)) url = 'https://' + url;
   if (/^https?:\/\/[^/?#\\\s]/i.test(url) && !/[\s\\]/.test(url)) {

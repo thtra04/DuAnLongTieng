@@ -423,7 +423,7 @@ def _ytdlp_proxies() -> list[str]:
 _BAD_PROXIES: dict[str, float] = {}
 _PARTS_CACHE: dict[tuple[str, int], tuple[float, dict]] = {}
 _YT_SINGLE_RE = re.compile(
-    r"^https?://(?:(?:www|m)\.)?(?:youtube\.com/(?:watch\?[^\s#]*\bv=[A-Za-z0-9_-]{6,}|shorts/[A-Za-z0-9_-]{6,})|youtu\.be/[A-Za-z0-9_-]{6,})",
+    r"^https?://(?:(?:www|m)\.)?(?:youtube\.com/(?:watch\?[^\s#]*\bv=[A-Za-z0-9_-]{11}(?=$|[&#])|shorts/[A-Za-z0-9_-]{11}(?=$|[?&#/]))|youtu\.be/[A-Za-z0-9_-]{11}(?=$|[?&#/]))",
     re.I,
 )
 
@@ -550,7 +550,11 @@ def list_parts(url: str, limit: int = 500) -> dict:
     import time
     import yt_dlp
 
-    cache_key = (url.strip(), int(limit))
+    clean_url = url.strip()
+    if "http://" in clean_url[8:].lower() or "https://" in clean_url[8:].lower():
+        raise MediaError("Link bị dán trùng hai đường dẫn liền nhau. Hãy xoá hết rồi dán lại đúng một link.")
+
+    cache_key = (clean_url, int(limit))
     cached = _PARTS_CACHE.get(cache_key)
     if cached and cached[0] > time.monotonic():
         return dict(cached[1])
