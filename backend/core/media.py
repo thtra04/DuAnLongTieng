@@ -1085,46 +1085,56 @@ def download_url(
 
     path: Path | None = None
     last_exc: Exception | None = None
+    is_yt = bool(re.search(r"(?:youtube\.com|youtu\.be)/", url, re.I))
+    client_modes: list[dict | None] = [None, {"youtube": {"player_client": ["android_vr"]}}] if is_yt else [None]
     candidates = _proxy_candidates()
     for idx, proxy in enumerate(candidates):
-        run_opts = dict(opts)
-        if proxy:
-            run_opts["proxy"] = proxy
-            run_opts["socket_timeout"] = 20
-            run_opts["retries"] = 3
-            if on_log and idx > 0:
-                on_log(f"Đổi sang proxy {_mask_proxy(proxy)} để thử tải lại…")
-        with yt_dlp.YoutubeDL(run_opts) as ydl:
-            try:
-                info = ydl.extract_info(url, download=True)
-            except yt_dlp.utils.YoutubeDLError as exc:
-                last_exc = exc
-                if _bili_blocked(url, exc):
-                    if on_log:
-                        on_log("bilibili chặn yt-dlp (HTTP 412 — hay gặp khi dùng VPN hoặc mạng bị bilibili "
-                               "đánh dấu). Tải thẳng qua API phát của bilibili…")
-                    try:
-                        return _bili_download(url, outdir, part, on_progress, on_log)
-                    except Exception as alt:  # noqa: BLE001
-                        raise MediaError(f"bilibili chặn tải (HTTP 412) và đường dự phòng cũng hỏng: {alt}. "
-                                         "Thử tắt VPN, đổi mạng, hoặc tải video về máy rồi chọn “Tải file lên”.") from exc
-                if _looks_truncated(exc):
-                    # CDN (đo thật: Akamai của bilibili) đóng kết nối sau vài trăm byte
-                    # dù đã thử lại 5 lần — nhưng vẫn trả đúng dữ liệu nếu xin từng
-                    # khúc nhỏ bằng Range. Tự tải từng khúc rồi ghép bằng ffmpeg.
-                    if on_log:
-                        on_log("Máy chủ ngắt kết nối giữa chừng — chuyển sang tải từng khúc nhỏ…")
-                    return _download_in_ranges(ydl, url, part, on_progress, on_log)
-                continue
-            if not info:
-                last_exc = MediaError("yt-dlp không trả về thông tin video.")
-                continue
-            info = _pick_entry(info, part)
-            result["title"] = info.get("title") or "video"
-            video_id = info.get("id")
-            path = Path(ydl.prepare_filename(info))
-            last_exc = None
+        if on_log and idx > 0 and proxy:
+            on_log(f"Đổi sang proxy {_mask_proxy(proxy)} để thử tải lại…")
+        for mode_idx, extra_args in enumerate(client_modes):
+            run_opts = dict(opts)
+            if proxy:
+                run_opts["proxy"] = proxy
+                run_opts["socket_timeout"] = 20
+                run_opts["retries"] = 3
+            if extra_args:
+                run_opts["extractor_args"] = extra_args
+                if on_log and mode_idx > 0:
+                    on_log("Thử lại chế độ tải YouTube dự phòng (android_vr)…")
+            with yt_dlp.YoutubeDL(run_opts) as ydl:
+                try:
+                    info = ydl.extract_info(url, download=True)
+                except yt_dlp.utils.YoutubeDLError as exc:
+                    last_exc = exc
+                    if _bili_blocked(url, exc):
+                        if on_log:
+                            on_log("bilibili chặn yt-dlp (HTTP 412 — hay gặp khi dùng VPN hoặc mạng bị bilibili "
+                                   "đánh dấu). Tải thẳng qua API phát của bilibili…")
+                        try:
+                            return _bili_download(url, outdir, part, on_progress, on_log)
+                        except Exception as alt:  # noqa: BLE001
+                            raise MediaError(f"bilibili chặn tải (HTTP 412) và đường dự phòng cũng hỏng: {alt}. "
+                                             "Thử tắt VPN, đổi mạng, hoặc tải video về máy rồi chọn “Tải file lên”.") from exc
+                    if _looks_truncated(exc):
+                        # CDN (đo thật: Akamai của bilibili) đóng kết nối sau vài trăm byte
+                        # dù đã thử lại 5 lần — nhưng vẫn trả đúng dữ liệu nếu xin từng
+                        # khúc nhỏ bằng Range. Tự tải từng khúc rồi ghép bằng ffmpeg.
+                        if on_log:
+                            on_log("Máy chủ ngắt kết nối giữa chừng — chuyển sang tải từng khúc nhỏ…")
+                        return _download_in_ranges(ydl, url, part, on_progress, on_log)
+                    continue
+                if not info:
+                    last_exc = MediaError("yt-dlp không trả về thông tin video.")
+                    continue
+                info = _pick_entry(info, part)
+                result["title"] = info.get("title") or "video"
+                video_id = info.get("id")
+                path = Path(ydl.prepare_filename(info))
+                last_exc = None
+                break
+        if path is not None:
             break
+        _mark_proxy_bad(proxy)
     if last_exc is not None or path is None:
         if isinstance(last_exc, MediaError):
             raise last_exc
