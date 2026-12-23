@@ -6,6 +6,84 @@ const LANG_VI = code => {
   return l ? `${l.flag} ${l.vi}` : esc(code);
 };
 
+let projOnlyPinned = false;
+function pinStoreKey() { return `vsub_pinned_films_${S.member?.username || 'local'}`; }
+function getPinnedFilms() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(pinStoreKey()) || '[]');
+    return new Set(Array.isArray(arr) ? arr.map(String) : []);
+  } catch { return new Set(); }
+}
+function togglePinFilm(filmId) {
+  const pins = getPinnedFilms();
+  const id = String(filmId);
+  if (pins.has(id)) pins.delete(id);
+  else pins.add(id);
+  try { localStorage.setItem(pinStoreKey(), JSON.stringify([...pins])); } catch {}
+  renderProjects();
+}
+
+function renderProjects() {
+  const box = $('#projList');
+  const data = S.dash;
+  if (!data) return;
+  libraryCovers.clear();
+
+  const pins = getPinnedFilms();
+  const q = ($('#projSearch')?.value || '').trim().toLocaleLowerCase('vi');
+  const allFilms = data.films || [];
+  const loose = data.loose || [];
+
+  const filtered = allFilms.filter(f => {
+    if (projOnlyPinned && !pins.has(String(f.id))) return false;
+    if (!q) return true;
+    const hay = [
+      f.name, f.description || '', f.url || '',
+      ...(f.episodes || []).flatMap(e => [e.title || '', e.description || '']),
+    ].join(' ').toLocaleLowerCase('vi');
+    return hay.includes(q);
+  });
+
+  // Ghim lên đầu danh sách, giữ thứ tự ban đầu trong mỗi nhóm
+  const films = [
+    ...filtered.filter(f => pins.has(String(f.id))),
+    ...filtered.filter(f => !pins.has(String(f.id))),
+  ];
+
+  const pinBtn = $('#projPinFilter');
+  if (pinBtn) {
+    const pinCount = allFilms.filter(f => pins.has(String(f.id))).length;
+    pinBtn.setAttribute('aria-pressed', String(projOnlyPinned));
+    pinBtn.classList.toggle('is-active', projOnlyPinned);
+    pinBtn.textContent = pinCount ? `Đã ghim (${pinCount})` : 'Đã ghim';
+  }
+
+  if (!allFilms.length && !loose.length) {
+    box.innerHTML = `<p class="muted">Chưa có bộ phim nào.
+      Bấm <b>Tạo dự án phim</b> ở trên để bắt đầu.</p>`;
+    return;
+  }
+
+  if (!films.length && (q || projOnlyPinned)) {
+    box.innerHTML = `<p class="muted">${projOnlyPinned && !q ? 'Chưa ghim dự án nào. Bấm nút <b>Ghim</b> trên thẻ phim để đưa lên đầu.' : 'Không có dự án phù hợp.'}</p>`;
+    return;
+  }
+
+  box.innerHTML =
+    `<div class="serieslist">${films.map(f => filmCard(f, pins.has(String(f.id)))).join('')}</div>`
+    + (!q && !projOnlyPinned && loose.length ? looseSection(loose) : '');
+
+  libraryCovers.paintAll(box);
+  films.forEach(f => bindFilm(f, box));
+  if (!q && !projOnlyPinned) bindLoose(loose, box);
+}
+
+$('#projSearch')?.addEventListener('input', renderProjects);
+$('#projPinFilter')?.addEventListener('click', () => {
+  projOnlyPinned = !projOnlyPinned;
+  renderProjects();
+});
+
 async function loadProjects() {
   const box = $('#projList');
   box.innerHTML = '<p class="muted">Đang đọc…</p>';
@@ -17,7 +95,6 @@ async function loadProjects() {
     return;
   }
   S.dash = data;
-  libraryCovers.clear();
 
   const films = data.films || [];
   const loose = data.loose || [];
@@ -33,33 +110,21 @@ async function loadProjects() {
     ? bits.join(' · ') + ` · chiếm ${fmtBytes(data.total_size)} trên đĩa`
     : '';
 
-  if (!films.length && !loose.length) {
-    box.innerHTML = `<p class="muted">Chưa có bộ phim nào.
-      Bấm <b>Tạo dự án phim</b> ở trên để bắt đầu.</p>`;
-    return;
-  }
-
-  box.innerHTML =
-    `<div class="serieslist">${films.map(filmCard).join('')}</div>`
-    + (loose.length ? looseSection(loose) : '');
-
-  libraryCovers.paintAll(box);
-  films.forEach(f => bindFilm(f, box));
-  bindLoose(loose, box);
+  renderProjects();
 }
 
-function filmCard(f) {
+function filmCard(f, pinned = false) {
   const pct = f.total ? Math.round(f.done / f.total * 100) : 0;
   const open = f.episodes.length <= 8;
   const doneEps = f.episodes.filter(e => e.project);
   const todoEps = f.episodes.filter(e => !e.project);
 
   return `
-  <div class="sr${open ? ' open' : ''}" data-film="${f.id}">
+  <div class="sr${open ? ' open' : ''}${pinned ? ' is-pinned' : ''}" data-film="${f.id}">
     <div class="sr-top">
       ${libraryCovers.film(f)}
       <div class="sr-main">
-        <span class="edition-label">Bộ phim</span>
+        <span class="edition-label">Bộ phim${pinned ? ' <span class="pin-badge">Đã ghim</span>' : ''}</span>
         <span class="sr-name">${esc(f.name)}</span>
         <span class="sr-prog">
           ${f.total
@@ -76,6 +141,7 @@ function filmCard(f) {
         ${f.description ? `<span class="sr-desc">${esc(f.description)}</span>` : ''}
       </div>
       <div class="sr-ops">
+        <button class="btn sm ghost f-pin${pinned ? ' is-active' : ''}" aria-pressed="${pinned}" title="${pinned ? 'Bỏ ghim dự án' : 'Ghim dự án lên đầu'}">${pinned ? 'Bỏ ghim' : 'Ghim'}</button>
         <button class="btn sm ghost f-crew">${icon('users')} Cộng tác</button>
         ${f.role !== 'viewer' ? `<button class="btn sm f-addep">${icon('plus')} Thêm tập</button>` : ''}
         ${f.role !== 'viewer' ? `<button class="btn sm ghost f-desc" title="Mô tả bộ phim">${icon('pencil')} Mô tả</button>` : ''}
@@ -209,6 +275,7 @@ function bindFilm(f, box) {
     if (e.target.closest('button')) return;
     card.classList.toggle('open');
   });
+  $('.f-pin', card)?.addEventListener('click', () => togglePinFilm(f.id));
   $('.f-crew', card).addEventListener('click', () => openRoster('films', f.id));
   $('.f-addep', card)?.addEventListener('click', () => addEpisode(f));
   $('.f-rename', card)?.addEventListener('click', () => renameFilm(f));

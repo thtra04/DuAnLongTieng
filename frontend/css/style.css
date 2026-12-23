@@ -2119,3 +2119,17 @@ body::after {
   background: rgba(127, 127, 127, 0.12); font-family: ui-monospace, Consolas, monospace;
   font-size: 13px; user-select: all; word-break: break-all;
 }
+
+/* Tìm kiếm và ghim dự án phim trong thư viện */
+.proj-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.proj-search-wrap { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: 1 1 260px; max-width: 420px; }
+.proj-search-wrap input[type="search"] { flex: 1; min-width: 160px; }
+#projPinFilter.is-active, .f-pin.is-active {
+  border-color: var(--accent, #b5894c); color: var(--accent, #b5894c); background: rgba(181, 137, 76, 0.12);
+}
+.sr.is-pinned { border-color: var(--accent, #b5894c); box-shadow: 0 0 0 1px rgba(181, 137, 76, 0.25); }
+.pin-badge {
+  display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.02em;
+  background: rgba(181, 137, 76, 0.18); color: var(--accent, #9a6b2f);
+}

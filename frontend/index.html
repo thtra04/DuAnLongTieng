@@ -188,10 +188,14 @@
         <div class="film-study" aria-hidden="true"><svg viewBox="0 0 300 178"><use href="#film-still"/></svg></div>
       </div>
       <p class="projsum" id="projSum"></p>
-      <div class="actions" style="margin-bottom:16px">
+      <div class="actions proj-bar" style="margin-bottom:16px">
         <button class="btn primary sm" id="filmNew"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg> Tạo dự án phim</button>
         <a class="btn sm ghost" href="#teams"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg> Nhóm &amp; mã mời</a>
         <button class="btn sm ghost" id="projReload"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg> Tải lại</button>
+        <div class="proj-search-wrap">
+          <input type="search" id="projSearch" name="project_search" autocomplete="off" data-lpignore="true" placeholder="Tìm dự án phim theo tên, mô tả, tập…" aria-label="Tìm dự án phim">
+          <button type="button" class="btn sm ghost" id="projPinFilter" aria-pressed="false" title="Chỉ hiện dự án đã ghim">Đã ghim</button>
+        </div>
       </div>
 
       <!-- form tạo bộ phim, ẩn cho tới khi bấm nút -->
