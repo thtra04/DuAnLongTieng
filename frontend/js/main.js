@@ -48,7 +48,7 @@ async function enterStudio(user) {
   setStudioMember(user);
   accessForm.reset();
   $('#accessGate').classList.add('hide');
-  if (user.role === 'admin' && !location.hash) history.replaceState(null, '', '#admin');
+  if (!location.hash) history.replaceState(null, '', '#studio');
   if (user.role !== 'admin' && location.hash === '#admin') history.replaceState(null, '', '#studio');
   syncProfileView();
   await pullSettings();   // cài đặt của tài khoản (máy khác vừa đổi) trước khi đổ vào form
