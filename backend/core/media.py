@@ -1079,7 +1079,6 @@ def download_url(
         "windowsfilenames": True,
         "concurrent_fragment_downloads": 4,
         "retries": 5,
-        "extractor_args": {"youtube": {"player_client": ["android_vr", "web"]}},
     }
     if part:
         opts["playlist_items"] = str(part)
