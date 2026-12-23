@@ -2095,3 +2095,18 @@ body::after {
 }
 .pw-eye:hover { color: var(--ink, #111827); background: rgba(127, 127, 127, 0.12); }
 .pw-eye svg { width: 17px; height: 17px; display: block; }
+
+/* Hộp thoại xem chi tiết nhân viên trong Quản trị studio */
+.adm-row.adm-clickable, #adminTeams .adm-row, #adminFilms .adm-row { cursor: pointer; }
+.adm-detail-head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.adm-detail-head b { display: block; font-size: 16px; }
+.adm-detail-head small { color: var(--muted, #6b7280); }
+.adm-detail-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+  padding: 12px; border-radius: 12px; background: rgba(127, 127, 127, 0.08); margin-bottom: 12px;
+}
+.adm-detail-grid small { display: block; font-size: 12px; color: var(--muted, #6b7280); }
+.adm-detail-grid b { font-size: 13.5px; word-break: break-word; }
+.adm-detail-bio { margin: 0 0 12px; font-size: 13.5px; line-height: 1.5; }
+.adm-detail-sec { margin-top: 12px; }
+.adm-detail-sec h4 { margin: 0 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted, #6b7280); }

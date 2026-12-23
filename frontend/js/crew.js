@@ -47,14 +47,62 @@ function paintDirectory() {
   const term = $('#crewSearch').value.trim().toLocaleLowerCase('vi');
   const state = $('#adminMemberState').value;
   $('#memberDirectory').innerHTML = crewMembers.filter(u => (!state || u.active === (state === 'active')) &&
-    [u.username, u.display_name, u.crew_role || '', ...u.teams].join(' ').toLocaleLowerCase('vi').includes(term)).map(u =>
-    admRow(admAvatar(u.display_name || u.username, u.username), u.display_name || u.username,
-      `@${u.username}${u.crew_role ? ' · ' + u.crew_role : ''}`,
+    [u.username, u.display_name, u.crew_role || '', ...u.teams].join(' ').toLocaleLowerCase('vi').includes(term)).map(u => {
+    const filmCount = (u.films || []).length;
+    return admRow(admAvatar(u.display_name || u.username, u.username), u.display_name || u.username,
+      `@${u.username}${u.crew_role ? ' · ' + u.crew_role : ''}${filmCount ? ` · ${filmCount} dự án` : ''}`,
       [admChip(crewRoles[u.role], u.role), ...u.teams.map(t => admChip(t, 'team')), admChip(u.active ? 'Đang hoạt động' : 'Đã khóa', u.active ? 'ok' : 'off', true)],
-      u.self ? '<span class="adm-self">Tài khoản của bạn</span>' : `<select aria-label="Quyền của ${esc(u.username)}">${roleOptions(u.role, ['member','admin'])}</select>
+      `<button class="btn sm ghost" data-member-detail="${u.id}">Chi tiết</button> ` +
+      (u.self ? '<span class="adm-self">Tài khoản của bạn</span>' : `<select aria-label="Quyền của ${esc(u.username)}">${roleOptions(u.role, ['member','admin'])}</select>
       <button class="btn sm" data-role-user="${u.id}">Lưu quyền</button>
-      <button class="btn sm ${u.active ? 'danger' : 'ghost'}" data-toggle-user="${u.id}">${u.active ? 'Khóa' : 'Mở khóa'}</button>`,
-      u.active ? '' : ' is-locked')).join('') || '<p class="adm-empty">Không có tài khoản phù hợp.</p>';
+      <button class="btn sm ${u.active ? 'danger' : 'ghost'}" data-toggle-user="${u.id}">${u.active ? 'Khóa' : 'Mở khóa'}</button>`),
+      (u.active ? '' : ' is-locked') + ` adm-clickable" data-member-row="${u.id}`);
+  }).join('') || '<p class="adm-empty">Không có tài khoản phù hợp.</p>';
+}
+
+function openMemberDetail(uid) {
+  const u = crewMembers.find(m => m.id === Number(uid));
+  if (!u) return;
+  const seq = dialogStart('Hồ sơ nhân viên', u.display_name || u.username);
+  const body = $('#crewDialogBody');
+  const joined = u.created ? new Date(u.created * 1000).toLocaleDateString('vi-VN') : 'Chưa có dữ liệu';
+  const teams = u.team_items || [];
+  const films = u.films || [];
+  body.innerHTML = `
+    <div class="adm-detail-head">
+      ${admAvatar(u.display_name || u.username, u.username)}
+      <div>
+        <b>${esc(u.display_name || u.username)}</b>
+        <small>@${esc(u.username)} · ${esc(crewRoles[u.role] || u.role)}</small>
+        <div class="adm-chips" style="margin-top:6px">
+          ${admChip(crewRoles[u.role] || u.role, u.role)}
+          ${admChip(u.active ? 'Đang hoạt động' : 'Đã khóa', u.active ? 'ok' : 'off', true)}
+        </div>
+      </div>
+    </div>
+    <div class="adm-detail-grid">
+      <div><small>Công việc trong ê-kíp</small><b>${esc(u.crew_role || 'Chưa bổ sung')}</b></div>
+      <div><small>Email liên hệ</small><b>${esc(u.contact_email || 'Chưa bổ sung')}</b></div>
+      <div><small>Ngày tham gia</small><b>${esc(joined)}</b></div>
+      <div><small>Số nhóm / dự án</small><b>${teams.length} nhóm · ${films.length} dự án</b></div>
+    </div>
+    ${u.bio ? `<p class="adm-detail-bio"><b>Giới thiệu:</b> ${esc(u.bio)}</p>` : ''}
+    <div class="adm-detail-sec">
+      <h4>Nhóm sản xuất (${teams.length})</h4>
+      ${teams.length ? teams.map(t => crewRow(t.name, t.role === 'owner' ? 'Trưởng nhóm' : 'Thành viên',
+        `<button class="btn sm ghost" data-open-team="${esc(t.id)}">Xem nhóm</button>`)).join('') : '<p class="muted">Chưa tham gia nhóm nào.</p>'}
+    </div>
+    <div class="adm-detail-sec">
+      <h4>Dự án phim (${films.length})</h4>
+      ${films.length ? films.map(f => crewRow(f.name, crewRoles[f.role] || f.role,
+        `<button class="btn sm ghost" data-open-film="${esc(f.id)}">Xem cộng tác</button>`)).join('') : '<p class="muted">Chưa tham gia dự án phim nào.</p>'}
+    </div>`;
+  body.onclick = e => {
+    const b = e.target.closest('button');
+    if (!b || seq !== rosterSeq) return;
+    if (b.dataset.openTeam) return openRoster('teams', b.dataset.openTeam);
+    if (b.dataset.openFilm) return openRoster('films', b.dataset.openFilm);
+  };
 }
 function selectAdminSection(name) {
   $$('[data-admin-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.adminTab === name)));
@@ -132,13 +180,23 @@ async function loadCrew(adminView, message = '') {
   }
 }
 $$('[data-admin-tab]').forEach(b => b.onclick = () => selectAdminSection(b.dataset.adminTab));
+// Bấm vào 4 thẻ số liệu trên đầu để mở nhanh đúng mục
+for (const [id, tab] of [['#adminStatMembers', 'members'], ['#adminStatAdmins', 'members'], ['#adminStatTeams', 'teams'], ['#adminStatFilms', 'films']]) {
+  const card = $(id)?.closest('.adm-stat');
+  if (card) { card.style.cursor = 'pointer'; card.onclick = () => selectAdminSection(tab); }
+}
 $('#adminReload').onclick = () => loadCrew(true);
 $('#adminMemberState').addEventListener('change', paintDirectory);
 $('#crewSearch').addEventListener('input', paintDirectory);
 for (const list of $$('#crewTeams, #adminTeams')) list.addEventListener('click', async e => {
   const adminView = list.id === 'adminTeams';
   const b = e.target.closest('button');
-  if (!b) return;
+  if (!b) {
+    const row = e.target.closest('.crew-row');
+    const teamBtn = row && $('button[data-team]', row);
+    if (teamBtn && !e.target.closest('select, input')) return openRoster('teams', teamBtn.dataset.team);
+    return;
+  }
   if (b.dataset.team) return openRoster('teams', b.dataset.team);
   const name = $('b', b.closest('.crew-row')).textContent;
   try {
@@ -155,7 +213,12 @@ for (const list of $$('#crewTeams, #adminTeams')) list.addEventListener('click',
 });
 for (const list of $$('#crewFilms, #adminFilms')) list.addEventListener('click', async e => {
   const b = e.target.closest('button');
-  if (!b) return;
+  if (!b) {
+    const row = e.target.closest('.crew-row');
+    const filmBtn = row && $('button[data-film-roster]', row);
+    if (filmBtn && !e.target.closest('select, input')) return openRoster('films', filmBtn.dataset.filmRoster);
+    return;
+  }
   if (b.dataset.filmRoster) return openRoster('films', b.dataset.filmRoster);
   if (!b.dataset.assign) return;
   const field = $('select', b.parentElement);
@@ -168,7 +231,13 @@ for (const list of $$('#crewFilms, #adminFilms')) list.addEventListener('click',
 });
 $('#memberDirectory').addEventListener('click', async e => {
   const b = e.target.closest('button');
-  if (!b) return;
+  if (b?.dataset.memberDetail) return openMemberDetail(b.dataset.memberDetail);
+  if (!b) {
+    if (e.target.closest('select, input')) return;
+    const row = e.target.closest('[data-member-row]');
+    if (row) openMemberDetail(row.dataset.memberRow);
+    return;
+  }
   const u = crewMembers.find(m => m.id === Number(b.dataset.roleUser || b.dataset.toggleUser));
   if (!u) return;
   const role = b.dataset.roleUser ? $('select', b.parentElement).value : null;

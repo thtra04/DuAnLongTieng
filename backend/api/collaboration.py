@@ -202,11 +202,30 @@ def remove_member(kind: str, sid: str, uid: int, user=Depends(auth.member)):
 @router.get("/admin/members")
 def directory(user=Depends(access.admin)):
     with get_db() as db:
-        memberships = {}
-        for uid, name in db.query(TeamSeat.member_id, Team.name).join(Team, Team.id == TeamSeat.team_id):
+        memberships: dict[int, list[str]] = {}
+        team_details: dict[int, list[dict]] = {}
+        for uid, tid, name, owner_id in (
+            db.query(TeamSeat.member_id, Team.id, Team.name, Team.owner_id)
+            .join(Team, Team.id == TeamSeat.team_id)
+        ):
             memberships.setdefault(uid, []).append(name)
+            team_details.setdefault(uid, []).append({
+                "id": tid, "name": name, "role": "owner" if owner_id == uid else "member",
+            })
+        film_details: dict[int, dict[str, dict]] = {}
+        for fid, fname, owner_id in db.query(Film.id, Film.name, Film.owner_id):
+            if owner_id is not None:
+                film_details.setdefault(owner_id, {})[fid] = {"id": fid, "name": fname, "role": "owner"}
+        for uid, fid, fname, frole in (
+            db.query(FilmSeat.member_id, Film.id, Film.name, FilmSeat.role)
+            .join(Film, Film.id == FilmSeat.film_id)
+        ):
+            film_details.setdefault(uid, {}).setdefault(fid, {"id": fid, "name": fname, "role": frole})
         return {"members": [{**auth.public_profile(m), "id": m.id, "active": m.active,
-                             "teams": memberships.get(m.id, []), "self": m.id == user["id"]}
+                             "teams": memberships.get(m.id, []),
+                             "team_items": team_details.get(m.id, []),
+                             "films": list(film_details.get(m.id, {}).values()),
+                             "self": m.id == user["id"]}
                             for m in db.query(Member).order_by(Member.username)]}
 
 
