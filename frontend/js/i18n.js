@@ -309,6 +309,7 @@
     'Chất lượng (CRF — nhỏ hơn = nét hơn, file nặng hơn)': 'Quality (CRF — lower = sharper, larger file)',
 
     // Cài đặt giao diện
+    'Cài đặt': 'Settings',
     'Cài đặt giao diện': 'Appearance Settings',
     'Đóng cài đặt giao diện': 'Close appearance settings',
     'Khung xem thử / 01': 'Preview / 01',

@@ -148,10 +148,6 @@
       <div class="status-row" id="statusRow">
         <span class="pill"><i class="dot"></i> Đang kiểm tra…</span>
       </div>
-      <a class="btn sm ghost" href="#teams">Nhóm của tôi</a>
-      <a class="btn sm ghost hide" href="#admin" data-admin-link>Quản trị</a>
-      <button class="btn sm ghost" data-lang-toggle data-no-i18n type="button" title="Switch to English (Tiếng Anh)">VI / EN</button>
-      <button class="btn sm ghost" data-appearance-open type="button" aria-haspopup="dialog" aria-controls="appearancePanel"><svg class="i" aria-hidden="true"><use href="#i-palette"/></svg> Giao diện</button>
       <button class="btn sm ghost" type="button" data-sign-out title="Đăng xuất khỏi thiết bị này"><svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg> Đăng xuất</button>
     </div>
   </header>
@@ -931,7 +927,9 @@
 <main id="profilePage" class="shell profile-page hide" aria-labelledby="profileTitle">
   <nav class="profile-nav" aria-label="Điều hướng tài khoản">
     <a class="btn sm ghost" href="#studio"><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg> Quay lại studio</a>
-    <a href="#admin" class="btn sm ghost hide" data-admin-link>Quản trị studio</a>
+    <a class="btn sm ghost" href="#teams"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg> Nhóm của tôi</a>
+    <a href="#admin" class="btn sm ghost hide" data-admin-link>Quản trị</a>
+    <button class="btn sm ghost" data-appearance-open type="button" aria-haspopup="dialog" aria-controls="appearancePanel"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg> Cài đặt</button>
     <button class="btn sm ghost" type="button" id="signOut" data-sign-out title="Đăng xuất khỏi thiết bị này">Đăng xuất</button>
   </nav>
   <header class="profile-mast">
@@ -1127,7 +1125,7 @@
 
 <dialog id="appearancePanel" class="look-panel" aria-labelledby="lookTitle">
   <header class="look-heading">
-    <div><span class="edition-label">VSub &nbsp; / &nbsp; Phòng hậu kỳ</span><h2 id="lookTitle">Cài đặt giao diện</h2></div>
+    <div><span class="edition-label">VSub &nbsp; / &nbsp; Phòng hậu kỳ</span><h2 id="lookTitle">Cài đặt</h2></div>
     <button class="btn sm ghost look-close" id="lookClose" type="button" aria-label="Đóng cài đặt giao diện"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
   </header>
   <div class="look-body">
