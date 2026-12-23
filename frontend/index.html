@@ -1049,6 +1049,7 @@
         <button type="button" data-admin-tab="members" aria-controls="adminMembersPanel" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span>Tài khoản</span><b id="adminMembersCount">—</b></button>
         <button type="button" data-admin-tab="teams" aria-controls="adminTeamsPanel" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span>Nhóm sản xuất</span><b id="adminTeamsCount">—</b></button>
         <button type="button" data-admin-tab="films" aria-controls="adminFilmsPanel" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-film"/></svg><span>Dự án phim</span><b id="adminFilmsCount">—</b></button>
+        <button type="button" data-admin-tab="invites" aria-controls="adminInvitesPanel" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-link"/></svg><span>Mã mời</span><b id="adminInvitesCount">—</b></button>
       </nav>
       <div class="adm-side-foot">
         <a href="#profile" class="adm-operator" id="adminOperator">Trang cá nhân</a>
@@ -1094,6 +1095,16 @@
         <div class="adm-panel-head"><div><h2 id="adminFilmsHeading">Phân công dự án</h2>
           <p class="hint">Quản lý cộng tác viên của từng bộ phim. Dự án cũ chưa có chủ có thể giao cho trưởng nhóm.</p></div></div>
         <div id="adminFilms" class="adm-list"></div>
+      </section>
+      <section id="adminInvitesPanel" class="adm-panel hide" data-admin-section="invites" aria-labelledby="adminInvitesHeading">
+        <div class="adm-panel-head">
+          <div><h2 id="adminInvitesHeading">Quản trị mã mời</h2>
+            <p class="hint">Theo dõi, sao chép hoặc thu hồi các mã đăng ký studio, mã nhóm và mã dự án đang chờ.</p></div>
+          <div class="admin-filters">
+            <button type="button" class="btn sm ghost" id="adminPurgeInvites">Dọn mã hết hạn</button>
+          </div>
+        </div>
+        <div id="adminInvites" class="adm-list"></div>
       </section>
     </div>
   </div>

@@ -5,7 +5,7 @@ import time
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import select, text
 
-from ..db import CollaborationInvite, Film, FilmSeat, LoginSession, Member, Team, TeamSeat, get_db
+from ..db import CollaborationInvite, Film, FilmSeat, LoginSession, Member, StudioInvite, Team, TeamSeat, get_db
 from ..db import write_lock as _write_lock
 from . import access, auth
 
@@ -227,6 +227,63 @@ def directory(user=Depends(access.admin)):
                              "films": list(film_details.get(m.id, {}).values()),
                              "self": m.id == user["id"]}
                             for m in db.query(Member).order_by(Member.username)]}
+
+
+@router.get("/admin/invites")
+def list_admin_invites(_=Depends(access.admin)):
+    """Danh sách mã mời đang có trên máy chủ (chỉ trả metadata, không lộ băm/mã thô)."""
+    now = time.time()
+    with get_db() as db:
+        studio = [
+            {"id": row.digest[:12], "expires": row.expires, "expired": row.expires <= now}
+            for row in db.query(StudioInvite).order_by(StudioInvite.expires.desc())
+        ]
+        teams_map = {t.id: t.name for t in db.query(Team.id, Team.name)}
+        films_map = {f.id: f.name for f in db.query(Film.id, Film.name)}
+        users_map = {m.id: m.username for m in db.query(Member.id, Member.username)}
+        collab = [
+            {
+                "id": row.id,
+                "kind": "team" if row.team_id else "film",
+                "target_name": teams_map.get(row.team_id) if row.team_id else films_map.get(row.film_id, row.film_id or ""),
+                "role": row.role,
+                "issuer": users_map.get(row.issuer_id, ""),
+                "expires": row.expires,
+                "expired": row.expires <= now,
+            }
+            for row in db.query(CollaborationInvite).order_by(CollaborationInvite.expires.desc())
+        ]
+    return {"studio": studio, "collab": collab}
+
+
+@router.delete("/admin/invites/expired")
+def purge_expired_invites(_=Depends(access.admin)):
+    now = time.time()
+    with get_db() as db:
+        write_lock(db)
+        n1 = db.query(StudioInvite).filter(StudioInvite.expires <= now).delete()
+        n2 = db.query(CollaborationInvite).filter(CollaborationInvite.expires <= now).delete()
+    return {"removed": int(n1 + n2)}
+
+
+@router.delete("/admin/invites/{kind}/{invite_id}")
+def revoke_admin_invite(kind: str, invite_id: str, _=Depends(access.admin)):
+    if kind not in ("studio", "collab") or not invite_id:
+        raise HTTPException(400, "Loại mã mời không hợp lệ.")
+    with get_db() as db:
+        write_lock(db)
+        if kind == "studio":
+            rows = [r for r in db.query(StudioInvite) if r.digest.startswith(invite_id)]
+            if not rows:
+                raise HTTPException(404, "Không tìm thấy mã đăng ký này.")
+            for r in rows:
+                db.delete(r)
+        else:
+            row = db.get(CollaborationInvite, invite_id)
+            if not row:
+                raise HTTPException(404, "Không tìm thấy mã cộng tác này.")
+            db.delete(row)
+    return {"ok": True}
 
 
 @router.post("/admin/invites", status_code=201)

@@ -111,8 +111,10 @@ function selectAdminSection(name) {
 function clearAdminDirectory() {
   ++crewSeq;
   crewMembers = [];
-  for (const id of ['#memberDirectory', '#adminTeams', '#adminFilms']) $(id).replaceChildren();
-  for (const id of ['#adminMembersCount', '#adminTeamsCount', '#adminFilmsCount', '#adminStatMembers', '#adminStatAdmins', '#adminStatTeams', '#adminStatFilms']) $(id).textContent = '—';
+  for (const id of ['#memberDirectory', '#adminTeams', '#adminFilms', '#adminInvites']) $(id)?.replaceChildren();
+  for (const id of ['#adminMembersCount', '#adminTeamsCount', '#adminFilmsCount', '#adminInvitesCount', '#adminStatMembers', '#adminStatAdmins', '#adminStatTeams', '#adminStatFilms']) {
+    if ($(id)) $(id).textContent = '—';
+  }
   for (const id of ['#adminStatMembersSub', '#adminStatAdminsSub', '#adminStatTeamsSub', '#adminStatFilmsSub']) $(id).textContent = '';
   $('#crewSearch').value = $('#adminMemberState').value = '';
   selectAdminSection('members');
@@ -134,8 +136,9 @@ async function loadCrew(adminView, message = '') {
     $('#memberDirectory').replaceChildren();
   }
   try {
-    const [teams, dash, members] = await Promise.all([api('/api/teams'), api('/api/films'),
-      adminView ? api('/api/admin/members') : Promise.resolve(null)]);
+    const [teams, dash, members, invites] = await Promise.all([api('/api/teams'), api('/api/films'),
+      adminView ? api('/api/admin/members') : Promise.resolve(null),
+      adminView ? api('/api/admin/invites').catch(() => ({studio: [], collab: []})) : Promise.resolve(null)]);
     if (seq !== crewSeq || page.classList.contains('hide')) return;
     S.dash = dash;
     teamChoices(teams.teams);
@@ -144,6 +147,7 @@ async function loadCrew(adminView, message = '') {
       $('#adminMembersCount').textContent = crewMembers.length;
       $('#adminTeamsCount').textContent = teams.teams.length;
       $('#adminFilmsCount').textContent = dash.films.length;
+      paintAdminInvites(invites || {studio: [], collab: []});
       admStats(crewMembers, teams.teams, dash.films);
       paintDirectory();
     }
@@ -306,11 +310,99 @@ function drawCode(code, meta) {
   };
   $('#crewDialogBody').append(box);
 }
+function paintAdminInvites(data) {
+  const box = $('#adminInvites');
+  if (!box) return;
+  const studio = data.studio || [];
+  const collab = data.collab || [];
+  const activeCount = studio.filter(x => !x.expired).length + collab.filter(x => !x.expired).length;
+  if ($('#adminInvitesCount')) $('#adminInvitesCount').textContent = activeCount;
+
+  // Mã vừa tạo trên trình duyệt này (có mã thô để copy nhanh)
+  let localCodes = [];
+  if (S.member?.username) {
+    try { localCodes = JSON.parse(localStorage.getItem(`vsub_issued_invites_${S.member.username}`) || '[]'); } catch {}
+    if (!Array.isArray(localCodes)) localCodes = [];
+    localCodes = localCodes.filter(x => x && x.code && (!x.expires || x.expires > Date.now()));
+  }
+
+  const fmtExp = ts => new Date(ts * 1000).toLocaleString('vi-VN');
+  const sections = [];
+
+  if (localCodes.length) {
+    sections.push(`<div class="adm-detail-sec"><h4>Mã đã tạo trên trình duyệt này (${localCodes.length})</h4>` +
+      localCodes.map((x, i) => admRow(
+        admAvatar(x.kind || 'M', x.code, 'i-link'),
+        `${x.kind || 'Mã mời'}${x.target ? ' · ' + x.target : ''}`,
+        `Mã: ${x.code} · Hết hạn: ${new Date(x.expires).toLocaleString('vi-VN')}`,
+        [admChip('Sẵn sao chép', 'ok', true)],
+        `<button class="btn sm" data-copy-local="${i}">Sao chép mã</button>`
+      )).join('') + `</div>`);
+  }
+
+  sections.push(`<div class="adm-detail-sec"><h4>Mã đăng ký studio trên máy chủ (${studio.length})</h4>` +
+    (studio.length ? studio.map(x => admRow(
+      admAvatar('DK', x.id, 'i-user'),
+      `Mã đăng ký #${x.id}`,
+      `Hết hạn: ${fmtExp(x.expires)}`,
+      [admChip(x.expired ? 'Đã hết hạn' : 'Đang chờ dùng', x.expired ? 'off' : 'ok', true)],
+      `<button class="btn sm danger" data-revoke-kind="studio" data-revoke-id="${esc(x.id)}">Thu hồi</button>`,
+      x.expired ? ' is-locked' : ''
+    )).join('') : '<p class="adm-empty">Chưa có mã đăng ký nào đang chờ.</p>') + `</div>`);
+
+  sections.push(`<div class="adm-detail-sec"><h4>Mã nhóm &amp; dự án trên máy chủ (${collab.length})</h4>` +
+    (collab.length ? collab.map(x => admRow(
+      admAvatar(x.kind === 'team' ? 'TM' : 'PJ', x.id, x.kind === 'team' ? 'i-users' : 'i-film'),
+      `${x.kind === 'team' ? 'Nhóm' : 'Dự án'}: ${x.target_name}`,
+      `Quyền: ${crewRoles[x.role] || x.role}${x.issuer ? ' · Tạo bởi @' + x.issuer : ''} · Hết hạn: ${fmtExp(x.expires)}`,
+      [admChip(x.kind === 'team' ? 'Mã nhóm' : 'Mã dự án', 'team'),
+       admChip(x.expired ? 'Đã hết hạn' : 'Đang chờ dùng', x.expired ? 'off' : 'ok', true)],
+      `<button class="btn sm danger" data-revoke-kind="collab" data-revoke-id="${esc(x.id)}">Thu hồi</button>`,
+      x.expired ? ' is-locked' : ''
+    )).join('') : '<p class="adm-empty">Chưa có mã nhóm hay dự án nào đang chờ.</p>') + `</div>`);
+
+  box.innerHTML = sections.join('');
+  box.onclick = async e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.copyLocal !== undefined) {
+      const item = localCodes[Number(b.dataset.copyLocal)];
+      if (!item) return;
+      try { await navigator.clipboard.writeText(item.code); profileFeedback('#adminNotice', 'Đã sao chép mã mời.'); }
+      catch { profileFeedback('#adminNotice', 'Không sao chép tự động được.', true); }
+      return;
+    }
+    if (b.dataset.revokeKind && b.dataset.revokeId) {
+      if (!(await askConfirm('Thu hồi mã mời này? Người có mã sẽ không dùng được nữa.', {ok: 'Thu hồi'}))) return;
+      b.disabled = true;
+      try {
+        await api(`/api/admin/invites/${b.dataset.revokeKind}/${encodeURIComponent(b.dataset.revokeId)}`, {method: 'DELETE'});
+        await loadCrew(true, 'Đã thu hồi mã mời.');
+      } catch (err) { profileFeedback('#adminNotice', err.message, true); b.disabled = false; }
+    }
+  };
+}
+
+$('#adminPurgeInvites')?.addEventListener('click', async e => {
+  const b = e.currentTarget;
+  b.disabled = true;
+  try {
+    const r = await api('/api/admin/invites/expired', {method: 'DELETE'});
+    await loadCrew(true, r.removed ? `Đã dọn ${r.removed} mã hết hạn.` : 'Không có mã hết hạn nào.');
+  } catch (err) { profileFeedback('#adminNotice', err.message, true); }
+  finally { b.disabled = false; }
+});
+
 $('#registrationCode').onclick = async () => {
   const seq = dialogStart('Đăng ký tài khoản', 'Mã vào studio');
   try {
     const r = await api('/api/admin/invites', {method:'POST'});
-    if (seq === rosterSeq) drawCode(r.code, { kind: 'Đăng ký studio', target: 'Tài khoản mới' });
+    if (seq === rosterSeq) {
+      drawCode(r.code, { kind: 'Đăng ký studio', target: 'Tài khoản mới' });
+      if (!$('#adminPage').classList.contains('hide')) {
+        api('/api/admin/invites').then(paintAdminInvites).catch(() => {});
+      }
+    }
   } catch (e) { if (seq === rosterSeq) profileFeedback('#crewDialogNotice', e.message, true); }
 };
 async function openRoster(kind, id) {
