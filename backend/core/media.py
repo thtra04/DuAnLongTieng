@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Callable
 
 from ..config import TOOLS_DIR
+from .jobs import JobCancelled
 
 _CREATE_NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 _thumbnail_slots = threading.BoundedSemaphore(2)
@@ -264,16 +265,24 @@ def run_ffmpeg_progress(
     )
     tail: list[str] = []
     assert proc.stdout is not None
-    for line in proc.stdout:
-        tail.append(line.rstrip())
-        if len(tail) > 40:
-            tail.pop(0)
-        if on_progress and total_seconds > 0:
-            m = _TIME_RE.search(line)
-            if m:
-                h, mm, s, cs = m.groups()
-                done = int(h) * 3600 + int(mm) * 60 + int(s) + int(cs) / 100
-                on_progress(min(1.0, done / total_seconds))
+    try:
+        for line in proc.stdout:
+            tail.append(line.rstrip())
+            if len(tail) > 40:
+                tail.pop(0)
+            if on_progress and total_seconds > 0:
+                m = _TIME_RE.search(line)
+                if m:
+                    h, mm, s, cs = m.groups()
+                    done = int(h) * 3600 + int(mm) * 60 + int(s) + int(cs) / 100
+                    on_progress(min(1.0, done / total_seconds))
+    except BaseException:
+        try:
+            proc.kill()
+        except Exception:
+            pass
+        proc.wait()
+        raise
     proc.wait()
     if proc.returncode != 0:
         raise MediaError("ffmpeg lỗi:\n" + "\n".join(tail[-14:]))
@@ -1112,6 +1121,8 @@ def download_url(
                                    "đánh dấu). Tải thẳng qua API phát của bilibili…")
                         try:
                             return _bili_download(url, outdir, part, on_progress, on_log)
+                        except JobCancelled:
+                            raise
                         except Exception as alt:  # noqa: BLE001
                             raise MediaError(f"bilibili chặn tải (HTTP 412) và đường dự phòng cũng hỏng: {alt}. "
                                              "Thử tắt VPN, đổi mạng, hoặc tải video về máy rồi chọn “Tải file lên”.") from exc

@@ -42,7 +42,9 @@ function pollJob() {
       clearInterval(S.poll);
       $('#cancelBtn').disabled = true;
       $('#phaseText').textContent = j.status === 'cancelled' ? 'đã huỷ' : 'lỗi';
-      toast(j.error || 'Xử lý thất bại.', 'err', 12000);
+      $('#retryFromError')?.classList.remove('hide');
+      if (j.status === 'cancelled') clearJobRecovery();
+      toast(j.error || 'Xử lý thất bại.', j.status === 'cancelled' ? 'warn' : 'err', 12000);
     }
   }, 800);
 }
@@ -111,8 +113,20 @@ function paintProgress(j, listSel, logSel) {
 }
 
 $('#cancelBtn').addEventListener('click', async () => {
-  if (!S.jobId) return;
-  try { await api(`/api/jobs/${S.jobId}/cancel`, { method: 'POST' }); } catch { }
+  const activeId = S.transJob || S.jobId;
+  if (!activeId) return;
+  const btn = $('#cancelBtn');
+  btn.disabled = true;
+  $('#phaseText').textContent = 'đang huỷ…';
+  try {
+    await api(`/api/jobs/${activeId}/cancel`, { method: 'POST' });
+    toast('Đã gửi lệnh huỷ — đang dừng tác vụ…', 'warn', 5000);
+  } catch (e) {
+    clearInterval(S.poll);
+    $('#phaseText').textContent = 'đã huỷ';
+    $('#retryFromError')?.classList.remove('hide');
+    toast('Không huỷ được trên máy chủ: ' + (e.message || e), 'err', 6000);
+  }
 });
 
 $('#retryFromError').addEventListener('click', () => {

@@ -55,6 +55,7 @@ async function startRetranslate() {
     unlock(3);
     goStep(3);
     $('#toEditor').classList.add('hide');
+    $('#retryFromError')?.classList.add('hide');
     $('#cancelBtn').disabled = false;
     pollRetranslate(r.job_id);
   } catch (e) {
@@ -93,7 +94,8 @@ function pollRetranslate(id) {
       S.transJob = null;
       $('#cancelBtn').disabled = true;
       $('#phaseText').textContent = j.status === 'cancelled' ? 'đã huỷ' : 'lỗi';
-      toast(j.error || 'Dịch lại thất bại — bản dịch cũ vẫn còn nguyên.', 'err', 12000);
+      $('#retryFromError')?.classList.remove('hide');
+      toast(j.error || 'Dịch lại thất bại — bản dịch cũ vẫn còn nguyên.', j.status === 'cancelled' ? 'warn' : 'err', 12000);
     }
   }, 800);
 }
@@ -157,6 +159,7 @@ async function startAnalyze() {
     unlock(3);
     goStep(3);
     $('#toEditor').classList.add('hide');
+    $('#retryFromError')?.classList.add('hide');
     $('#cancelBtn').disabled = false;
     pollJob();
   } catch (e) {

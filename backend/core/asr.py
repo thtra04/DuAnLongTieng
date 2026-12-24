@@ -40,6 +40,7 @@ from typing import Callable
 
 from . import hf_cache
 from ..config import MODEL_DIR
+from .jobs import JobCancelled
 from .languages import name_vi
 
 _lock = threading.Lock()
@@ -881,7 +882,8 @@ def _decode(
     return segs, info
 
 
-def _resume(model, audio_path, lang, prompt, total, chunk, regions, got) -> list[dict]:
+def _resume(model, audio_path, lang, prompt, total, chunk, regions, got,
+            cancel: Callable[[], None] | None = None) -> list[dict]:
     """Khúc "kết sớm": nghe tiếp phần còn tiếng mà chưa ra chữ, ngay trong khúc đó.
 
     Một lượt dài từ chỗ hụt tới cuối khúc vừa giữ ngữ cảnh vừa đỡ tốn hơn nhiều lần nghe
@@ -890,13 +892,16 @@ def _resume(model, audio_path, lang, prompt, total, chunk, regions, got) -> list
     a, b = chunk
     inside = _intersect(regions, [(a, b)])
     for _ in range(RESUME_ROUNDS):
+        if cancel:
+            cancel()
         left = missed_speech(inside, got, RESUME_MIN)
         if not left or not got:
             break  # khúc không ra chữ nào: giải mã lại y hệt là phí — để lượt nghe bù có ngữ cảnh
         lo = max(a, left[0][0] - 0.5)
         if lo <= a + 0.05:
             break  # cùng cửa sổ với lần vừa giải mã
-        more, _ = _decode(model, audio_path, lang, prompt, total, (lo, b), no_speech=MAIN_NO_SPEECH)
+        more, _ = _decode(model, audio_path, lang, prompt, total, (lo, b), no_speech=MAIN_NO_SPEECH,
+                          on_progress=(lambda _p: cancel()) if cancel else None)
         cover = _cover_of(got)
         starts = [c[0] for c in cover]
         new = [c for s in more for c in _carve(s, left, cover, starts)]
@@ -1068,7 +1073,8 @@ def _carve(seg: dict, spans: list[tuple], cover: list[tuple], starts: list[float
 def _listen_spans(model, audio_path, lang, prompt, total, windows, segs, no_speech,
                   on_progress=None, on_log=None, label="Nghe bù", guard: str | None = None,
                   temperatures: tuple[float, ...] | None = None,
-                  seen_langs: list | None = None) -> list[dict]:
+                  seen_langs: list | None = None,
+                  cancel: Callable[[], None] | None = None) -> list[dict]:
     """Giải mã từng cửa sổ `(lo, hi, spans)`, trả các đoạn MỚI nằm trong `spans`.
 
     `prompt` là gợi ý đưa cho Whisper lượt này (có thể bỏ trống); `guard` là gợi ý gốc của
@@ -1079,13 +1085,20 @@ def _listen_spans(model, audio_path, lang, prompt, total, windows, segs, no_spee
     starts = [a for a, _ in cover]
     added: list[dict] = []
     for wi, (lo, hi, spans) in enumerate(windows):
+        if cancel:
+            cancel()
+
         def prog(x: float, wi=wi) -> None:
+            if cancel:
+                cancel()
             if on_progress:
                 on_progress((wi + x) / len(windows))
 
         try:
             got, info = _decode(model, audio_path, lang, prompt, total, (lo, hi), no_speech=no_speech,
                                 on_progress=prog, temperatures=temperatures)
+        except JobCancelled:
+            raise
         except Exception as exc:
             if on_log:
                 on_log(f"{label} {lo:.0f}–{hi:.0f}s lỗi, bỏ qua: {exc}")
@@ -1138,6 +1151,7 @@ def transcribe(
     auto_fix: bool = True,
     on_progress: Callable[[float], None] | None = None,
     on_log: Callable[[str], None] | None = None,
+    cancel: Callable[[], None] | None = None,
 ) -> dict:
     """Trả về {language, duration, words, segments, coverage, speech_gaps, ...}
 
@@ -1147,12 +1161,15 @@ def transcribe(
     """
     audio_path = str(audio_path)
     prompt = (initial_prompt or "").strip() or None
+    check = cancel or (lambda: None)
 
     def log(msg: str) -> None:
         if on_log:
             on_log(msg)
 
+    check()
     model, used_device = load_model(model_size, device, on_log=on_log)
+    check()
     log(f"Whisper `{model_size}` chạy trên {used_device.upper()}"
         + (" (chỉ nghe chỗ VAD bảo có tiếng nói)" if vad else ""))
 
@@ -1203,6 +1220,7 @@ def transcribe(
 
     def progress(base: float, share: float):
         def cb(x: float) -> None:
+            check()
             if on_progress:
                 on_progress(base + share * max(0.0, min(1.0, x)))
         return cb
@@ -1211,6 +1229,7 @@ def transcribe(
 
     def main_pass(model):
         nonlocal lang
+        check()
         if regions is None:  # không có bản đồ: nghe cả file một lượt như trước
             segs, info = _decode(model, audio_path, lang, prompt, total, None, vad=vad,
                                  no_speech=MAIN_NO_SPEECH, on_progress=progress(0.0, main_share))
@@ -1222,12 +1241,15 @@ def transcribe(
         whole = _total(chunks) or 1.0
         done = 0.0
         for a, b in chunks:
+            check()
             cb = progress(main_share * done / whole, main_share * (b - a) / whole)
             try:
                 got, info_k = _decode(model, audio_path, lang, prompt, total, (a, b),
                                       no_speech=MAIN_NO_SPEECH, on_progress=cb)
                 if lang is None and info_k is not None:
                     lang = getattr(info_k, "language", None)  # khúc đầu tự dò, các khúc sau dùng chung
+            except JobCancelled:
+                raise
             except Exception as exc:
                 if _is_cuda_failure(exc):
                     raise
@@ -1235,7 +1257,9 @@ def transcribe(
                 got, info_k = [], None
             if got:  # lỗi ở bước nghe tiếp không được làm mất phần khúc đã nghe ra
                 try:
-                    got = _resume(model, audio_path, lang, prompt, total, (a, b), regions, got)
+                    got = _resume(model, audio_path, lang, prompt, total, (a, b), regions, got, cancel=check)
+                except JobCancelled:
+                    raise
                 except Exception as exc:
                     if _is_cuda_failure(exc):
                         raise
@@ -1247,6 +1271,8 @@ def transcribe(
 
     try:
         segs, info = main_pass(model)
+    except JobCancelled:
+        raise
     except Exception as exc:
         if used_device == "cpu" or not _is_cuda_failure(exc):
             raise
@@ -1270,6 +1296,7 @@ def transcribe(
     log(f"Lượt chính: {len(segs)} đoạn.")
 
     # ------- quét phần nhạc / không lời mà VAD bỏ qua (lời hát, thoại đè nhạc to)
+    check()
     if sweep_on and total > 0:
         # Phần ngoài các khúc đã nghe (khe ≤ 2 s giữa hai câu đã nằm trong khúc rồi).
         quiet = [g for g in _subtract([(0.0, total)], _merge(chunks)) if g[1] - g[0] >= SWEEP_MIN]
@@ -1284,7 +1311,7 @@ def transcribe(
             got = _listen_spans(model, audio_path, lang, prompt, total,
                                 [[a, b, [(a, b)]] for a, b in quiet], segs, SWEEP_NO_SPEECH,
                                 progress(main_share, sweep_share), on_log, label="Quét nhạc",
-                                temperatures=SWEEP_TEMPERATURES, seen_langs=heard_langs)
+                                temperatures=SWEEP_TEMPERATURES, seen_langs=heard_langs, cancel=check)
             if not lang and got and heard_langs:
                 # Video chỉ có hát/nhạc: VAD không nghe thấy lời nói nên chưa dò được ngôn ngữ —
                 # lấy thứ tiếng Whisper nghe ra trong phần nhạc, các lượt sau dùng chung.
@@ -1296,6 +1323,7 @@ def transcribe(
     base = main_share + sweep_share
 
     # ------- nghe bù mọi chỗ có tiếng người mà chưa ra chữ
+    check()
     if auto_fix and total > 0:
         if regions is not None:
             targets = missed_speech(regions, segs)
@@ -1312,7 +1340,8 @@ def transcribe(
             share = 1.0 - base
             got = _listen_spans(model, audio_path, lang, prompt, total,
                                 _recovery_windows(targets, total, RECOVER_CONTEXT), segs, None,
-                                progress(base, share * 0.75), on_log, temperatures=RECOVER_TEMPERATURES)
+                                progress(base, share * 0.75), on_log, temperatures=RECOVER_TEMPERATURES,
+                                cancel=check)
             segs = sorted(segs + got, key=lambda s: s["start"])
             # Chỗ dài vẫn trống: nghe lần nữa với cửa sổ sát, không gợi ý từ khoá
             # (ngữ cảnh khác thì Whisper giải mã khác).
@@ -1322,7 +1351,8 @@ def transcribe(
             if again:
                 got2 = _listen_spans(model, audio_path, lang, None, total,
                                      _recovery_windows(again, total, 0.2), segs, None,
-                                     progress(base + share * 0.75, share * 0.25), on_log, guard=prompt)
+                                     progress(base + share * 0.75, share * 0.25), on_log, guard=prompt,
+                                     cancel=check)
                 segs = sorted(segs + got2, key=lambda s: s["start"])
             added = len(got) + len(got2)
             if added:

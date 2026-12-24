@@ -193,7 +193,7 @@ def run_analyze(job: Job, cfg: dict) -> None:
         video_path = media.download_url(
             cfg["url"],
             workdir / "source",
-            on_progress=lambda p: job.set_step_progress("download", p),
+            on_progress=_progress_cb(job, "download"),
             on_log=job.log,
             part=part,
         )
@@ -259,7 +259,7 @@ def run_analyze(job: Job, cfg: dict) -> None:
         job.start_step("audio")
         wav = media.extract_audio(
             clean_wav or video_path, workdir / "audio.wav",
-            on_progress=lambda p: job.set_step_progress("audio", p),
+            on_progress=_progress_cb(job, "audio"),
         )
         job.finish_step("audio")
         job.check_cancel()
@@ -274,8 +274,9 @@ def run_analyze(job: Job, cfg: dict) -> None:
             vad=bool(cfg.get("vad", False)),
             initial_prompt=cfg.get("prompt", ""),
             auto_fix=bool(cfg.get("auto_fix", True)),
-            on_progress=lambda p: job.set_step_progress("asr", p),
+            on_progress=_progress_cb(job, "asr"),
             on_log=job.log,
+            cancel=job.check_cancel,
         )
         detected_lang = result.get("language") or detected_lang
         cov = result.get("coverage", 0.0)
@@ -630,7 +631,7 @@ def _run_gender(job: Job, cfg: dict, video_path: Path, workdir: Path, cues, spea
         else:
             speakers, method = voiceprint.identify(
                 wav, cues, use_embeddings=cfg.get("voiceprint", True), on_log=job.log,
-                on_progress=lambda p: job.set_step_progress("gender", p),
+                on_progress=_progress_cb(job, "gender"),
             )
             detail = " · ".join(f"{s['name'] or s['id']}: {s['lines']} dòng" for s in speakers) or "không nghe ra giọng nào"
             how = "véc-tơ giọng" if method == "voiceprint" else "cao độ"
@@ -812,7 +813,7 @@ def run_render(job: Job, state: dict, cfg: dict) -> None:
             job.set_step_progress("burn", 0.0, "Đang encode…")
         media.burn_subtitles(
             video_path, ass_path, workdir / out_name,
-            on_progress=lambda p: job.set_step_progress("burn", p),
+            on_progress=_progress_cb(job, "burn"),
             crf=int(cfg.get("crf", 20)),
             preset=cfg.get("preset", "medium"),
             mask=mask,
@@ -833,7 +834,7 @@ def run_render(job: Job, state: dict, cfg: dict) -> None:
         media.mux_soft_subs(
             video_path, srt_tmp, workdir / out_name,
             lang=(tgt_lang or src_lang or "und"),
-            on_progress=lambda p: job.set_step_progress("soft", p),
+            on_progress=_progress_cb(job, "soft"),
         )
         p = workdir / out_name
         files.append({"name": out_name, "size": p.stat().st_size, "kind": "mp4"})
@@ -1017,7 +1018,7 @@ def _run_dub(job, cues, state, cfg, workdir, stem, files, duration) -> None:
         max_speed=float(dcfg.get("max_speed", 1.5)),
         voice_map={k: v for k, v in voice_map.items() if v != dubbing.CLONE_VOICE},
         ref_map=ref_map,
-        on_progress=lambda p: job.set_step_progress("tts", p),
+        on_progress=_progress_cb(job, "tts"),
         on_log=job.log,
         # Chỉ theo độ to khi đã có giọng gốc sạch nhạc: đo trên tiếng còn lẫn nhạc thì
         # đoạn nhạc lớn bị tưởng là nhân vật đang hét.
@@ -1112,7 +1113,7 @@ def _run_dub(job, cues, state, cfg, workdir, stem, files, duration) -> None:
             base_video, dub_wav, staged,
             original_volume=orig_vol, dub_volume=dub_vol, keep_original=keep, duck=duck,
             duck_db=duck_db, voice_dbfs=voice_dbfs, duration=duration, on_log=job.log,
-            on_progress=lambda progress: job.set_step_progress("dubmux", progress), bg_wav=bg_wav,
+            on_progress=_progress_cb(job, "dubmux"), bg_wav=bg_wav,
         )
         job.check_cancel()
         staged.replace(p)

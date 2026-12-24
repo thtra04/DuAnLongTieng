@@ -952,3 +952,22 @@ def test_bo_cau_cam_on_da_xem_tieng_nhat_han_whisper_bia(text):
                                   "감사합니다", "좋아요"])
 def test_loi_cam_on_that_trong_phim_khong_bi_bo(text):
     assert not asr._is_boilerplate(text)
+
+
+def test_huy_giua_chung_dung_ngay_trong_vong_lap_khuc(monkeypatch, workdir):
+    """Bấm Huỷ giữa lúc Whisper giải mã nhiều khúc phải dừng ngay bằng JobCancelled, không chạy hết các khúc còn lại."""
+    import faster_whisper.vad as vad
+    from backend.core.jobs import JobCancelled
+
+    monkeypatch.setattr(vad, "get_speech_timestamps", _vad_gia)
+    model = WhisperKhuc()
+    monkeypatch.setattr(asr, "load_model", lambda size="medium", device="auto", on_log=None, **kw: (model, "cpu"))
+    path = _ghi_phim(workdir / "cancel.wav", 60, cau=[(2, 4, 1), (20, 22, 2), (40, 42, 3)])
+
+    def cancel_after_first():
+        if len(model.calls) >= 1:
+            raise JobCancelled()
+
+    with pytest.raises(JobCancelled):
+        asr.transcribe(path, language="zh", duration=60, cancel=cancel_after_first)
+    assert len(model.calls) == 1
