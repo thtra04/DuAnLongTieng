@@ -660,7 +660,7 @@ _BILI_HEADERS = {
 
 def _bili_blocked(url: str, exc: BaseException) -> bool:
     msg = str(exc)
-    return bool(_BVID_RE.search(url)) and ("412" in msg or "Precondition Failed" in msg)
+    return bool(_BVID_RE.search(url)) and any(k in msg for k in ("412", "Precondition Failed", "403", "Forbidden"))
 
 
 def _bili_api(path: str) -> dict | list:

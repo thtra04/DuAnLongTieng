@@ -68,6 +68,65 @@ function syncDisplayTabs() {
   $('#outSrtBoth').closest('.check').classList.toggle('hide', !S.analyzed.target_lang);
 }
 
+const PRESET_ROLES = [
+  { group: 'Nhân vật Nam', gender: 'M', prefix: 'Nam', count: 5 },
+  { group: 'Nhân vật Nữ', gender: 'F', prefix: 'Nữ', count: 5 },
+];
+
+function ensurePresetSpeaker(gender, num) {
+  const labelName = `${gender === 'F' ? 'Nữ' : 'Nam'} ${num}`;
+  const ids = knownSpeakerIds();
+  const existing = ids.find(id => (spkName(id) || '').trim().toLowerCase() === labelName.toLowerCase());
+  if (existing) return existing;
+  let n = 1;
+  while (ids.includes(`S${n}`)) n++;
+  const id = `S${n}`;
+  S.speakerNames = S.speakerNames || {};
+  S.speakerGenders = S.speakerGenders || {};
+  S.speakerVoices = S.speakerVoices || {};
+  S.speakerNames[id] = labelName;
+  S.speakerGenders[id] = gender;
+  const voices = S.voices || [];
+  if (voices.length && typeof closestVoice === 'function') {
+    const taken = new Set(Object.values(S.speakerVoices));
+    const pick = closestVoice(voices, gender, taken, S.speakerAges?.[id], id);
+    if (pick) S.speakerVoices[id] = pick.id;
+  }
+  if (typeof saveCharacter === 'function') {
+    saveCharacter(id, {
+      name: labelName,
+      gender,
+      voice: S.speakerVoices[id] || '',
+      style: $('#dubStyle')?.value || '',
+    });
+  }
+  return id;
+}
+
+function speakerSelectOptions(speakerIds, currentSpeaker, isFixed) {
+  const usedNames = new Set(speakerIds.map(id => (spkName(id) || '').trim().toLowerCase()));
+  let html = '<option value="">Chưa gán vai</option>';
+  if (speakerIds.length) {
+    html += `<optgroup label="Vai trong phim">${speakerIds.map(id =>
+      `<option value="${esc(id)}"${id === currentSpeaker ? ' selected' : ''}>${esc(spkName(id))}${id === currentSpeaker && isFixed ? ' · mẫu' : ''}</option>`
+    ).join('')}</optgroup>`;
+  }
+  for (const grp of PRESET_ROLES) {
+    const opts = [];
+    for (let k = 1; k <= grp.count; k++) {
+      const name = `${grp.prefix} ${k}`;
+      if (usedNames.has(name.toLowerCase())) continue;
+      opts.push(`<option value=":preset:${grp.gender}:${k}">${name}</option>`);
+    }
+    if (opts.length) html += `<optgroup label="${grp.group}">${opts.join('')}</optgroup>`;
+  }
+  html += '<option value=":new">+ Tạo vai mới</option>';
+  if (currentSpeaker) {
+    html += `<option value=":fix">${isFixed ? 'Bỏ đánh dấu câu mẫu' : 'Giữ vai này làm mẫu'}</option>`;
+  }
+  return html;
+}
+
 function renderCues(redrawTimeline = true) {
   setupFitButtons();
   minuteLabels();
@@ -87,11 +146,8 @@ function renderCues(redrawTimeline = true) {
         <span class="idx">#${i + 1}</span>
         <button type="button" class="tc fit-btn cue-edit" title="Sửa mốc giờ và lời thoại">${fmtTime(c.start)} → ${fmtTime(c.end)}</button>
         <select class="spk cue-speaker ${c.speaker ? `s${spkSlot(c.speaker)}` : 'none'}" data-i="${i}"${S.analyzed.role === 'viewer' ? ' disabled' : ''}
-          aria-label="Vai của câu ${i + 1}" title="${c.speaker_fixed ? 'Câu mẫu: giữ vai này khi phân giọng lại' : 'Chọn vai hoặc tạo vai riêng cho giọng bị gộp'}">
-          <option value="">Chưa gán vai</option>
-          ${speakerIds.map(id => `<option value="${esc(id)}"${id === c.speaker ? ' selected' : ''}>${esc(spkName(id))}${id === c.speaker && c.speaker_fixed ? ' · mẫu' : ''}</option>`).join('')}
-          <option value=":new">+ Tạo vai mới</option>
-          ${c.speaker ? `<option value=":fix">${c.speaker_fixed ? 'Bỏ đánh dấu câu mẫu' : 'Giữ vai này làm mẫu'}</option>` : ''}
+          aria-label="Vai của câu ${i + 1}" title="${c.speaker_fixed ? 'Câu mẫu: giữ vai này khi phân giọng lại' : 'Chọn nhân vật (Nam 1..5, Nữ 1..5) hoặc tạo vai mới'}">
+          ${speakerSelectOptions(speakerIds, c.speaker, c.speaker_fixed)}
         </select>
         <span class="len ${cps > 22 ? 'warn' : ''}" title="ký tự/giây — trên 22 là hơi nhanh">${cps} cps</span>
         ${tooLong ? '<span class="len warn" title="Bản dịch dài hơn 125% bản gốc — nên rút gọn trước khi lồng tiếng">Dài</span>' : ''}
@@ -111,7 +167,10 @@ function renderCues(redrawTimeline = true) {
       c.speaker_fixed = !c.speaker_fixed;
     } else {
       let id = sel.value;
-      if (id === ':new') {
+      if (id.startsWith(':preset:')) {
+        const [, , g, num] = id.split(':');
+        id = ensurePresetSpeaker(g, +num);
+      } else if (id === ':new') {
         let n = 1;
         while (speakerIds.includes(`S${n}`)) n++;
         id = `S${n}`;
